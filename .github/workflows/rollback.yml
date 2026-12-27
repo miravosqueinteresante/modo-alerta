@@ -1,0 +1,60 @@
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'Run ID de una corrida exitosa de snapshot (artefacto retenido 30 días)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt
+      - name: Download snapshot artifact from previous run
+        uses: actions/download-artifact@v4
+        with:
+          name: snapshot-${{ inputs.run_id }}
+          path: build/rollback
+      - name: Validate artifact before publishing
+        run: >-
+          python scripts/snapshot_gate.py
+          --file build/rollback/snapshot.json
+          --reference generated_at
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/rollback
+      - name: Deploy rollback to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify deployed rollback
+        uses: actions/download-artifact@v4
+        with:
+          name: snapshot-${{ inputs.run_id }}
+          path: build/verify
+      - name: Verify public snapshot matches artifact
+        run: >-
+          python scripts/verify_deployed.py
+          --url "https://miravosqueinteresante.github.io/modo-alerta/snapshot.json"
+          --artifact build/verify/snapshot.json
+          --version "${{ inputs.run_id }}"
