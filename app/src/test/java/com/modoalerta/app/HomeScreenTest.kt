@@ -1,12 +1,14 @@
 package com.modoalerta.app
 
 import androidx.compose.ui.test.assertHasNoClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.modoalerta.app.data.NewsInfo
 import com.modoalerta.app.data.NewsItem
@@ -204,6 +206,22 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Fuentes y avisos").assertExists()
         composeRule.onNodeWithText("Cerrar").performClick()
         assertEquals(1, closed)
+    }
+
+    @Test
+    fun `pixel scene exposes accessibility description`() {
+        setScreen(content())
+        composeRule.onNodeWithContentDescription("Escena pixel", substring = true).assertExists()
+    }
+
+    @Test
+    fun `key controls meet minimum touch height`() {
+        setScreen(content(newsCount = 5))
+        composeRule.onNodeWithText("Fuentes").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithContentDescription("Ubicación Asunción, seleccionada")
+            .assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Ver más").performScrollTo().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("Actualizar").performScrollTo().assertHeightIsAtLeast(48.dp)
     }
 
     @Test
