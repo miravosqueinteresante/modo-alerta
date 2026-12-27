@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T18:43:28-03:00",
+  "generated_at": "2026-12-27T20:15:42-03:00",
   "timezone": "America/Asuncion",
   "locations": [
     {
@@ -24,25 +24,37 @@
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": -1.61,
+            "observed_at": "2024-11-02",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.09,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.17,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY",
+            "record": "max_equal"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 28.6,
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 25.9,
         "condition": "rain",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 28.8
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 0.1,
-            "temperature_c": 28.3
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 0.1,
@@ -157,6 +169,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 2.2,
             "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.1
           }
         ],
         "source": "Open-Meteo",
@@ -184,25 +206,42 @@
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": 0.34,
+            "observed_at": "1968-01-07",
+            "source": "DMH"
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.62,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.69,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "max_historico",
+            "value_m": 9.7,
+            "observed_at": "2026-12-25",
+            "source": "DMH"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 27.9,
-        "condition": "storm",
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 25.2,
+        "condition": "rain",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 0.7,
-            "temperature_c": 29.3
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 1.0,
-            "temperature_c": 26.5
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 3.8,
@@ -317,6 +356,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 0.0,
             "temperature_c": 33.3
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 31.9
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 30.4
           }
         ],
         "source": "Open-Meteo",
@@ -344,25 +393,37 @@
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": -1.21,
+            "observed_at": "2024-11-01",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.0,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.09,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY",
+            "record": "max_equal"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 29.0,
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 27.0,
         "condition": "cloudy",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 29.6
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 28.3
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 0.0,
@@ -477,6 +538,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 1.6,
             "temperature_c": 25.6
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.5,
+            "temperature_c": 25.7
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.4
           }
         ],
         "source": "Open-Meteo",
@@ -504,25 +575,42 @@
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": -0.49,
+            "observed_at": "1944-10-06",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.25,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.37,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY"
+          },
+          {
+            "kind": "max_historico",
+            "value_m": 10.05,
+            "observed_at": "1983-05-29",
+            "source": "DMH"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 29.1,
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 27.5,
         "condition": "cloudy",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 29.7
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 28.5
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 0.0,
@@ -637,6 +725,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 2.4,
             "temperature_c": 25.6
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.5
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.3
           }
         ],
         "source": "Open-Meteo",
@@ -664,25 +762,42 @@
           "observed_at": "2026-12-26",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": 3.1,
+            "observed_at": "2026-04-11",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 10.26,
+            "observed_at": "2026-12-25",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 10.28,
+            "observed_at": "2026-12-26",
+            "source": "DMH"
+          },
+          {
+            "kind": "max_historico",
+            "value_m": 12.0,
+            "observed_at": "2023-12-31",
+            "source": "DMH"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 29.1,
-        "condition": "rain",
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 27.6,
+        "condition": "cloudy",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 29.4
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 0.1,
-            "temperature_c": 28.6
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 0.0,
@@ -797,6 +912,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 1.1,
             "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.4,
+            "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 25.1
           }
         ],
         "source": "Open-Meteo",
@@ -824,25 +949,42 @@
           "observed_at": "2026-12-26",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": 2.71,
+            "observed_at": "2021-07-05",
+            "source": "DMH"
+          },
+          {
+            "kind": "actual",
+            "value_m": 31.53,
+            "observed_at": "2026-12-26",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 32.71,
+            "observed_at": "2026-12-25",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "max_historico",
+            "value_m": 33.33,
+            "observed_at": "2026-12-23",
+            "source": "DMH"
+          }
+        ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T18:30:00-03:00",
-        "valid_from": "2026-12-27T18:00:00-03:00",
-        "valid_until": "2026-12-28T18:00:00-03:00",
-        "temperature_c": 26.2,
-        "condition": "rain",
+        "modeled_at": "2026-12-27T20:15:00-03:00",
+        "valid_from": "2026-12-27T20:00:00-03:00",
+        "valid_until": "2026-12-28T20:00:00-03:00",
+        "temperature_c": 24.4,
+        "condition": "storm",
         "hourly": [
-          {
-            "time": "2026-12-27T18:00:00-03:00",
-            "precipitation_mm": 1.6,
-            "temperature_c": 26.1
-          },
-          {
-            "time": "2026-12-27T19:00:00-03:00",
-            "precipitation_mm": 0.4,
-            "temperature_c": 26.2
-          },
           {
             "time": "2026-12-27T20:00:00-03:00",
             "precipitation_mm": 2.7,
@@ -957,6 +1099,16 @@
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 0.8,
             "temperature_c": 28.2
+          },
+          {
+            "time": "2026-12-28T19:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T20:00:00-03:00",
+            "precipitation_mm": 4.2,
+            "temperature_c": 23.3
           }
         ],
         "source": "Open-Meteo",
@@ -965,7 +1117,7 @@
     }
   ],
   "news": {
-    "generated_at": "2026-12-27T18:43:28-03:00",
+    "generated_at": "2026-12-27T20:15:42-03:00",
     "items": [
       {
         "id": "51fcb644ab95",

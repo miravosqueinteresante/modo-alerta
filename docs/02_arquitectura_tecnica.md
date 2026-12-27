@@ -19,7 +19,7 @@ scripts/build_snapshot.py  (Python 3.10+; local o GitHub Actions)
 snapshot.json  → GitHub Pages (https://miravosqueinteresante.github.io/modo-alerta/snapshot.json)
         │  HTTPS, sin secretos
         ▼
-App Android (Kotlin + Jetpack Compose, 16 bits)
+App Android (Kotlin + Jetpack Compose, HUD cyberpunk NERV-9)
   ├── caché local del último snapshot válido (archivo interno)
   ├── snapshot de respaldo en assets/fallback_snapshot.json
   └── UI: río + clima + titulares de la crisis + fuentes
@@ -86,13 +86,14 @@ app/src/main/java/com/modoalerta/app/
 │   ├── HomeScreen.kt               # pantalla principal + estados
 │   ├── NewsScreen.kt               # lista "Titulares de la crisis" (0–8)
 │   ├── Formatters.kt               # niveles, tendencia, fechas, edades, climas
-│   ├── components/                 # StationSelector, RiverCard, WeatherCard, NewsCard, StatusBanner, PixelScene, SourceFooter
-│   └── theme/                      # Color.kt, Type.kt, Theme.kt
+│   ├── chart/                      # RiverChartModel.kt (datos/orden/escala de hitos)
+│   ├── components/                 # HudComponents.kt (HudPanel, HudButton, StatusChip, HudBackground), RiverMilestoneChart.kt
+│   └── theme/                      # Color.kt (NERV-9), Type.kt (Rajdhani/IBM Plex), Theme.kt
+├── DataStatus.kt                   # chip LIVE/DESACTUALIZADO/CACHÉ/RESPALDO/SYNC
 └── util/
-    ├── NewsUrl.kt                  # validación https + allowlist + Intent seguro
-    └── PixelSprites.kt             # sprites originales
+    └── NewsUrl.kt                  # validación https + allowlist + Intent seguro
 app/src/main/res/
-  font/ (Silkscreen, Pixelify Sans + OFL en docs/licenses/)
+  font/ (Rajdhani, IBM Plex Sans, IBM Plex Mono + OFL en docs/licenses/)
   values/strings.xml, values/themes.xml
   xml/network_security_config.xml   # cleartext false
 app/src/main/assets/fallback_snapshot.json
@@ -133,7 +134,29 @@ app/src/main/assets/fallback_snapshot.json
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {
+            "kind": "min_historico",
+            "value_m": -1.61,
+            "observed_at": "2024-11-02",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.09,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.17,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY",
+            "record": "max_equal"
+          }
+        ]
       },
       "weather": {
         "modeled_at": "2026-12-27T17:00:00-03:00",
@@ -180,6 +203,7 @@ app/src/main/assets/fallback_snapshot.json
 - `level.observed_at` y `trend.observed_at`: fecha `YYYY-MM-DD` (America/Asuncion), la de la fuente. `source` ∈ `{SIAGUAPY, DMH, SEN}`; `source_url` HTTPS de la fuente.
 - `weather`: `modeled_at`, `valid_from`, `valid_until` ISO-8601 con offset; `temperature_c` finito en `[-10, 50]`; `condition` ∈ `{clear, cloudy, rain, storm, unknown}`; `hourly` con 1–25 entradas `{time, precipitation_mm, temperature_c}` (precipitación finita `[0, 500]`, temperatura `[-10, 50]`); `source="Open-Meteo"`, `source_url`. La app calcula lluvia 3 h/24 h y máx/mín desde `hourly`; no se guardan totales estáticos.
 - `news`: `generated_at` ISO-8601; `items` 0–8. Cada item: `id` (12 hex), `title` (1–200, limpio), `source` (nombre del medio), `url` HTTPS con host en allowlist (≤2048), `published_at` ISO-8601, `snippet` opcional ≤200 limpio. Sin campo `summary`.
+- `river.milestones` es **opcional** (compatible con snapshots viejos): lista de 1–6 hitos `{kind, value_m, observed_at, source}` con `kind` ∈ `{min_historico, ayer, actual, max_historico}`, `derived: true` solo en `ayer` y `record` ∈ `{max_equal, new_max}` solo en `actual` cuando iguala/supera el máximo histórico (en ese caso se omite `max_historico`). `ayer` solo se genera si `level.observed_at == trend.observed_at`. La app no deriva `ayer` si el campo falta: dibuja el punto actual o `SIN HITOS HISTÓRICOS`.
 - No existe `alerts[]` en el schema v1: los avisos oficiales son enlaces a DMH/SEN.
 - `generated_at` se genera con zona `America/Asuncion` usando `zoneinfo` + `tzdata`.
 
@@ -285,10 +309,10 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 ## 8. UI y estados
 
-- **Pantalla principal** (`HomeScreen`): selector de ubicación (6 chips), escena pixel (héroe), tarjeta de río, tarjeta de clima, tarjeta “Titulares de la crisis” (hasta 3), banda de origen/antigüedad, pie con fuentes y aviso “No es alerta oficial”.
+- **Pantalla principal** (`HomeScreen`): header HUD con título, botón `FUENTES` y chip de estado de datos; selector de ubicación en tabs/nodos; panel héroe `SYS//RÍO` con nivel, estado, tendencia, atribuciones y **gráfica de hitos** (`RiverMilestoneChart`); panel `CLIMA//OPEN-METEO`; panel `CRISIS//FEED` (hasta 3 titulares, `ABRIR FEED` con >3); banda de frescura con `ACTUALIZAR`; pie con fuentes y aviso “NO ES ALERTA OFICIAL”. Sin escena pixel ni mascota.
 - **Vista “Titulares de la crisis”** (`NewsScreen`): lista simple de 0–8 noticias con título (máx. 2 líneas), fuente, tiempo y chevron; tap abre el link externo; sin imágenes ni scroll infinito; estado vacío “Sin noticias por ahora”.
 - **Diálogo “Fuentes”:** atribuciones, enlaces a DMH/SEN y aviso legal.
-- **Estados:** cargando (skeleton pixelado), contenido, refrescando, datos guardados, datos de respaldo, datos desactualizados, error total sin caché (mensaje + reintentar), sin dato parcial, sin noticias, pronóstico vencido.
+- **Estados:** cargando (`INICIALIZANDO SNAPSHOT…`), contenido, refrescando (chip `SYNC…`), datos guardados, datos de respaldo, datos desactualizados, error total sin caché (`SIN ENLACE` + `REINTENTAR`), sin dato parcial, sin titulares, pronóstico vencido.
 - **Pull-to-refresh obligatorio** con `PullToRefreshBox` de Material3 (más botón de refresco accesible de 48 dp).
 - **Edge-to-edge:** `enableEdgeToEdge()` en `MainActivity.onCreate` antes de `setContent`; `Scaffold` con `contentWindowInsets` / `WindowInsets.safeDrawing` para que chips, tarjetas y pie no queden bajo barras del sistema ni gestos. Probar en dispositivo real.
 - **Permisos:** solo `INTERNET`. Sin ubicación GPS, cámara, notificaciones ni cuentas.
@@ -309,7 +333,7 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 ## 10. Pruebas y calidad
 
-- **Kotlin unitarias (JUnit4):** parser (válido, parcial, inválido, enums/rangos/URLs maliciosas, `schema_version`), repositorio (remoto OK, remoto inválido, remoto viejo, remoto futuro, fallo de red, caché inválida → respaldo, escritura atómica), `HomeViewModel` (carga inicial, selección persistida, refresco, error, showNews), formatters (nivel, tendencia, estado, fechas, lluvia 3 h/24 h, pronóstico vencido), contraste de paleta, mapeo de escena, seguridad de URL.
+- **Kotlin unitarias (JUnit4):** parser (válido, parcial, inválido, enums/rangos/URLs maliciosas, `schema_version`), repositorio (remoto OK, remoto inválido, remoto viejo, remoto futuro, fallo de red, caché inválida → respaldo, escritura atómica), `HomeViewModel` (carga inicial, selección persistida, refresco, error, showNews), formatters (nivel, tendencia, estado, fechas, lluvia 3 h/24 h, pronóstico vencido), contraste de paleta NERV-9, modelo/gráfica de hitos, chip de estado de datos, seguridad de URL.
 - **Red Android:** `OkHttpSnapshotRemoteTest` con `MockWebServer` (200 válido, 404/500, body > 2 MB, URL http rechazada, timeout, cache-busting).
 - **UI Compose (Robolectric):** contenido con datos, `news.items` vacío → “Sin noticias por ahora”, estado offline/caché, botón “Ver más” solo con >3 items, estado de error.
 - **Python (pytest):** fixtures reales de SIAGUAPY, DMH, SEN, Open-Meteo y RSS; precedencia y atribución separada; compuerta fail-closed (cobertura, frescura, fallos); escritura atómica/no sobrescritura; parser RSS seguro (DTD, entidades, URLs, HTML); filtro con corpus real de ≥30 titulares; 0–8 items; dedupe y límite por fuente.

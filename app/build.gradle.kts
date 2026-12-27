@@ -9,7 +9,7 @@ plugins {
 
 val snapshotUrl = providers.gradleProperty("snapshotUrl")
     .orElse("https://miravosqueinteresante.github.io/modo-alerta/snapshot.json")
-val appVersionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 1
+val appVersionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 2
 val keystorePropertiesFile = rootProject.file("keystore.properties")
 val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
@@ -30,7 +30,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = appVersionCode
-        versionName = "1.0.0"
+        versionName = "1.1.0"
         buildConfigField("String", "SNAPSHOT_URL", "\"${snapshotUrl.get()}\"")
     }
 

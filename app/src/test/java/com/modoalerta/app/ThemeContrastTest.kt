@@ -1,6 +1,7 @@
 package com.modoalerta.app
 
 import com.modoalerta.app.ui.theme.ModoAlertaPalette
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -28,7 +29,7 @@ class ThemeContrastTest {
     private val backgrounds = mapOf(
         "bgDeep" to ModoAlertaPalette.BgDeep,
         "bgPanel" to ModoAlertaPalette.BgPanel,
-        "bgPanelAlt" to ModoAlertaPalette.BgPanelAlt,
+        "bgPanelRaised" to ModoAlertaPalette.BgPanelRaised,
     )
 
     private val textTokens = mapOf(
@@ -36,11 +37,14 @@ class ThemeContrastTest {
         "inkMuted" to ModoAlertaPalette.InkMuted,
     )
 
-    private val statusTokens = mapOf(
+    private val signalTokens = mapOf(
+        "orange" to ModoAlertaPalette.Orange,
+        "cyan" to ModoAlertaPalette.Cyan,
+        "yellow" to ModoAlertaPalette.Yellow,
         "mint" to ModoAlertaPalette.Mint,
-        "alertYellow" to ModoAlertaPalette.AlertYellow,
-        "alertOrange" to ModoAlertaPalette.AlertOrange,
-        "alertRed" to ModoAlertaPalette.AlertRed,
+        "orangeCritical" to ModoAlertaPalette.OrangeCritical,
+        "red" to ModoAlertaPalette.Red,
+        "mutedStatus" to ModoAlertaPalette.MutedStatus,
     )
 
     @Test
@@ -54,35 +58,35 @@ class ThemeContrastTest {
     }
 
     @Test
-    fun `status tokens meet 3_0 on all backgrounds for non text`() {
+    fun `signal tokens meet 4_5 on all backgrounds`() {
         for ((bgName, bg) in backgrounds) {
-            for ((fgName, fg) in statusTokens) {
+            for ((fgName, fg) in signalTokens) {
                 val contrast = ratio(fg, bg)
-                assertTrue("$fgName on $bgName = $contrast", contrast >= 3.0)
+                assertTrue("$fgName on $bgName = $contrast", contrast >= 4.5)
             }
         }
     }
 
     @Test
-    fun `palette keeps 16 distinct tokens`() {
+    fun `palette keeps fourteen tokens with muted status aliasing ink muted`() {
         val all = listOf(
             ModoAlertaPalette.BgDeep,
             ModoAlertaPalette.BgPanel,
-            ModoAlertaPalette.BgPanelAlt,
+            ModoAlertaPalette.BgPanelRaised,
+            ModoAlertaPalette.Outline,
+            ModoAlertaPalette.Grid,
             ModoAlertaPalette.Ink,
             ModoAlertaPalette.InkMuted,
-            ModoAlertaPalette.Sun,
-            ModoAlertaPalette.Coral,
+            ModoAlertaPalette.Orange,
+            ModoAlertaPalette.Cyan,
+            ModoAlertaPalette.Yellow,
             ModoAlertaPalette.Mint,
-            ModoAlertaPalette.WaterLight,
-            ModoAlertaPalette.WaterMid,
-            ModoAlertaPalette.WaterDark,
-            ModoAlertaPalette.LandGreen,
-            ModoAlertaPalette.AlertYellow,
-            ModoAlertaPalette.AlertOrange,
-            ModoAlertaPalette.AlertRed,
-            ModoAlertaPalette.Shadow,
+            ModoAlertaPalette.OrangeCritical,
+            ModoAlertaPalette.Red,
+            ModoAlertaPalette.MutedStatus,
         )
-        assertTrue(all.size == 16 && all.toSet().size == 16)
+        assertTrue(all.size == 14)
+        assertEquals(13, all.toSet().size)
+        assertEquals(ModoAlertaPalette.InkMuted, ModoAlertaPalette.MutedStatus)
     }
 }

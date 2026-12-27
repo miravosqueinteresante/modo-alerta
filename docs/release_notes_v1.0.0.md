@@ -1,5 +1,7 @@
 # Modo Alerta v1.0.0
 
+> **Nota histórica:** v1.0.0 usó la identidad visual 16 bits (Silkscreen/Pixelify Sans, escena pixel con Capi). Fue reemplazada por el rediseño cyberpunk **NERV-9** en `v1.1.0` (ver `docs/release_notes_v1.1.0.md`).
+
 **Fecha:** 27/12/2026  
 **Tag:** `v1.0.0`  
 **Paquete:** `com.modoalerta.app`  

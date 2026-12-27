@@ -11,3 +11,4 @@ Cada decisión relevante se registra con contexto, decisión, alternativas y con
 | [ADR-005](ADR-005-matriz-fuentes-rio.md) | Matriz de fuentes de río para 6 ubicaciones y atribución separada nivel/tendencia |
 | [ADR-006](ADR-006-navegacion-booleana.md) | Navegación por estado booleano + BackHandler (sin Navigation Compose) |
 | [ADR-007](ADR-007-toolchain-android.md) | Toolchain Android fijado (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, compileSdk 37.1) |
+| [ADR-008](ADR-008-identidad-visual-cyberpunk.md) | Identidad visual Cyberpunk NERV-9 y gráfica de hitos del río (reemplaza 16 bits) |

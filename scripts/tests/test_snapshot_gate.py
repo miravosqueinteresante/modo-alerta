@@ -162,6 +162,54 @@ def test_news_limits_urls_and_summary_rejected(locations):
     assert any("news faltante" in error for error in errors)
 
 
+def _valid_milestones():
+    return [
+        {"kind": "min_historico", "value_m": -1.61, "observed_at": "2024-11-02", "source": "DMH"},
+        {"kind": "ayer", "value_m": 9.09, "observed_at": "2026-12-26", "source": "DMH", "derived": True},
+        {"kind": "actual", "value_m": 9.17, "observed_at": "2026-12-27", "source": "SIAGUAPY"},
+        {"kind": "max_historico", "value_m": 9.50, "observed_at": "1983-06-13", "source": "DMH"},
+    ]
+
+
+def test_milestones_valid_are_accepted_and_absent_is_allowed(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["locations"][0]["river"]["milestones"] = _valid_milestones()
+    assert validate_snapshot(snapshot, GEN) == []
+    snapshot["locations"][0]["river"].pop("milestones")
+    assert validate_snapshot(snapshot, GEN) == []
+
+
+def test_milestones_record_conflicts_with_max_and_duplicate_kinds_fail(locations):
+    snapshot = make_valid_snapshot(locations)
+    bad = _valid_milestones()
+    bad[2]["record"] = "max_equal"
+    bad[1]["derived"] = False
+    bad.append(dict(bad[0]))
+    bad[0]["value_m"] = 99.0
+    snapshot["locations"][0]["river"]["milestones"] = bad
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("record" in error and "max_historico" in error for error in errors)
+    assert any("derived" in error for error in errors)
+    assert any("duplicado" in error for error in errors)
+    assert any("value_m inválido" in error for error in errors)
+
+
+def test_milestones_actual_must_match_level_and_limit_six(locations):
+    snapshot = make_valid_snapshot(locations)
+    milestones = _valid_milestones()
+    milestones[2]["value_m"] = 1.0
+    snapshot["locations"][0]["river"]["milestones"] = milestones
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("actual" in error and "level" in error for error in errors)
+
+    snapshot["locations"][0]["river"]["milestones"] = [
+        {"kind": "ayer", "value_m": 9.0 + index, "observed_at": "2026-12-26", "source": "DMH", "derived": True}
+        for index in range(7)
+    ]
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("milestones" in error for error in errors)
+
+
 def test_assert_valid_raises_gate_error(locations):
     snapshot = make_valid_snapshot(locations)
     snapshot["news"] = None

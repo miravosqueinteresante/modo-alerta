@@ -28,6 +28,17 @@ data class RiverInfo(
     val station: String? = null,
     val level: RiverLevel? = null,
     val trend: RiverTrend? = null,
+    val milestones: List<RiverMilestone> = emptyList(),
+)
+
+@Serializable
+data class RiverMilestone(
+    val kind: String = "",
+    @SerialName("value_m") val valueM: Double? = null,
+    @SerialName("observed_at") val observedAt: String? = null,
+    val source: String? = null,
+    val derived: Boolean = false,
+    val record: String? = null,
 )
 
 @Serializable

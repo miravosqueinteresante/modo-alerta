@@ -5,7 +5,7 @@
 **Nombre:** Modo Alerta — *“No es una alarma. Es tu modo de estar atento.”*  
 **Repo:** `https://github.com/miravosqueinteresante/modo-alerta` · **Paquete:** `com.modoalerta.app`  
 **Snapshot:** `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`  
-**Documentos relacionados:** [`00_contexto`](../../00_contexto_y_decision.md), [`01_fuentes`](../../01_fuentes_datos.md), [`02_arquitectura`](../../02_arquitectura_tecnica.md), [`03_identidad`](../../03_identidad_visual_16bit.md), [`05_github`](../../05_flujo_trabajo_github.md), [`06_release`](../../06_release_y_distribucion.md), [`07_validacion`](../../07_validacion_v1.md), [`decisions/`](../../decisions/README.md).
+**Documentos relacionados:** [`00_contexto`](../../00_contexto_y_decision.md), [`01_fuentes`](../../01_fuentes_datos.md), [`02_arquitectura`](../../02_arquitectura_tecnica.md), [`03_identidad`](../../03_identidad_visual_cyberpunk.md), [`05_github`](../../05_flujo_trabajo_github.md), [`06_release`](../../06_release_y_distribucion.md), [`07_validacion`](../../07_validacion_v1.md), [`decisions/`](../../decisions/README.md).
 
 ---
 
@@ -13,7 +13,7 @@
 
 **Problema:** durante la emergencia por El Niño 2026-27, una persona que vive cerca del río necesita saber rápido cuál es el nivel del río, en qué estado oficial está, si sube o baja, si va a llover y qué titulares hay de la crisis. La información existe en SIAGUAPY, DMH, SEN, Open-Meteo y medios locales, pero está dispersa y no hay una app local simple, linda y de consulta rápida que la reúna con fuentes claras.
 
-**Propósito:** construir un MVP privado para el autor y 3–5 amigos cercanos que valide si un tablero Android 16 bits con datos oficiales/abiertos de río, clima y titulares es útil en el día a día.
+**Propósito:** construir un MVP privado para el autor y 3–5 amigos cercanos que valide si un tablero Android con HUD cyberpunk NERV-9 (rediseño v1.1.0; identidad original 16 bits reemplazada) y datos oficiales/abiertos de río, clima y titulares es útil en el día a día.
 
 **Usuario:** persona en zona ribereña (o que sigue la crecida) que quiere una respuesta clara en menos de 10 segundos.
 
@@ -31,7 +31,7 @@
   - Asunción, Concepción, Villeta, Pilar: nivel + estado oficial SIAGUAPY.
   - Encarnación y Ciudad del Este: nivel + tendencia DMH/SEN; estado `Sin dato` (no se infiere).
 - Selector de ubicación (chips); ubicación seleccionada persistida con DataStore.
-- Pantalla principal: escena pixel, tarjeta de río, tarjeta de clima, tarjeta “Titulares de la crisis” (hasta 3), banda de estado, pie con fuentes/aviso.
+- Pantalla principal: header HUD con chip de estado de datos, panel héroe de río con gráfica de hitos de altura, panel de clima, panel “Titulares de la crisis” (hasta 3), banda de estado, pie con fuentes/aviso.
 - Vista “Titulares de la crisis”: lista 0–8 noticias con link externo; estado vacío.
 - Diálogo “Fuentes”: atribuciones, enlaces DMH/SEN, aviso legal.
 - Navegación por estado booleano (`showNews`, `showSources`) + `BackHandler`.
@@ -118,10 +118,10 @@ modo-alerta/
 │       │   │   ├── MainActivity.kt
 │       │   │   ├── data/ (SnapshotModels, SnapshotParser, SnapshotRepository, SnapshotStorage, SnapshotRemote, SelectedLocationStore)
 │       │   │   ├── ui/ (HomeUiState, HomeViewModel, HomeScreen, NewsScreen, Formatters, components/*, theme/*)
-│       │   │   └── util/ (NewsUrl, PixelSprites)
+│       │   │   └── util/ (NewsUrl)
 │       │   ├── res/ (font/, values/, xml/network_security_config.xml, drawable-nodpi/)
 │       │   └── assets/fallback_snapshot.json
-│       └── test/java/com/modoalerta/app/ (SnapshotParserTest, SnapshotRepositoryTest, HomeViewModelTest, FormattersTest, ThemeContrastTest, PixelSceneMappingTest, HomeScreenTest, NewsUrlTest, OkHttpSnapshotRemoteTest)
+│       └── test/java/com/modoalerta/app/ (SnapshotParserTest, SnapshotRepositoryTest, HomeViewModelTest, FormattersTest, ThemeContrastTest, RiverChartModelTest, RiverMilestoneChartTest, DataStatusTest, HomeScreenTest, NewsUrlTest, OkHttpSnapshotRemoteTest)
 │           └── resources/ (snapshot_valid.json, snapshot_partial.json, snapshot_invalid.json)
 ├── scripts/
 │   ├── requirements.txt · locations.json · news_sources.json
@@ -208,7 +208,7 @@ def parse_siaguapy(html: str) -> dict[str, RiverLevel]:
 
 - Marca “MODO ALERTA” + botón “Fuentes”.
 - Fila de ubicaciones (chips, 48 dp).
-- Escena pixel (Capi/carpincho con baliza) según clima y estado.
+- Panel héroe `SYS//RÍO` con número de nivel, estado y **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`) con fechas y punto actual destacado; sin escena pixel ni mascota (rediseño NERV-9 v1.1.0).
 - Tarjeta de río: nivel (`9,17 m` o “Sin dato”), chip de estado (icono color + texto `ink`; “Sin dato” si no hay estado oficial), tendencia (`↑ +8 cm`, `↓ -118 cm`, “Sin dato”), y atribuciones separadas `Nivel/estado: SIAGUAPY · 27/12` y `Tendencia: DMH · 24 h · 27/12`.
 - Tarjeta de clima: temperatura actual, condición, lluvia próxima 3 h y 24 h, máx/mín (calculadas de `hourly`), `modeled_at`; “Pronóstico vencido” si `now > valid_until`.
 - Tarjeta “Titulares de la crisis”: hasta 3 titulares con fuente y tiempo; “Sin noticias por ahora” si 0; botón “Ver más” si >3.
@@ -221,7 +221,7 @@ def parse_siaguapy(html: str) -> dict[str, RiverLevel]:
 
 ### 7.4 Estados
 
-Cargando (skeleton pixelado) · contenido · refrescando (`isRefreshing`) · datos guardados (caché) · datos de respaldo · datos desactualizados (>3 h) · error total sin caché (mensaje + reintentar) · sin dato parcial · sin noticias · pronóstico vencido.
+Cargando (`INICIALIZANDO SNAPSHOT…`) · contenido · refrescando (`isRefreshing`, chip `SYNC…`) · datos guardados (caché) · datos de respaldo · datos desactualizados (>3 h) · error total sin caché (`SIN ENLACE` + `REINTENTAR`) · sin dato parcial · sin titulares · pronóstico vencido.
 
 ### 7.5 Datos visibles y fuentes
 
@@ -253,12 +253,12 @@ Contrato completo en [`02_arquitectura_tecnica.md`](../../02_arquitectura_tecnic
 
 ## 9. Visual Identity & Accessibility
 
-- Paleta de 16 tokens en [`03_identidad_visual_16bit.md`](../../03_identidad_visual_16bit.md) §2 (retocada: `coral #FF6B8A`, `alert_red #FF6B6B`).
-- **Texto** siempre `ink`/`ink_muted`; **estado** solo icono/borde/relleno con contraste ≥3:1; nunca solo color; chips con etiqueta `ink`.
-- Fuentes OFL: Silkscreen (títulos) + Pixelify Sans (texto); licencias en `docs/licenses/`.
-- Escena pixel original con Capi; sin assets de juegos existentes; sin gradientes/sombras difusas/emojis.
-- Accesibilidad medible: `ThemeContrastTest` (texto ≥4.5:1, estado no textual ≥3:1), targets ≥48 dp, `contentDescription`, TalkBack, fuente 200 % sin truncar, edge-to-edge con insets `safeDrawing`.
-- Movimiento sutil, una animación ambiental, respetar reducir movimiento.
+- Identidad vigente: **Cyberpunk NERV-9** (ver [`03_identidad_visual_cyberpunk.md`](../../03_identidad_visual_cyberpunk.md), [`08_referencias_diseno_cyberpunk.md`](../../08_referencias_diseno_cyberpunk.md), ADR-008 y spec del rediseño). Paleta negro grafito + naranja NERV + cian fósforo + amarillo de foco + rojo solo desastre/error.
+- **Texto** siempre `ink`/`ink_muted`; **estado** solo icono/borde/relleno con contraste ≥4.5:1; nunca solo color; chips con etiqueta `ink`.
+- Fuentes OFL: **Rajdhani** (títulos/números), **IBM Plex Sans** (texto), **IBM Plex Mono** (telemetría/fechas); licencias en `docs/licenses/`; se eliminaron Silkscreen/Pixelify.
+- Paneles HUD biselados, retícula/scanline sutil, gráfica de hitos del río; sin escena pixel, mascota ni assets de juegos existentes.
+- Accesibilidad medible: `ThemeContrastTest` (texto y señales ≥4.5:1), targets ≥48 dp, `contentDescription`, TalkBack, fuente 200 % sin truncar, edge-to-edge con insets `safeDrawing`.
+- Movimiento sutil: pulso del punto actual de la gráfica, respetar reducir movimiento.
 
 ---
 
@@ -271,7 +271,7 @@ Contrato completo en [`02_arquitectura_tecnica.md`](../../02_arquitectura_tecnic
   - Repositorio: prioridad remoto→caché→respaldo, remoto inválido/viejo/futuro, escritura atómica, fallo de red, body >2 MB, HTTPS.
   - ViewModel/UI: carga inicial, selección persistida, refresco, error, `showNews`, empty state de noticias, “Ver más” condicional, offline.
   - Formatters: nivel con coma decimal, tendencia, estado, fechas, edades, lluvia 3 h/24 h, pronóstico vencido.
-  - Tema: contraste; escena: mapeo clima/estado; URL: allowlist/HTTPS/Intent seguro.
+  - Tema: contraste NERV-9; gráfica: modelo de hitos/escala/etiquetas; chip de estado de datos; URL: allowlist/HTTPS/Intent seguro.
   - Python: parsers con fixtures reales (SIAGUAPY, DMH, SEN, Open-Meteo, RSS), precedencia nivel/tendencia, compuerta fail-closed, escritura atómica, filtro con corpus ≥30 titulares y casos “senador/presente/ruta/puerto/boxeo/fútbol”, dedupe, 0–8, XML con DTD/entidades, links http→https, snippets con HTML.
 - **Cobertura:** no se fija un porcentaje arbitrario; todas las ramas críticas enumeradas arriba deben tener test ejecutable y verde antes de cerrar cada tarea. Los tests se escriben primero y se observa el fallo (TDD) cuando aplique.
 - **Manual:** instalación limpia, actualización, modo avión, 6 ubicaciones, enlaces, TalkBack, 200 %, edge-to-edge; checklists en `06` y `07`.
@@ -346,7 +346,7 @@ Contrato completo en [`02_arquitectura_tecnica.md`](../../02_arquitectura_tecnic
 | Filtro RSS con falsos positivos/negativos | Medio | Límites de palabra, umbral, corpus real etiquetado, 0–8 permitido, revisión de resultados |
 | Links http de La Nación | Medio | Upgrade a https solo con allowlist; validación en app |
 | XML/HTML malicioso | Alto | `defusedxml`, límites de tamaño, limpieza, allowlist, timeouts |
-| Contraste/legibilidad pixel | Medio | Paleta retocada, texto ink, test de contraste, TalkBack/200 % manual |
+| Contraste/legibilidad visual | Medio | Paleta NERV-9, texto ink, `ThemeContrastTest`, TalkBack/200 % en dispositivo |
 | Incompatibilidad toolchain AGP 9.5.3/Gradle 9.9.4 | Medio | Versiones oficiales; fallback Gradle 9.6.0 documentado; compilar en M1.1 |
 | Pérdida de keystore | Alto | Respaldos fuera del repo; documentado en `06` |
 | Fuga de secretos | Alto | `.gitignore`, sin secretos en repo/CI v1, revisión en PR |

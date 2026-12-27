@@ -62,6 +62,7 @@ class HomeScreenTest {
         newsCount: Int = 0,
         origin: SnapshotOrigin = SnapshotOrigin.REMOTE,
         ageMillis: Long? = 2 * 60 * 60 * 1000L,
+        isRefreshing: Boolean = false,
         showNews: Boolean = false,
         showSources: Boolean = false,
         selectedId: String = "asuncion",
@@ -70,6 +71,7 @@ class HomeScreenTest {
         selectedLocationId = selectedId,
         origin = origin,
         ageMillis = ageMillis,
+        isRefreshing = isRefreshing,
         showNews = showNews,
         showSources = showSources,
     )
@@ -100,38 +102,56 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `content shows river weather and empty news`() {
+    fun `content shows NERV-9 header river chart weather and empty news`() {
         setScreen(content(newsCount = 0))
         composeRule.onNodeWithText("MODO ALERTA").assertIsDisplayed()
+        composeRule.onNodeWithText("MONITOR FLUVIAL // PY").assertExists()
+        composeRule.onNodeWithText("LIVE").assertExists()
         composeRule.onNodeWithText("Asunción").assertExists()
+        composeRule.onNodeWithText("SYS//RÍO").assertExists()
         composeRule.onNodeWithText("9,17 m").assertExists()
-        composeRule.onNodeWithText("Desastre").assertExists()
-        composeRule.onNodeWithText("Nivel/estado: SIAGUAPY", substring = true).assertExists()
-        composeRule.onNodeWithText("Tendencia: DMH", substring = true).assertExists()
-        composeRule.onNodeWithText("Sin noticias por ahora").assertExists()
-        composeRule.onNodeWithText("No es alerta oficial", substring = true).assertExists()
+        composeRule.onNodeWithText("DESASTRE").assertExists()
+        composeRule.onNodeWithText("NIVEL: SIAGUAPY", substring = true).assertExists()
+        composeRule.onNodeWithText("TENDENCIA: DMH", substring = true).assertExists()
+        composeRule.onNodeWithText("HOY = MÁX HISTÓRICO", substring = true).assertExists()
+        composeRule.onNodeWithText("SIN TITULARES").assertExists()
+        composeRule.onNodeWithText("NO ES ALERTA OFICIAL", substring = true).assertExists()
     }
 
     @Test
-    fun `cache origin shows saved data banner`() {
+    fun `cache origin shows cache chip and saved data banner`() {
         setScreen(content(origin = SnapshotOrigin.CACHE, ageMillis = 2 * 60 * 60 * 1000L))
+        composeRule.onNodeWithText("CACHÉ").assertExists()
         composeRule.onNodeWithText("Datos guardados", substring = true).assertExists()
     }
 
     @Test
-    fun `show more appears only when more than three news`() {
+    fun `bundled origin shows fallback chip and banner`() {
+        setScreen(content(origin = SnapshotOrigin.BUNDLED, ageMillis = 5 * 60 * 60 * 1000L))
+        composeRule.onNodeWithText("RESPALDO").assertExists()
+        composeRule.onNodeWithText("Datos de respaldo", substring = true).assertExists()
+    }
+
+    @Test
+    fun `refreshing shows sync chip`() {
+        setScreen(content(isRefreshing = true))
+        composeRule.onNodeWithText("SYNC…").assertExists()
+    }
+
+    @Test
+    fun `feed button appears only when more than three news`() {
         setScreen(content(newsCount = 5))
         composeRule.onNodeWithText("Titular 1").assertExists()
         composeRule.onNodeWithText("Titular 3").assertExists()
         composeRule.onNodeWithText("Titular 4").assertDoesNotExist()
-        composeRule.onNodeWithText("Ver más").assertExists()
+        composeRule.onNodeWithText("ABRIR FEED").assertExists()
     }
 
     @Test
-    fun `no show more button with two news`() {
+    fun `no feed button with two news`() {
         setScreen(content(newsCount = 2))
         composeRule.onNodeWithText("Titular 2").assertExists()
-        composeRule.onNodeWithText("Ver más").assertDoesNotExist()
+        composeRule.onNodeWithText("ABRIR FEED").assertDoesNotExist()
     }
 
     @Test
@@ -139,16 +159,16 @@ class HomeScreenTest {
         var showNewsValue: Boolean? = null
         setScreen(content(newsCount = 5, showNews = true), onShowNews = { showNewsValue = it })
         composeRule.onNodeWithText("Titular 5").assertExists()
-        composeRule.onNodeWithText("Volver").performClick()
+        composeRule.onNodeWithText("VOLVER").performClick()
         assertEquals(false, showNewsValue)
-        composeRule.onNodeWithText("Sin resumen generado por IA", substring = true).assertExists()
+        composeRule.onNodeWithText("SIN RESUMEN GENERADO POR IA", substring = true).assertExists()
     }
 
     @Test
-    fun `show more invokes callback`() {
+    fun `open feed invokes callback`() {
         var showNewsValue: Boolean? = null
         setScreen(content(newsCount = 5), onShowNews = { showNewsValue = it })
-        composeRule.onNodeWithText("Ver más").performScrollTo().performClick()
+        composeRule.onNodeWithText("ABRIR FEED").performScrollTo().performClick()
         assertEquals(true, showNewsValue)
     }
 
@@ -188,40 +208,41 @@ class HomeScreenTest {
     fun `error state offers retry`() {
         var retries = 0
         setScreen(HomeUiState.Error("No se pudieron cargar los datos"), onRetry = { retries++ })
+        composeRule.onNodeWithText("SIN ENLACE").assertExists()
         composeRule.onNodeWithText("No se pudieron cargar los datos").assertExists()
-        composeRule.onNodeWithText("Reintentar").performClick()
+        composeRule.onNodeWithText("REINTENTAR").performClick()
         assertEquals(1, retries)
     }
 
     @Test
-    fun `loading state shows message`() {
+    fun `loading state shows init message`() {
         setScreen(HomeUiState.Loading)
-        composeRule.onNodeWithText("Cargando…").assertExists()
+        composeRule.onNodeWithText("INICIALIZANDO SNAPSHOT…").assertExists()
     }
 
     @Test
     fun `sources dialog opens and closes`() {
         var closed = 0
         setScreen(content(showSources = true), onShowSources = { show -> if (!show) closed++ })
-        composeRule.onNodeWithText("Fuentes y avisos").assertExists()
-        composeRule.onNodeWithText("Cerrar").performClick()
+        composeRule.onNodeWithText("FUENTES Y AVISOS").assertExists()
+        composeRule.onNodeWithText("CERRAR").performClick()
         assertEquals(1, closed)
     }
 
     @Test
-    fun `pixel scene exposes accessibility description`() {
+    fun `river chart exposes accessibility description`() {
         setScreen(content())
-        composeRule.onNodeWithContentDescription("Escena pixel", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Perfil de altura de Asunción", substring = true).assertExists()
     }
 
     @Test
     fun `key controls meet minimum touch height`() {
         setScreen(content(newsCount = 5))
-        composeRule.onNodeWithText("Fuentes").assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("FUENTES").assertHeightIsAtLeast(48.dp)
         composeRule.onNodeWithContentDescription("Ubicación Asunción, seleccionada")
             .assertHeightIsAtLeast(48.dp)
-        composeRule.onNodeWithText("Ver más").performScrollTo().assertHeightIsAtLeast(48.dp)
-        composeRule.onNodeWithText("Actualizar").performScrollTo().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("ABRIR FEED").performScrollTo().assertHeightIsAtLeast(48.dp)
+        composeRule.onNodeWithText("ACTUALIZAR").performScrollTo().assertHeightIsAtLeast(48.dp)
     }
 
     @Test

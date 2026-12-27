@@ -3,7 +3,6 @@
 package com.modoalerta.app.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,29 +24,31 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.modoalerta.app.data.LocationSnapshot
 import com.modoalerta.app.data.NewsItem
 import com.modoalerta.app.data.SnapshotOrigin
 import com.modoalerta.app.data.WeatherInfo
-import com.modoalerta.app.ui.components.PixelScene
+import com.modoalerta.app.ui.components.HudBackground
+import com.modoalerta.app.ui.components.HudButton
+import com.modoalerta.app.ui.components.HudButtonShape
+import com.modoalerta.app.ui.components.HudPanel
+import com.modoalerta.app.ui.components.HudPanelShape
+import com.modoalerta.app.ui.components.RiverMilestoneChart
+import com.modoalerta.app.ui.components.StatusChip
 import com.modoalerta.app.ui.theme.ModoAlertaColors
 
 private const val STALE_SNAPSHOT_MS = 3 * 60 * 60 * 1000L
@@ -74,36 +74,43 @@ fun HomeScreen(
         }
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = ModoAlertaColors.BgDeep,
-        contentWindowInsets = WindowInsets.safeDrawing,
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            when (state) {
-                HomeUiState.Loading -> LoadingContent()
-                is HomeUiState.Error -> ErrorContent(state.message, onRetry)
-                is HomeUiState.Content -> if (state.showNews) {
-                    NewsScreen(
-                        items = state.snapshot.news?.items.orEmpty(),
-                        onBack = { onShowNews(false) },
-                        onOpenUrl = onOpenUrl,
-                        nowMillis = nowMillis,
-                    )
-                } else {
-                    MainContent(
-                        state = state,
-                        onSelectLocation = onSelectLocation,
-                        onRefresh = onRefresh,
-                        onShowNews = onShowNews,
-                        onShowSources = onShowSources,
-                        onOpenUrl = onOpenUrl,
-                        nowMillis = nowMillis,
-                    )
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(ModoAlertaColors.BgDeep),
+    ) {
+        HudBackground(modifier = Modifier.matchParentSize())
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.Transparent,
+            contentWindowInsets = WindowInsets.safeDrawing,
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                when (state) {
+                    HomeUiState.Loading -> LoadingContent()
+                    is HomeUiState.Error -> ErrorContent(state.message, onRetry)
+                    is HomeUiState.Content -> if (state.showNews) {
+                        NewsScreen(
+                            items = state.snapshot.news?.items.orEmpty(),
+                            onBack = { onShowNews(false) },
+                            onOpenUrl = onOpenUrl,
+                            nowMillis = nowMillis,
+                        )
+                    } else {
+                        MainContent(
+                            state = state,
+                            onSelectLocation = onSelectLocation,
+                            onRefresh = onRefresh,
+                            onShowNews = onShowNews,
+                            onShowSources = onShowSources,
+                            onOpenUrl = onOpenUrl,
+                            nowMillis = nowMillis,
+                        )
+                    }
                 }
             }
         }
@@ -134,66 +141,95 @@ private fun MainContent(
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Header(onShowSources = { onShowSources(true) })
-            StationSelector(
+            HudHeader(state = state, onShowSources = { onShowSources(true) })
+            StationTabs(
                 locations = state.snapshot.locations,
                 selectedId = state.selectedLocationId,
                 onSelect = onSelectLocation,
             )
             val location = state.snapshot.locations.firstOrNull { it.id == state.selectedLocationId }
                 ?: state.snapshot.locations.firstOrNull()
-            PixelScene(
-                condition = location?.weather?.condition,
-                status = location?.river?.level?.status,
-                trendCm = location?.river?.trend?.changeCm,
-            )
             if (location == null) {
-                SectionCard(title = "RÍO") {
-                    Text("Sin dato", color = ModoAlertaColors.Ink)
+                HudPanel(label = "SYS//RÍO", index = "01", accent = ModoAlertaColors.Orange) {
+                    Text("SIN DATO", style = MaterialTheme.typography.titleLarge, color = ModoAlertaColors.InkMuted)
                 }
             } else {
-                RiverCard(location)
-                WeatherCard(location.weather, nowMillis)
+                RiverHeroPanel(location)
+                WeatherPanel(location.weather, nowMillis)
             }
-            NewsCard(
+            NewsPanel(
                 items = state.snapshot.news?.items.orEmpty(),
                 nowMillis = nowMillis,
                 onShowNews = onShowNews,
                 onOpenUrl = onOpenUrl,
             )
-            StatusBanner(state = state, nowMillis = nowMillis, onRefresh = onRefresh)
+            StatusBanner(state = state, onRefresh = onRefresh)
             SourceFooter()
         }
     }
 }
 
 @Composable
-private fun Header(onShowSources: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            text = "MODO ALERTA",
-            style = MaterialTheme.typography.headlineMedium,
-            color = ModoAlertaColors.Ink,
-        )
-        OutlinedButton(
-            onClick = onShowSources,
-            modifier = Modifier.heightIn(min = 48.dp),
-            border = BorderStroke(2.dp, ModoAlertaColors.WaterLight),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = ModoAlertaColors.Ink),
+private fun HudHeader(state: HomeUiState.Content, onShowSources: () -> Unit) {
+    val chipState = dataChipState(state.origin, state.ageMillis, state.isRefreshing)
+    val chipColor = when (chipState) {
+        DataChipState.LIVE, DataChipState.SYNC -> ModoAlertaColors.Cyan
+        DataChipState.STALE -> ModoAlertaColors.Yellow
+        DataChipState.CACHE -> ModoAlertaColors.InkMuted
+        DataChipState.BUNDLED -> ModoAlertaColors.Orange
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Fuentes", style = MaterialTheme.typography.labelLarge)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "MODO ALERTA",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = ModoAlertaColors.Ink,
+                    letterSpacing = 1.sp,
+                )
+                Text(
+                    text = "MONITOR FLUVIAL // PY",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+            }
+            HudButton(
+                text = "Fuentes",
+                onClick = onShowSources,
+                accent = ModoAlertaColors.Outline,
+            )
+        }
+        Row(
+            modifier = Modifier
+                .border(1.dp, chipColor, HudButtonShape)
+                .background(ModoAlertaColors.BgPanel)
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .semantics { contentDescription = "Estado de datos ${dataChipLabel(chipState)}" },
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .background(chipColor),
+            )
+            Text(
+                text = dataChipLabel(chipState),
+                style = MaterialTheme.typography.labelSmall,
+                color = ModoAlertaColors.Ink,
+            )
         }
     }
 }
 
 @Composable
-private fun StationSelector(
+private fun StationTabs(
     locations: List<LocationSnapshot>,
     selectedId: String,
     onSelect: (String) -> Unit,
@@ -206,14 +242,16 @@ private fun StationSelector(
     ) {
         locations.forEach { location ->
             val selected = location.id == selectedId
-            Box(
+            Row(
                 modifier = Modifier
                     .heightIn(min = 48.dp)
+                    .clip(HudButtonShape)
+                    .background(if (selected) ModoAlertaColors.BgPanelRaised else ModoAlertaColors.BgPanel)
                     .border(
-                        width = 2.dp,
-                        color = if (selected) ModoAlertaColors.Sun else ModoAlertaColors.InkMuted,
+                        width = 1.dp,
+                        color = if (selected) ModoAlertaColors.Orange else ModoAlertaColors.Outline,
+                        shape = HudButtonShape,
                     )
-                    .background(if (selected) ModoAlertaColors.BgPanelAlt else ModoAlertaColors.BgPanel)
                     .clickable { onSelect(location.id) }
                     .padding(horizontal = 12.dp, vertical = 8.dp)
                     .semantics {
@@ -223,12 +261,20 @@ private fun StationSelector(
                             "Ubicación ${location.name}"
                         }
                     },
-                contentAlignment = Alignment.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
+                if (selected) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .background(ModoAlertaColors.Orange),
+                    )
+                }
                 Text(
                     text = location.name,
-                    color = ModoAlertaColors.Ink,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (selected) ModoAlertaColors.Ink else ModoAlertaColors.InkMuted,
                 )
             }
         }
@@ -236,111 +282,133 @@ private fun StationSelector(
 }
 
 @Composable
-private fun SectionCard(
-    title: String,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ModoAlertaColors.BgPanel)
-            .border(2.dp, ModoAlertaColors.InkMuted)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = ModoAlertaColors.InkMuted,
-        )
-        content()
-    }
-}
-
-@Composable
-private fun RiverCard(location: LocationSnapshot) {
+private fun RiverHeroPanel(location: LocationSnapshot) {
     val river = location.river
     val level = river?.level
     val trend = river?.trend
-    SectionCard(title = "RÍO · ${river?.station ?: location.name}") {
-        if (river == null) {
-            Text("Sin dato", color = ModoAlertaColors.Ink)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val warning = level?.status == "critico" || level?.status == "desastre"
+    HudPanel(
+        label = "SYS//RÍO",
+        index = "01",
+        accent = ModoAlertaColors.Orange,
+        warningStripe = warning,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = formatLevel(level?.valueM),
-                    style = MaterialTheme.typography.displayLarge,
-                    color = ModoAlertaColors.Ink,
-                )
-                Spacer(Modifier.width(12.dp))
-                StatusChip(level?.status)
-            }
-            Text(
-                text = "${trendArrow(trend?.changeCm)} ${formatTrend(trend?.changeCm)}",
-                style = MaterialTheme.typography.titleLarge,
-                color = ModoAlertaColors.Ink,
-            )
-            Text(
-                text = "Nivel/estado: ${level?.source ?: "Sin dato"} · ${formatDate(level?.observedAt)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = ModoAlertaColors.InkMuted,
-            )
-            Text(
-                text = "Tendencia: ${trend?.source ?: "Sin dato"} · ${formatTrend(trend?.changeCm)} · ${formatDate(trend?.observedAt)}",
-                style = MaterialTheme.typography.labelSmall,
-                color = ModoAlertaColors.InkMuted,
-            )
-            if (level != null && level.source != "SIAGUAPY") {
-                Text(
-                    text = "Estado oficial de 4 niveles no publicado para esta estación",
+                    text = "RÍO PARAGUAY",
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
+                Text(
+                    text = (river?.station ?: location.name).uppercase(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = ModoAlertaColors.Ink,
+                )
+            }
+            StatusChip(level?.status)
+        }
+        if (river == null) {
+            Text(
+                text = "SIN DATO",
+                style = MaterialTheme.typography.titleLarge,
+                color = ModoAlertaColors.InkMuted,
+            )
+        } else {
+            Text(
+                text = formatLevel(level?.valueM),
+                style = MaterialTheme.typography.displayLarge,
+                color = ModoAlertaColors.Ink,
+            )
+            Text(
+                text = "${trendArrow(trend?.changeCm)} ${formatTrend(trend?.changeCm)} / 24 H",
+                style = MaterialTheme.typography.titleLarge,
+                color = ModoAlertaColors.Ink,
+            )
+            RiverMilestoneChart(river = river)
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = "NIVEL: ${level?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(level?.observedAt)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+                Text(
+                    text = "TENDENCIA: ${trend?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(trend?.observedAt)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+                if (level != null && level.source != "SIAGUAPY") {
+                    Text(
+                        text = "ESTADO OFICIAL DE 4 NIVELES NO PUBLICADO PARA ESTA ESTACIÓN",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ModoAlertaColors.InkMuted,
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun WeatherCard(weather: WeatherInfo?, nowMillis: Long) {
-    SectionCard(title = "CLIMA") {
+private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
+    HudPanel(label = "CLIMA//OPEN-METEO", index = "02", accent = ModoAlertaColors.Cyan) {
         if (weather == null) {
-            Text("Sin dato", color = ModoAlertaColors.Ink)
-            return@SectionCard
+            Text(
+                text = "SIN DATO",
+                style = MaterialTheme.typography.titleLarge,
+                color = ModoAlertaColors.InkMuted,
+            )
+            return@HudPanel
         }
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
             Text(
                 text = formatTemp(weather.temperatureC),
-                style = MaterialTheme.typography.headlineMedium,
+                style = MaterialTheme.typography.displayMedium,
                 color = ModoAlertaColors.Ink,
             )
-            Spacer(Modifier.width(12.dp))
             Text(
-                text = conditionLabel(weather.condition),
-                style = MaterialTheme.typography.bodyLarge,
+                text = conditionLabel(weather.condition).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
                 color = ModoAlertaColors.InkMuted,
+                modifier = Modifier.padding(bottom = 8.dp),
             )
         }
         if (isForecastExpired(weather, nowMillis)) {
             Text(
-                text = "Pronóstico vencido",
+                text = "PRONÓSTICO VENCIDO",
                 style = MaterialTheme.typography.labelLarge,
                 color = ModoAlertaColors.Ink,
-                fontWeight = FontWeight.Bold,
+            )
+        }
+        val rain3 = rainNext3h(weather, nowMillis)
+        val rain24 = rainNext24h(weather, nowMillis)
+        RainMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
+        RainMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MetricCell(
+                label = "MÁX",
+                value = formatTemp(tempMax24h(weather, nowMillis)),
+                modifier = Modifier.weight(1f),
+            )
+            MetricCell(
+                label = "MÍN",
+                value = formatTemp(tempMin24h(weather, nowMillis)),
+                modifier = Modifier.weight(1f),
             )
         }
         Text(
-            text = "Lluvia 3 h: ${formatMm(rainNext3h(weather, nowMillis))} · 24 h: ${formatMm(rainNext24h(weather, nowMillis))}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = ModoAlertaColors.Ink,
-        )
-        Text(
-            text = "Máx: ${formatTemp(tempMax24h(weather, nowMillis))} · Mín: ${formatTemp(tempMin24h(weather, nowMillis))}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = ModoAlertaColors.Ink,
-        )
-        Text(
-            text = "Open-Meteo · ${formatDateTime(weather.modeledAt)}",
+            text = "MODELADO ${formatDateTime(weather.modeledAt)} · OPEN-METEO",
             style = MaterialTheme.typography.labelSmall,
             color = ModoAlertaColors.InkMuted,
         )
@@ -348,63 +416,88 @@ private fun WeatherCard(weather: WeatherInfo?, nowMillis: Long) {
 }
 
 @Composable
-private fun StatusChip(status: String?) {
-    val color = when (status) {
-        "normal" -> ModoAlertaColors.Mint
-        "alerta" -> ModoAlertaColors.AlertYellow
-        "critico" -> ModoAlertaColors.AlertOrange
-        "desastre" -> ModoAlertaColors.AlertRed
-        else -> ModoAlertaColors.InkMuted
-    }
-    Row(
-        modifier = Modifier
-            .border(2.dp, color)
-            .background(ModoAlertaColors.BgPanel)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+private fun RainMetric(label: String, value: String, fraction: Double) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = ModoAlertaColors.InkMuted,
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleSmall,
+                color = ModoAlertaColors.Ink,
+            )
+        }
         Box(
             modifier = Modifier
-                .size(10.dp)
-                .background(color)
-                .semantics { contentDescription = "Indicador de estado ${statusLabel(status)}" },
+                .fillMaxWidth()
+                .height(4.dp)
+                .background(ModoAlertaColors.BgPanelRaised),
+        ) {
+            val fractionFloat = fraction.coerceIn(0.0, 1.0).toFloat()
+            if (fractionFloat > 0f) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(fractionFloat)
+                        .height(4.dp)
+                        .background(ModoAlertaColors.Cyan),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MetricCell(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.InkMuted,
         )
         Text(
-            text = statusLabel(status),
-            style = MaterialTheme.typography.labelLarge,
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
             color = ModoAlertaColors.Ink,
         )
     }
 }
 
 @Composable
-private fun NewsCard(
+private fun NewsPanel(
     items: List<NewsItem>,
     nowMillis: Long,
     onShowNews: (Boolean) -> Unit,
     onOpenUrl: (String) -> Unit,
 ) {
-    SectionCard(title = "TITULARES DE LA CRISIS") {
+    HudPanel(label = "CRISIS//FEED", index = "03", accent = ModoAlertaColors.Yellow) {
+        Text(
+            text = "TITULARES DE LA CRISIS",
+            style = MaterialTheme.typography.titleLarge,
+            color = ModoAlertaColors.Ink,
+        )
         if (items.isEmpty()) {
             Text(
-                text = "Sin noticias por ahora",
-                style = MaterialTheme.typography.bodyMedium,
-                color = ModoAlertaColors.Ink,
+                text = "SIN TITULARES",
+                style = MaterialTheme.typography.labelMedium,
+                color = ModoAlertaColors.InkMuted,
             )
         } else {
             items.take(3).forEach { item ->
                 NewsItemRow(item = item, nowMillis = nowMillis, onOpenUrl = onOpenUrl)
             }
             if (items.size > 3) {
-                OutlinedButton(
+                HudButton(
+                    text = "Abrir feed",
                     onClick = { onShowNews(true) },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    border = BorderStroke(2.dp, ModoAlertaColors.Sun),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ModoAlertaColors.Ink),
-                ) {
-                    Text("Ver más", style = MaterialTheme.typography.labelLarge)
-                }
+                    accent = ModoAlertaColors.Yellow,
+                )
             }
         }
     }
@@ -413,10 +506,11 @@ private fun NewsCard(
 @Composable
 private fun StatusBanner(
     state: HomeUiState.Content,
-    nowMillis: Long,
     onRefresh: () -> Unit,
 ) {
     val ageText = formatAge(state.ageMillis)
+    val freshRemote = state.origin == SnapshotOrigin.REMOTE &&
+        state.ageMillis != null && state.ageMillis <= STALE_SNAPSHOT_MS
     val bannerText = when (state.origin) {
         SnapshotOrigin.REMOTE -> if (state.ageMillis != null && state.ageMillis > STALE_SNAPSHOT_MS) {
             "Datos desactualizados · $ageText"
@@ -431,26 +525,30 @@ private fun StatusBanner(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ModoAlertaColors.BgPanel)
-            .border(2.dp, ModoAlertaColors.Sun)
+            .clip(HudButtonShape)
+            .background(ModoAlertaColors.BgPanel.copy(alpha = 0.92f))
+            .border(1.dp, ModoAlertaColors.Outline, HudButtonShape)
             .padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(28.dp)
+                .background(if (freshRemote) ModoAlertaColors.Cyan else ModoAlertaColors.Yellow),
+        )
         Text(
             text = bannerText,
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodySmall,
             color = ModoAlertaColors.Ink,
             modifier = Modifier.weight(1f),
         )
-        OutlinedButton(
+        HudButton(
+            text = "Actualizar",
             onClick = onRefresh,
-            modifier = Modifier.heightIn(min = 48.dp),
-            border = BorderStroke(2.dp, ModoAlertaColors.WaterLight),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = ModoAlertaColors.Ink),
-        ) {
-            Text("Actualizar", style = MaterialTheme.typography.labelLarge)
-        }
+            accent = ModoAlertaColors.Outline,
+        )
     }
 }
 
@@ -458,12 +556,12 @@ private fun StatusBanner(
 private fun SourceFooter() {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Fuentes: SIAGUAPY · DMH · SEN · Open-Meteo · medios",
+            text = "FUENTES: SIAGUAPY · DMH · SEN · OPEN-METEO · MEDIOS",
             style = MaterialTheme.typography.labelSmall,
             color = ModoAlertaColors.InkMuted,
         )
         Text(
-            text = "No es alerta oficial · DMH/SEN",
+            text = "NO ES ALERTA OFICIAL · DMH/SEN",
             style = MaterialTheme.typography.labelLarge,
             color = ModoAlertaColors.Ink,
         )
@@ -475,9 +573,10 @@ private fun SourcesDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ModoAlertaColors.BgPanel,
+        shape = HudPanelShape,
         title = {
             Text(
-                text = "Fuentes y avisos",
+                text = "FUENTES Y AVISOS",
                 color = ModoAlertaColors.Ink,
                 style = MaterialTheme.typography.titleLarge,
             )
@@ -507,12 +606,11 @@ private fun SourcesDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
+            HudButton(
+                text = "Cerrar",
                 onClick = onDismiss,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-            ) {
-                Text("Cerrar", color = ModoAlertaColors.Ink)
-            }
+                accent = ModoAlertaColors.Outline,
+            )
         },
     )
 }
@@ -522,14 +620,25 @@ private fun LoadingContent() {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .semantics { contentDescription = "Cargando datos" },
+            .semantics { contentDescription = "Inicializando snapshot" },
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = "Cargando…",
-            style = MaterialTheme.typography.labelLarge,
-            color = ModoAlertaColors.Ink,
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "INICIALIZANDO SNAPSHOT…",
+                style = MaterialTheme.typography.labelMedium,
+                color = ModoAlertaColors.Ink,
+            )
+            Box(
+                modifier = Modifier
+                    .width(80.dp)
+                    .height(2.dp)
+                    .background(ModoAlertaColors.Cyan),
+            )
+        }
     }
 }
 
@@ -546,21 +655,21 @@ private fun ErrorContent(message: String, onRetry: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                text = message,
-                style = MaterialTheme.typography.bodyLarge,
+                text = "SIN ENLACE",
+                style = MaterialTheme.typography.headlineSmall,
                 color = ModoAlertaColors.Ink,
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ModoAlertaColors.InkMuted,
                 textAlign = TextAlign.Center,
             )
-            Button(
+            HudButton(
+                text = "Reintentar",
                 onClick = onRetry,
-                modifier = Modifier.heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ModoAlertaColors.Sun,
-                    contentColor = ModoAlertaColors.BgDeep,
-                ),
-            ) {
-                Text("Reintentar", style = MaterialTheme.typography.labelLarge)
-            }
+                accent = ModoAlertaColors.Orange,
+            )
         }
     }
 }

@@ -18,6 +18,8 @@ object SnapshotParser {
     private val allowedStatuses = setOf("normal", "alerta", "critico", "desastre", "sin_dato")
     private val allowedConditions = setOf("clear", "cloudy", "rain", "storm", "unknown")
     private val allowedSources = setOf("SIAGUAPY", "DMH", "SEN")
+    private val allowedMilestoneKinds = setOf("min_historico", "ayer", "actual", "max_historico")
+    private val allowedRecords = setOf("max_equal", "new_max")
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -58,7 +60,31 @@ object SnapshotParser {
         station = sanitizeText(river.station, 80),
         level = river.level?.let(::sanitizeLevel),
         trend = river.trend?.let(::sanitizeTrend),
+        milestones = sanitizeMilestones(river.milestones),
     )
+
+    private fun sanitizeMilestones(milestones: List<RiverMilestone>): List<RiverMilestone> {
+        val seenKinds = mutableSetOf<String>()
+        val cleaned = milestones.mapNotNull { milestone ->
+            val kind = milestone.kind.takeIf { it in allowedMilestoneKinds } ?: return@mapNotNull null
+            val value = milestone.valueM.sanitize(-5.0..45.0) ?: return@mapNotNull null
+            val observedAt = milestone.observedAt?.takeIf(::isLocalDate) ?: return@mapNotNull null
+            val source = milestone.source?.takeIf { it in allowedSources } ?: return@mapNotNull null
+            if (kind == "ayer" && !milestone.derived) return@mapNotNull null
+            if (!seenKinds.add(kind)) return@mapNotNull null
+            val record = milestone.record?.takeIf { it in allowedRecords && kind == "actual" }
+            milestone.copy(
+                kind = kind,
+                valueM = value,
+                observedAt = observedAt,
+                source = source,
+                derived = kind == "ayer",
+                record = record,
+            )
+        }.take(6)
+        val hasRecord = cleaned.any { it.kind == "actual" && it.record != null }
+        return if (hasRecord) cleaned.filterNot { it.kind == "max_historico" } else cleaned
+    }
 
     private fun sanitizeLevel(level: RiverLevel): RiverLevel = level.copy(
         valueM = level.valueM.sanitize(-5.0..45.0),

@@ -8,7 +8,9 @@
 
 ## 1. Veredicto
 
-**El foco del proyecto es correcto.** Es una app privada para autor + amigos, con alcance acotado, presupuesto cero, sin contacto con personas, datos abiertos, sin IA en noticias y una arquitectura simple (app + snapshot estático). La combinación río + clima + titulares de crisis con estética 16 bits tiene sentido y respeta las restricciones.
+> **Nota (27/12/2026, v1.1.0):** esta auditoría es histórica de M0/v1.0.0. La identidad visual fue reemplazada por el rediseño cyberpunk **NERV-9** (ver `docs/03_identidad_visual_cyberpunk.md` y ADR-008); las menciones a “16 bits/pixel art/Capi” en este documento describen el estado auditado en esa fecha.
+
+**El foco del proyecto es correcto.** Es una app privada para autor + amigos, con alcance acotado, presupuesto cero, sin contacto con personas, datos abiertos, sin IA en noticias y una arquitectura simple (app + snapshot estático). La combinación río + clima + titulares de crisis con identidad visual propia (originalmente 16 bits; actualmente cyberpunk NERV-9) tiene sentido y respeta las restricciones.
 
 **La base técnica es razonable, pero el proyecto todavía no está listo para implementar sin retrabajo.** Hay cuatro bloqueantes principales:
 
@@ -130,7 +132,7 @@ Dividir Tasks 1, 6, 8 y 9 en subtareas de ≤5 archivos.
 - **B1 — Git no inicializado:** el plan asume commits en Task 1; inicializar repo y remoto antes de implementar.
 - **B2 — `docs/snapshot.json` generado:** decidir si se versiona (necesario si GitHub Pages sirve desde `docs/`); el `.gitignore` actual no lo excluye, ok.
 - **B3 — `README` y docs:** enlaces locales verificados (0 roto). Mantener índice al añadir ADRs/validación.
-- **B4 — Assets de pixel art:** definir carpeta `design/` y licencia de fuentes en `docs/licenses/` antes de Task 7.
+- **B4 — Assets de pixel art:** definir carpeta `design/` y licencia de fuentes en `docs/licenses/` antes de Task 7. *(Cumplido en v1.0.0; reemplazado en v1.1.0 por fuentes OFL Rajdhani/IBM Plex y HUD NERV-9, ver ADR-008.)*
 - **B5 — Release APK:** documentar firma debug vs release y cómo instalar en teléfonos de amigos (orígenes desconocidos); no hay Play Store.
 
 ---
