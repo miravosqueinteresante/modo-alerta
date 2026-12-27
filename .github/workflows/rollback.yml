@@ -31,7 +31,7 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r scripts/requirements.txt
       - name: Download snapshot artifact from previous run
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: snapshot-${{ inputs.run_id }}
           path: build/rollback
