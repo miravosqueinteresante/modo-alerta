@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T17:30:00-03:00",
+  "timezone": "America/Asuncion",
+  "locations": [
+    {"id": "asuncion", "name": "Asunción", "river": null, "weather": null},
+    {"id": "concepcion", "name": "Concepción"},
+    {"id": "villeta", "name": "Villeta"},
+    {"id": "pilar", "name": "Pilar"},
+    {"id": "encarnacion", "name": "Encarnación"},
+    {"id": "ciudad_del_este", "name": "Ciudad del Este"}
+  ],
+  "news": null,
+  "extra_unknown_key": {"ignored": true}
+}
