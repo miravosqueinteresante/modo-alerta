@@ -4,7 +4,8 @@ import re
 from datetime import date
 
 import requests
-from bs4 import BeautifulSoup
+
+from sources.html_tables import parse_tables
 
 SEN_URL = "https://sen.gov.py/lluvias-y-rios/"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
@@ -53,25 +54,21 @@ def _parse_change_cm(text: str) -> float | None:
 
 
 def parse_sen(html: str, cut_date: date) -> dict[str, dict]:
-    soup = BeautifulSoup(html or "", "html.parser")
-    tables = soup.find_all("table")
+    tables = parse_tables(html)
     if not tables:
-        raise SourceParseError("No se encontró la tabla de SEN")
+        raise SourceParseError("No se encontr? la tabla de SEN")
     result: dict[str, dict] = {}
     found_rows = False
     for table in tables:
-        for row in table.find_all("tr"):
-            cells = row.find_all(["td", "th"])
-            if len(cells) < 4:
+        for row in table:
+            if len(row) < 4:
                 continue
-            station = _clean(cells[0].get_text(" ", strip=True))
-            level_text = _clean(cells[1].get_text(" ", strip=True))
-            change_text = _clean(cells[2].get_text(" ", strip=True))
-            value_m = _parse_level(level_text)
-            change_cm = _parse_change_cm(change_text)
+            station = _clean(row[0])
+            value_m = _parse_level(row[1])
+            change_cm = _parse_change_cm(row[2])
             if not station or value_m is None or change_cm is None:
                 continue
-            if station.lower() == "estación":
+            if station.lower() == "estaci?n":
                 continue
             found_rows = True
             result[station] = {
@@ -83,5 +80,5 @@ def parse_sen(html: str, cut_date: date) -> dict[str, dict]:
                 "source_url": SEN_URL,
             }
     if not found_rows:
-        raise SourceParseError("No se encontraron filas válidas en SEN")
+        raise SourceParseError("No se encontraron filas v?lidas en SEN")
     return result

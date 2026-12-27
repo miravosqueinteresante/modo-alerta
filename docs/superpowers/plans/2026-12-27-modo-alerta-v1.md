@@ -6,7 +6,7 @@
 
 **Architecture:** pipeline Python (`scripts/`) → `snapshot.json` validado → GitHub Pages → app Kotlin/Compose que descarga por HTTPS, cachea y usa respaldo embebido. Sin backend ni base de datos.
 
-**Tech Stack (fijado):** AGP 9.5.3 · Gradle 9.9.4 · Kotlin 2.5.0 (built-in Kotlin AGP 9 + plugins compose/serialization 2.5.0) · compileSdk 37.1 · targetSdk 37 · minSdk 26 · Compose BOM 2026.12.00 · OkHttp 5.5.1 · kotlinx-serialization-json 1.13.0 · DataStore 1.3.0 · JUnit4 · Robolectric 4.18.1 · MockWebServer3 5.5.1 · Python 3.10+ (CI 3.12) · requests 2.34.2 · beautifulsoup4 4.15.0 · defusedxml 0.7.1 · tzdata 2026.6 · pytest 9.2.0.
+**Tech Stack (fijado):** AGP 9.5.3 · Gradle 9.9.4 · Kotlin 2.5.0 (built-in Kotlin AGP 9 + plugins compose/serialization 2.5.0) · compileSdk 37.1 · targetSdk 37 · minSdk 26 · Compose BOM 2026.12.00 · OkHttp 5.5.1 · kotlinx-serialization-json 1.13.0 · DataStore 1.3.0 · JUnit4 · Robolectric 4.18.1 · MockWebServer3 5.5.1 · Python 3.10+ (CI 3.12) · requests 2.34.2 · defusedxml 0.7.1 · tzdata 2026.6 · pytest 9.2.0 · HTML con `html.parser` de stdlib (`sources/html_tables.py`).
 
 **Spec (autoridad vinculante):** `docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`  
 **Docs de apoyo:** `docs/01_fuentes_datos.md`, `docs/02_arquitectura_tecnica.md`, `docs/03_identidad_visual_16bit.md`, `docs/05_flujo_trabajo_github.md`, `docs/06_release_y_distribucion.md`, `docs/07_validacion_v1.md`, `docs/decisions/`.
@@ -439,7 +439,7 @@ SIAGUAPY_URL = "https://siaguapy.mades.gov.py/alertas-hidrologicas"
 def fetch_siaguapy(session: requests.Session) -> str: ...
 def parse_siaguapy(html: str) -> dict[str, dict]:  # {station: {station, value_m, status, observed_at, source, source_url}}
 ```
-**Steps (TDD):** capturar fixture con `requests.get(SIAGUAPY_URL, headers=...)` y guardar bytes; tests con los valores anteriores y casos inline (coma decimal `9,17`, estado `"Inundación"` → `sin_dato`, HTML vacío → `SourceParseError`); implementar parser con BeautifulSoup `html.parser`, seleccionando tabla cuyo encabezado sea `Estación|Fecha|Nivel|Estado` (4 columnas); fecha con `datetime.strptime(s, "%d/%m/%y").date().isoformat()`; niveles con `float(text.replace(",", "."))`; commit `feat: add SIAGUAPY river level parser`.
+**Steps (TDD):** capturar fixture con `requests.get(SIAGUAPY_URL, headers=...)` y guardar bytes; tests con los valores anteriores y casos inline (coma decimal `9,17`, estado `"Inundación"` → `sin_dato`, HTML vacío → `SourceParseError`); implementar parser con `HTMLParser` de stdlib (`sources/html_tables.py`), seleccionando tabla cuyo encabezado sea `Estación|Fecha|Nivel|Estado` (4 columnas); fecha con `datetime.strptime(s, "%d/%m/%y").date().isoformat()`; niveles con `float(text.replace(",", "."))`; commit `feat: add SIAGUAPY river level parser`.
 
 ---
 
@@ -646,7 +646,7 @@ def normalize_news_url(raw: str | None, allowed_hosts: set[str]) -> str | None: 
 def sanitize_text(raw: str | None, max_len: int) -> str | None: ...
 def parse_feed(xml_text: str, source: dict) -> list[dict]: ...
 ```
-**Steps (TDD):** capturar fixtures reales con `requests.get` (timeout 20 s, UA ModoAlerta); tests de parseo, upgrade https, URLs maliciosas, snippet HTML/script, entidad XML, truncado; implementar con `defusedxml.ElementTree.fromstring(xml_text, forbid_dtd=True, forbid_entities=True)` y `BeautifulSoup(..., "html.parser")` (eliminar `script`, `style`); commit `feat: add secure RSS feed parser`.
+**Steps (TDD):** capturar fixtures reales con `requests.get` (timeout 20 s, UA ModoAlerta); tests de parseo, upgrade https, URLs maliciosas, snippet HTML/script, entidad XML, truncado; implementar con `defusedxml.ElementTree.fromstring(xml_text, forbid_dtd=True, forbid_entities=True)` y extractor `HTMLParser` de stdlib (ignorar contenido de `script`/`style`); commit `feat: add secure RSS feed parser`.
 
 ---
 

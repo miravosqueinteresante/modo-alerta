@@ -5,7 +5,8 @@ import unicodedata
 from datetime import datetime
 
 import requests
-from bs4 import BeautifulSoup
+
+from sources.html_tables import parse_tables
 
 DMH_URL = "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
@@ -63,17 +64,13 @@ def _parse_date(text: str) -> str | None:
 
 
 def parse_dmh(html: str) -> dict[str, dict]:
-    soup = BeautifulSoup(html or "", "html.parser")
+    tables = parse_tables(html)
     result: dict[str, dict] = {}
     found_table = False
-    for table in soup.find_all("table"):
-        rows = table.find_all("tr")
-        if not rows:
+    for table in tables:
+        if not table:
             continue
-        headers = [
-            _strip_accents(_clean(cell.get_text(" ", strip=True)).lower())
-            for cell in rows[0].find_all(["th", "td"])
-        ]
+        headers = [_strip_accents(_clean(cell).lower()) for cell in table[0]]
         if len(headers) < 4:
             continue
         if headers[0] != "localidad" or not headers[1].startswith("fecha"):
@@ -81,14 +78,13 @@ def parse_dmh(html: str) -> dict[str, dict]:
         if not headers[2].startswith("nivel") or not headers[3].startswith("variacion"):
             continue
         found_table = True
-        for row in rows[1:]:
-            cells = row.find_all(["td", "th"])
-            if len(cells) < 4:
+        for row in table[1:]:
+            if len(row) < 4:
                 continue
-            station = _clean(cells[0].get_text(" ", strip=True))
-            observed_at = _parse_date(cells[1].get_text(" ", strip=True))
-            value_m = _number(_clean(cells[2].get_text(" ", strip=True)))
-            change_cm = _parse_variation_cm(cells[3].get_text(" ", strip=True))
+            station = _clean(row[0])
+            observed_at = _parse_date(row[1])
+            value_m = _number(_clean(row[2]))
+            change_cm = _parse_variation_cm(row[3])
             if not station or observed_at is None or value_m is None or change_cm is None:
                 continue
             result[station] = {

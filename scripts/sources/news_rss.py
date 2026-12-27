@@ -5,10 +5,10 @@ import re
 import unicodedata
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from urllib.parse import urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
-from bs4 import BeautifulSoup
 from defusedxml import ElementTree as DefusedET
 
 TZ = ZoneInfo("America/Asuncion")
@@ -35,13 +35,39 @@ def normalize_text(text: str | None) -> str:
     return re.sub(r"\s+", " ", value).strip()
 
 
+class _HtmlTextExtractor(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self._skip_depth = 0
+
+    def handle_starttag(self, tag: str, attrs) -> None:
+        if tag.lower() in ("script", "style"):
+            self._skip_depth += 1
+        else:
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() in ("script", "style") and self._skip_depth > 0:
+            self._skip_depth -= 1
+        else:
+            self.parts.append(" ")
+
+    def handle_data(self, data: str) -> None:
+        if self._skip_depth == 0:
+            self.parts.append(data)
+
+
 def sanitize_text(raw: str | None, max_len: int) -> str | None:
     if raw is None:
         return None
-    soup = BeautifulSoup(str(raw), "html.parser")
-    for tag in soup(["script", "style"]):
-        tag.decompose()
-    text = soup.get_text(" ")
+    extractor = _HtmlTextExtractor()
+    try:
+        extractor.feed(str(raw))
+        extractor.close()
+        text = "".join(extractor.parts)
+    except Exception:  # noqa: BLE001
+        text = re.sub(r"<[^>]+>", " ", str(raw))
     text = re.sub(r"[\x00-\x1f\x7f]", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
     if not text:
