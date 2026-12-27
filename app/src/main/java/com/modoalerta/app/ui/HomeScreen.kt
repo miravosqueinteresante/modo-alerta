@@ -88,9 +88,9 @@ fun HomeScreen(
                 HomeUiState.Loading -> LoadingContent()
                 is HomeUiState.Error -> ErrorContent(state.message, onRetry)
                 is HomeUiState.Content -> if (state.showNews) {
-                    NewsListContent(
-                        state = state,
-                        onShowNews = onShowNews,
+                    NewsScreen(
+                        items = state.snapshot.news?.items.orEmpty(),
+                        onBack = { onShowNews(false) },
                         onOpenUrl = onOpenUrl,
                         nowMillis = nowMillis,
                     )
@@ -394,7 +394,7 @@ private fun NewsCard(
             )
         } else {
             items.take(3).forEach { item ->
-                NewsRow(item = item, nowMillis = nowMillis, onOpenUrl = onOpenUrl)
+                NewsItemRow(item = item, nowMillis = nowMillis, onOpenUrl = onOpenUrl)
             }
             if (items.size > 3) {
                 OutlinedButton(
@@ -407,89 +407,6 @@ private fun NewsCard(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun NewsRow(
-    item: NewsItem,
-    nowMillis: Long,
-    onOpenUrl: (String) -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(enabled = item.url != null) { item.url?.let(onOpenUrl) }
-            .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = item.title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = ModoAlertaColors.Ink,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = "${item.source ?: "Sin dato"} · ${formatRelativeTime(item.publishedAt, nowMillis)}",
-            style = MaterialTheme.typography.labelSmall,
-            color = ModoAlertaColors.InkMuted,
-        )
-    }
-}
-
-@Composable
-private fun NewsListContent(
-    state: HomeUiState.Content,
-    onShowNews: (Boolean) -> Unit,
-    onOpenUrl: (String) -> Unit,
-    nowMillis: Long,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "TITULARES DE LA CRISIS",
-                style = MaterialTheme.typography.titleLarge,
-                color = ModoAlertaColors.Ink,
-                modifier = Modifier.weight(1f),
-            )
-            OutlinedButton(
-                onClick = { onShowNews(false) },
-                modifier = Modifier.heightIn(min = 48.dp),
-                border = BorderStroke(2.dp, ModoAlertaColors.WaterLight),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = ModoAlertaColors.Ink),
-            ) {
-                Text("Volver", style = MaterialTheme.typography.labelLarge)
-            }
-        }
-        val items = state.snapshot.news?.items.orEmpty()
-        if (items.isEmpty()) {
-            Text(
-                text = "Sin noticias por ahora",
-                style = MaterialTheme.typography.bodyLarge,
-                color = ModoAlertaColors.Ink,
-            )
-        } else {
-            items.forEach { item ->
-                NewsRow(item = item, nowMillis = nowMillis, onOpenUrl = onOpenUrl)
-            }
-        }
-        Text(
-            text = "Sin resumen generado por IA. Titulares y extractos de medios locales con link a la nota original.",
-            style = MaterialTheme.typography.labelSmall,
-            color = ModoAlertaColors.InkMuted,
-        )
     }
 }
 

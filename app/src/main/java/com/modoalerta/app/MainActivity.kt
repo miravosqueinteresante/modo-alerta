@@ -1,7 +1,5 @@
 package com.modoalerta.app
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -19,6 +17,7 @@ import com.modoalerta.app.data.SnapshotRepository
 import com.modoalerta.app.ui.HomeScreen
 import com.modoalerta.app.ui.HomeViewModel
 import com.modoalerta.app.ui.theme.ModoAlertaTheme
+import com.modoalerta.app.util.NewsUrl
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HomeViewModel by viewModels {
@@ -52,15 +51,9 @@ class MainActivity : ComponentActivity() {
                     onShowNews = viewModel::setShowNews,
                     onShowSources = viewModel::setShowSources,
                     onRetry = viewModel::load,
-                    onOpenUrl = ::openExternalUrl,
+                    onOpenUrl = { url -> NewsUrl.openNewsUrl(this, url) },
                 )
             }
-        }
-    }
-
-    private fun openExternalUrl(url: String) {
-        runCatching {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         }
     }
 }
