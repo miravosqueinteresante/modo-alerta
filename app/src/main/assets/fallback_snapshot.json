@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T17:30:00-03:00",
+  "timezone": "America/Asuncion",
+  "locations": [
+    {
+      "id": "asuncion",
+      "name": "Asunción",
+      "department": "Capital",
+      "latitude": -25.28646,
+      "longitude": -57.647,
+      "river": {
+        "station": "Asunción",
+        "level": {"value_m": 9.17, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
+        "trend": {"change_cm": 8.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 29.8, "condition": "cloudy", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 29.8}, {"time": "2026-12-27T18:00:00-03:00", "precipitation_mm": 1.2, "temperature_c": 29.0}, {"time": "2026-12-27T19:00:00-03:00", "precipitation_mm": 2.5, "temperature_c": 27.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    },
+    {
+      "id": "concepcion",
+      "name": "Concepción",
+      "department": "Concepción",
+      "latitude": -23.39985,
+      "longitude": -57.43236,
+      "river": {
+        "station": "Concepción",
+        "level": {"value_m": 9.62, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
+        "trend": {"change_cm": -7.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.0, "condition": "clear", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 31.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    },
+    {
+      "id": "villeta",
+      "name": "Villeta",
+      "department": "Central",
+      "latitude": -25.50691,
+      "longitude": -57.56633,
+      "river": {
+        "station": "Villeta",
+        "level": {"value_m": 9.09, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
+        "trend": {"change_cm": 9.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.0, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 3.0, "temperature_c": 30.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    },
+    {
+      "id": "pilar",
+      "name": "Pilar",
+      "department": "Ñeembucú",
+      "latitude": -26.85874,
+      "longitude": -58.30639,
+      "river": {
+        "station": "Pilar",
+        "level": {"value_m": 9.37, "status": "critico", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
+        "trend": {"change_cm": 12.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 28.5, "condition": "cloudy", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 28.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    },
+    {
+      "id": "encarnacion",
+      "name": "Encarnación",
+      "department": "Itapúa",
+      "latitude": -27.33176,
+      "longitude": -55.86662,
+      "river": {
+        "station": "Encarnación",
+        "level": {"value_m": 10.28, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
+        "trend": {"change_cm": 2.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.2, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 4.0, "temperature_c": 30.2}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    },
+    {
+      "id": "ciudad_del_este",
+      "name": "Ciudad del Este",
+      "department": "Alto Paraná",
+      "latitude": -25.5036,
+      "longitude": -54.65067,
+      "river": {
+        "station": "Ciudad del Este",
+        "level": {"value_m": 31.53, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
+        "trend": {"change_cm": -118.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+      },
+      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.5, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 6.0, "temperature_c": 31.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+    }
+  ],
+  "news": {"generated_at": "2026-12-27T17:30:00-03:00", "items": []}
+}
