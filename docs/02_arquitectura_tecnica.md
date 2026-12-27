@@ -1,0 +1,325 @@
+# Arquitectura técnica — Modo Alerta v1
+
+**Fecha:** 27/12/2026  
+**Estado:** decisión de arquitectura v1 corregida tras auditoría (M0); sin código todavía.
+
+---
+
+## 1. Enfoque elegido
+
+**App Android nativa + snapshot JSON estático generado por un pipeline Python y publicado en GitHub Pages.**
+
+```text
+Fuentes públicas (SIAGUAPY, DMH, SEN, Open-Meteo, RSS)
+        │
+        ▼
+scripts/build_snapshot.py  (Python 3.10+; local o GitHub Actions)
+        │  valida compuerta fail-closed + escritura atómica
+        ▼
+snapshot.json  → GitHub Pages (https://miravosqueinteresante.github.io/modo-alerta/snapshot.json)
+        │  HTTPS, sin secretos
+        ▼
+App Android (Kotlin + Jetpack Compose, 16 bits)
+  ├── caché local del último snapshot válido (archivo interno)
+  ├── snapshot de respaldo en assets/fallback_snapshot.json
+  └── UI: río + clima + titulares de la crisis + fuentes
+```
+
+**Por qué:** centraliza el parseo frágil de HTML/XML en Python, permite corregir fuentes sin publicar una nueva APK, no requiere servidor ni base de datos, y cuesta cero. La compuerta fail-closed y la publicación en Pages hacen que el snapshot sea operativo de verdad, no una promesa.
+
+**Alternativas descartadas:**
+
+- *App llamando directo a cada fuente:* parsear HTML desde Kotlin y actualizar la app ante cada cambio de fuente.
+- *Backend propio 24/7:* más infraestructura y mantenimiento sin beneficio para 3–5 amigos.
+- *Alertas push desde el inicio:* permisos, background y servidor; se deja para v2.
+
+---
+
+## 2. Stack y versiones fijadas
+
+Verificadas contra documentación oficial y repositorios Maven el 27/12/2026. El detalle de la fuente de cada versión está en el spec §3.
+
+| Capa | Tecnología / versión |
+|---|---|
+| Build Android | **AGP 9.5.3**, **Gradle 9.9.4** (mínimo AGP 9.5: 9.6.0), JDK 17+ (local: Temurin 21.0.13) |
+| Kotlin | **2.5.0** vía plugin Compose Compiler `org.jetbrains.kotlin.plugin.compose` y `org.jetbrains.kotlin.plugin.serialization`; Kotlin integrado de AGP 9 (sin `org.jetbrains.kotlin.android`) |
+| SDK | `compileSdk 37.1` (`compileSdk { version = release(37) { minorApiLevel = 1 } }`), `targetSdk 37`, `minSdk 26`, build-tools 36.0.0 |
+| UI | Jetpack Compose **BOM 2026.12.00** (UI 1.13.1, Material3 1.5.0), `activity-compose 1.13.1`, `lifecycle-viewmodel-compose` y `lifecycle-runtime-compose 2.11.1`, `core-ktx 1.20.0` |
+| Estado | ViewModel + `StateFlow`; navegación por estado booleano + `BackHandler` |
+| Red | OkHttp **5.5.1** (timeouts, HTTPS, `Cache-Control: no-cache`) |
+| JSON | `kotlinx-serialization-json 1.13.0` |
+| Preferencias | DataStore Preferences **1.3.0** (ubicación seleccionada) |
+| Caché | Archivo `snapshot_cache.json` en almacenamiento interno; escritura atómica |
+| Respaldo inicial | `assets/fallback_snapshot.json` (snapshot válido generado por el pipeline) |
+| Tests Android | JUnit 4.13.2, `kotlinx-coroutines-test 1.11.0`, `mockwebserver3 5.5.1`, Robolectric 4.18.1 + Compose UI Test (BOM) |
+| Pipeline | Python 3.10+ (local 3.10.7; CI 3.12), `requests 2.34.2`, `beautifulsoup4 4.15.0`, `defusedxml 0.7.1`, `tzdata 2026.6`, `pytest 9.2.0` |
+| Hosting snapshot | GitHub Pages (Actions), URL fija en `BuildConfig.SNAPSHOT_URL` |
+| Distribución | APK release firmado localmente; keystore fuera del repo; GitHub Releases |
+
+**Entorno local detectado (27/12/2026):** Java 21.0.13, Python 3.10.7 (con `tzdata` instalado), `adb` 1.0.41 (37.0.1), `ANDROID_HOME=C:\Users\pc\scoop\apps\android-clt\current` con `platforms/android-36`, `platforms/android-37.1` y `build-tools/36.0.0`. Gradle no está en PATH: M1.1 agrega el wrapper 9.9.4 con `distributionSha256Sum` verificado.
+
+**Fuentes oficiales consultadas:**
+- AGP 9.5 compatibilidad (Gradle 9.6.0 mínimo, API máxima 37, JDK 17, build-tools 36.0.0): https://developer.android.com/build/releases/gradle-plugin
+- API 37.1 requiere AGP ≥ 9.3.1; 37.2 requiere ≥ 9.4.0: https://developer.android.com/build/releases/about-agp
+- Compose Compiler plugin Kotlin 2.5.0 / BOM 2026.12.00 / `compileSdk 37.1`: https://developer.android.com/develop/ui/compose/compiler
+- Kotlin integrado en AGP 9 (no aplicar `org.jetbrains.kotlin.android`): https://developer.android.com/build/migrate-to-built-in-kotlin
+- Edge-to-edge obligatorio desde targetSdk 35: https://developer.android.com/develop/ui/views/layout/edge-to-edge
+- Pull-to-refresh Material3 (`PullToRefreshBox`): https://developer.android.com/reference/kotlin/androidx/compose/material3/pulltorefresh/package-summary
+
+---
+
+## 3. Estructura Android prevista
+
+```text
+app/src/main/java/com/modoalerta/app/
+├── MainActivity.kt                 # enableEdgeToEdge(); wiring manual (sin Hilt)
+├── data/
+│   ├── SnapshotModels.kt           # data classes serializables, nullables con defaults
+│   ├── SnapshotParser.kt           # Json + validación estructural + sanitización
+│   ├── SnapshotRepository.kt       # remoto → caché → respaldo; reglas de frescura
+│   ├── SnapshotStorage.kt          # interfaz + implementación archivo/assets
+│   ├── SnapshotRemote.kt           # interfaz + OkHttpSnapshotRemote
+│   └── SelectedLocationStore.kt    # interfaz Flow/suspend + DataStore
+├── ui/
+│   ├── HomeUiState.kt              # Loading / Content / Error
+│   ├── HomeViewModel.kt            # load, refresh, selectLocation, toggleNews, toggleSources
+│   ├── HomeScreen.kt               # pantalla principal + estados
+│   ├── NewsScreen.kt               # lista "Titulares de la crisis" (0–8)
+│   ├── Formatters.kt               # niveles, tendencia, fechas, edades, climas
+│   ├── components/                 # StationSelector, RiverCard, WeatherCard, NewsCard, StatusBanner, PixelScene, SourceFooter
+│   └── theme/                      # Color.kt, Type.kt, Theme.kt
+└── util/
+    ├── NewsUrl.kt                  # validación https + allowlist + Intent seguro
+    └── PixelSprites.kt             # sprites originales
+app/src/main/res/
+  font/ (Silkscreen, Pixelify Sans + OFL en docs/licenses/)
+  values/strings.xml, values/themes.xml
+  xml/network_security_config.xml   # cleartext false
+app/src/main/assets/fallback_snapshot.json
+```
+
+**Navegación:** un solo `Activity`. `HomeUiState.Content` incluye `showNews: Boolean` y `showSources: Boolean`. En `HomeScreen`, `BackHandler(enabled = showNews || showSources)` cierra primero el diálogo o vuelve de la lista de titulares. No se usa Navigation Compose en v1. “Ver más” solo aparece si `news.items.size > 3`; la lista muestra todos los items disponibles (0–8).
+
+**Sin Hilt, sin Room, sin base de datos.** Un permiso: `INTERNET`. `android:usesCleartextTraffic="false"` y `network_security_config` sin cleartext.
+
+---
+
+## 4. Contrato de `snapshot.json` (schema_version = 1)
+
+```json
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-27T17:30:00-03:00",
+  "timezone": "America/Asuncion",
+  "locations": [
+    {
+      "id": "asuncion",
+      "name": "Asunción",
+      "department": "Capital",
+      "latitude": -25.28646,
+      "longitude": -57.64700,
+      "river": {
+        "station": "Asunción",
+        "level": {
+          "value_m": 9.17,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 8.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
+      },
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 29.8,
+        "condition": "cloudy",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.8
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
+    }
+  ],
+  "news": {
+    "generated_at": "2026-12-27T17:30:00-03:00",
+    "items": [
+      {
+        "id": "a1b2c3d4e5f6",
+        "title": "Título de la noticia sobre la crecida",
+        "source": "ABC Color",
+        "url": "https://www.abc.com.py/...",
+        "published_at": "2026-12-27T09:00:00-03:00",
+        "snippet": "Extracto corto de la noticia (máximo 200 caracteres)."
+      }
+    ]
+  }
+}
+```
+
+**Reglas del contrato:**
+
+- `schema_version` = 1. `generated_at`, `timezone` y `locations` son obligatorios. El parser ignora claves desconocidas (`ignoreUnknownKeys = true`, `isLenient = false`).
+- **6 ubicaciones exactas**, en este orden: `asuncion`, `concepcion`, `villeta`, `pilar`, `encarnacion`, `ciudad_del_este`. Cada una con `name`, `department`, `latitude`, `longitude`.
+- `river`, `weather`, `news` y sus campos pueden faltar o ser `null`; los modelos Kotlin usan nullables con defaults. Nunca un `null` debe tirar el snapshot completo.
+- `river.station`: string o null. `river.level`: `{ value_m, status, observed_at, source, source_url }` o null. `river.trend`: `{ change_cm, period, observed_at, source, source_url }` o null. **Nivel/estado y tendencia tienen fuente, fecha y URL propias.**
+- `level.status` ∈ `{normal, alerta, critico, desastre, sin_dato}`. Si el nivel viene de DMH/SEN o la estación no está en SIAGUAPY → `sin_dato`. No se infiere.
+- `level.value_m`: número finito, rango de sanidad `[-5, 45]`; fuera de rango → se descarta el bloque (`null`) y se registra error. `trend.change_cm`: finito en `[-500, 500]`; `period` = `"24h"`.
+- `level.observed_at` y `trend.observed_at`: fecha `YYYY-MM-DD` (America/Asuncion), la de la fuente. `source` ∈ `{SIAGUAPY, DMH, SEN}`; `source_url` HTTPS de la fuente.
+- `weather`: `modeled_at`, `valid_from`, `valid_until` ISO-8601 con offset; `temperature_c` finito en `[-10, 50]`; `condition` ∈ `{clear, cloudy, rain, storm, unknown}`; `hourly` con 1–25 entradas `{time, precipitation_mm, temperature_c}` (precipitación finita `[0, 500]`, temperatura `[-10, 50]`); `source="Open-Meteo"`, `source_url`. La app calcula lluvia 3 h/24 h y máx/mín desde `hourly`; no se guardan totales estáticos.
+- `news`: `generated_at` ISO-8601; `items` 0–8. Cada item: `id` (12 hex), `title` (1–200, limpio), `source` (nombre del medio), `url` HTTPS con host en allowlist (≤2048), `published_at` ISO-8601, `snippet` opcional ≤200 limpio. Sin campo `summary`.
+- No existe `alerts[]` en el schema v1: los avisos oficiales son enlaces a DMH/SEN.
+- `generated_at` se genera con zona `America/Asuncion` usando `zoneinfo` + `tzdata`.
+
+**Validación en la app (`SnapshotParser`):**
+
+- Estructural (lanza `SnapshotParseException` → se rechaza el candidato): JSON inválido, `schema_version != 1`, `generated_at` no parseable, o faltan IDs esperados / `locations` vacío.
+- Calidad mínima de snapshot remoto (en `SnapshotRepository`): contiene los 6 IDs; al menos 4 ubicaciones con `river.level` no nulo y al menos 4 con `weather` no nulo; `generated_at` no es más de 10 minutos futuro; si hay caché válida, `generated_at` remoto ≥ `generated_at` de la caché. Si no cumple, se rechaza el remoto y **no** se reemplaza la caché.
+- Sanitización (no lanza): enums inválidos → `status="sin_dato"` / `condition="unknown"`; números no finitos o fuera de rango → `null`; fechas inválidas → `null`; items de noticias con URL inválida o título vacío se descartan; `snippet` se limpia y recorta a 200. Un valor corrupto nunca crashea.
+
+---
+
+## 5. Flujo de datos en la app
+
+1. Al abrir: leer caché local; si es válida, mostrarla inmediatamente; si no, leer `assets/fallback_snapshot.json`.
+2. En paralelo, pedir `snapshot.json` remoto: `BuildConfig.SNAPSHOT_URL` + `?v=<clockMillis>` (cache-busting), header `Cache-Control: no-cache`, HTTPS obligatorio, timeout de conexión/lectura 10 s, call timeout 15 s, máximo 2 MB, sin redirecciones a `http`. Si la URL remota no es HTTPS o el cuerpo excede 2 MB → error.
+3. Si responde y pasa validación estructural + calidad + frescura + “no más viejo que la caché”: actualizar UI con origen `REMOTE` y guardar caché con escritura atómica (archivo temporal en `filesDir` + `renameTo`).
+4. Si falla y hay caché válida: mostrar caché con banda “Datos guardados · hace X” (y “No se pudo actualizar” si hubo error de red).
+5. Si falla y no hay caché: usar `assets/fallback_snapshot.json` con banda “Datos de respaldo”.
+6. Pull-to-refresh (`PullToRefreshBox`) y botón de refresco repiten el paso 2 manteniendo el contenido visible (`isRefreshing = true`).
+7. Cada tarjeta muestra fuente y fecha propias. Si un campo es null: “Sin dato”.
+
+**Origen y antigüedad en UI:**
+
+- `REMOTE` con `generated_at` ≤ 3 h: “Actualizado hace X”.
+- `REMOTE` con `generated_at` > 3 h: “Datos desactualizados · hace X” (aviso suave, no bloquea).
+- `CACHE`: “Datos guardados · hace X”.
+- `BUNDLED`: “Datos de respaldo · generado el DD/MM/AAAA”.
+- La tarjeta de río muestra por separado “Nivel/estado: SIAGUAPY · 27/12” y “Tendencia: DMH · 27/12”; la de clima muestra `modeled_at` y, si `now > valid_until`, “Pronóstico vencido” con lluvia/máx/mín en “Sin dato”.
+
+---
+
+## 6. Pipeline Python y compuerta fail-closed
+
+```text
+scripts/
+├── requirements.txt          # versiones exactas
+├── locations.json            # 6 ubicaciones: id, name, department, lat, lon, station, siaguapy_station
+├── news_sources.json         # feeds, allowlist, keywords, excluidas
+├── build_snapshot.py         # CLI: fetch → merge → valida → escribe atómico
+├── snapshot_gate.py          # validación de contrato, cobertura y frescura
+├── build_news.py             # RSS → filtro/ranking → news{}
+├── sources/
+│   ├── __init__.py
+│   ├── siaguapy.py           # nivel + estado (4 estaciones)
+│   ├── dmh.py                # nivel + variación diaria + fechas (6)
+│   ├── sen_rios.py           # respaldo nivel + desde ayer (6)
+│   ├── open_meteo.py         # clima actual + serie horaria
+│   ├── river_merge.py        # precedencia nivel/estado vs tendencia
+│   └── news_rss.py           # parseo seguro + filtro/dedupe/ranking
+└── tests/
+    ├── fixtures/             # respuestas reales congeladas + README con fecha/hora
+    └── test_*.py
+```
+
+**Ejecución CLI:**
+
+```bash
+python scripts/build_snapshot.py --out build/snapshot.json
+python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/src/main/assets/fallback_snapshot.json
+```
+
+- `--out` es obligatorio. Sin `--fallback-out`, el pipeline **nunca** toca `app/src/main/assets/fallback_snapshot.json`.
+- Salida 0 solo si la compuerta pasa; si falla, escribe diagnóstico a stderr, sale con código 1 y **no modifica** `--out` ni `--fallback-out`.
+- Sin credenciales ni IA. `User-Agent` identificable. HTTP con timeouts; tamaños máximos: HTML/XML 3 MB, JSON 512 KB; respuestas externas tratadas como no confiables.
+
+**Compuerta fail-closed (`snapshot_gate.py`) — debe pasar todo antes de escribir:**
+
+1. Contrato: `schema_version == 1`, `generated_at` ISO-8601 con offset, `timezone == "America/Asuncion"`, 6 IDs exactos en orden, tipos/rangos/enums válidos, URLs HTTPS, sin `NaN`/`Infinity`.
+2. Cobertura de río:
+   - las 4 estaciones SIAGUAPY (`asuncion`, `concepcion`, `villeta`, `pilar`) tienen `river.level` con `source == "SIAGUAPY"` y `status` en `{normal, alerta, critico, desastre}`;
+   - las 6 ubicaciones tienen `river.level` (cualquier fuente) y `river.trend` (DMH o SEN), con `change_cm` finito;
+   - `observed_at` de nivel y tendencia ≤ 2 días de antigüedad respecto de `generated_at` (America/Asuncion) y no más de 1 día en el futuro.
+3. Cobertura de clima: las 6 ubicaciones tienen `weather` con `hourly` de al menos 12 entradas futuras respecto de `generated_at`, `valid_until > generated_at`, `modeled_at` no futuro (> 10 min) y `condition` válido.
+4. Noticias: `news` presente con `generated_at`; `items` 0–8 válidos. Si el proveedor de noticias no pudo leer **ningún** feed (4/4 fallaron), lanza error → compuerta falla. Leer 1–3 feeds es suficiente; 0 items es válido si los feeds respondieron pero no hubo coincidencias.
+5. `generated_at` = ahora en America/Asuncion (±5 min).
+
+**Escritura atómica:** serializar a `*.tmp` en el mismo directorio, `flush` + `os.fsync`, `os.replace(tmp, final)`. Si la compuerta falla no se crea/renombra nada; el último snapshot publicado y el fallback embebido quedan intactos.
+
+**Fallo parcial de fuentes:** si falla un feed RSS (1–3 de 4), se usan los demás. Si falla cualquier requisito de río/clima de la compuerta, se aborta la publicación completa (no se publica snapshot degradado); la app sigue mostrando el último snapshot válido o la caché.
+
+**Selección de noticias:** ver reglas completas en [`01_fuentes_datos.md`](01_fuentes_datos.md) §2.8.
+
+---
+
+## 7. Publicación y programación (concreto)
+
+- **Repo:** público `miravosqueinteresante/modo-alerta`. **Pages** configurado con origen “GitHub Actions”.
+- **URL del snapshot:** `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`
+- **Workflow `.github/workflows/snapshot.yml`:**
+  - Disparadores: `schedule: - cron: '17 * * * *'` (cada hora, minuto 17 UTC) y `workflow_dispatch`.
+  - Permisos: `contents: read`, `pages: write`, `id-token: write`.
+  - Concurrencia: `group: pages`, `cancel-in-progress: false`.
+  - Job `build`: checkout; Python 3.12; `pip install -r scripts/requirements.txt`; `pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir artefacto de Pages (`actions/upload-pages-artifact`, path `build/pages`, nombre `github-pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).
+  - Job `deploy`: `environment: github-pages`; `actions/deploy-pages`.
+  - Job `verify`: descarga el artefacto `snapshot-${{ github.run_id }}`, hace `GET` a la URL pública con `?v=${{ github.run_id }}` (reintentos hasta 2 min) y valida con `snapshot_gate.py` que el `generated_at` publicado coincide con el artefacto. Si falla, el workflow queda rojo.
+- **Rollback `.github/workflows/rollback.yml`:** `workflow_dispatch` con input `run_id` de una corrida exitosa anterior; descarga su artefacto `snapshot-<run_id>`, revalida, lo publica en Pages y verifica. Documentado en [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md).
+- **Cache-busting:** la app agrega `?v=<clockMillis>`; `verify` usa `?v=<run_id>`. GitHub Pages cachea por ~10 min; el query parameter evita leer una copia vieja al refrescar.
+- **Local/manual:** `python scripts/build_snapshot.py --out build/snapshot.json` para pruebas; para actualizar el fallback embebido, correr con `--fallback-out app/src/main/assets/fallback_snapshot.json` y abrir PR (solo con compuerta verde).
+- **CI `.github/workflows/ci.yml`:** en `pull_request` y `push` a `main`: pytest, `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`, verificación de enlaces de documentación. Sin secretos.
+
+---
+
+## 8. UI y estados
+
+- **Pantalla principal** (`HomeScreen`): selector de ubicación (6 chips), escena pixel (héroe), tarjeta de río, tarjeta de clima, tarjeta “Titulares de la crisis” (hasta 3), banda de origen/antigüedad, pie con fuentes y aviso “No es alerta oficial”.
+- **Vista “Titulares de la crisis”** (`NewsScreen`): lista simple de 0–8 noticias con título (máx. 2 líneas), fuente, tiempo y chevron; tap abre el link externo; sin imágenes ni scroll infinito; estado vacío “Sin noticias por ahora”.
+- **Diálogo “Fuentes”:** atribuciones, enlaces a DMH/SEN y aviso legal.
+- **Estados:** cargando (skeleton pixelado), contenido, refrescando, datos guardados, datos de respaldo, datos desactualizados, error total sin caché (mensaje + reintentar), sin dato parcial, sin noticias, pronóstico vencido.
+- **Pull-to-refresh obligatorio** con `PullToRefreshBox` de Material3 (más botón de refresco accesible de 48 dp).
+- **Edge-to-edge:** `enableEdgeToEdge()` en `MainActivity.onCreate` antes de `setContent`; `Scaffold` con `contentWindowInsets` / `WindowInsets.safeDrawing` para que chips, tarjetas y pie no queden bajo barras del sistema ni gestos. Probar en dispositivo real.
+- **Permisos:** solo `INTERNET`. Sin ubicación GPS, cámara, notificaciones ni cuentas.
+
+---
+
+## 9. Privacidad y seguridad
+
+- Sin datos personales, cuentas, analytics ni publicidad. `allowBackup=false` para no respaldar caché innecesaria.
+- Solo HTTPS; `usesCleartextTraffic=false` + `network_security_config` sin cleartext; la URL del snapshot debe ser `https://`; se rechazan cuerpos > 2 MB.
+- Datos externos no confiables: tamaño máximo, timeouts, enums/rangos/fechas, XML con `defusedxml` (DTD/entidades prohibidas), limpieza de HTML/controles en títulos/snippets, allowlist de hosts y `https` obligatorio para noticias.
+- Apertura de links: validar en la app (`NewsUrl.isSafe`) esquema `https` y host en allowlist; `Intent.ACTION_VIEW` dentro de `try/catch` (`ActivityNotFoundException` u otra excepción → mensaje “No se pudo abrir el enlace”).
+- Sin claves ni secretos en la app ni en el repo; keystore release fuera del repo (`docs/06_release_y_distribucion.md`).
+- La app no afirma ser alerta oficial; aviso visible y enlaces a DMH/SEN.
+- Revisión de dependencias antes del release: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` y `pip-audit -r scripts/requirements.txt` (herramienta local, no dependencia del proyecto).
+
+---
+
+## 10. Pruebas y calidad
+
+- **Kotlin unitarias (JUnit4):** parser (válido, parcial, inválido, enums/rangos/URLs maliciosas, `schema_version`), repositorio (remoto OK, remoto inválido, remoto viejo, remoto futuro, fallo de red, caché inválida → respaldo, escritura atómica), `HomeViewModel` (carga inicial, selección persistida, refresco, error, showNews), formatters (nivel, tendencia, estado, fechas, lluvia 3 h/24 h, pronóstico vencido), contraste de paleta, mapeo de escena, seguridad de URL.
+- **Red Android:** `OkHttpSnapshotRemoteTest` con `MockWebServer` (200 válido, 404/500, body > 2 MB, URL http rechazada, timeout, cache-busting).
+- **UI Compose (Robolectric):** contenido con datos, `news.items` vacío → “Sin noticias por ahora”, estado offline/caché, botón “Ver más” solo con >3 items, estado de error.
+- **Python (pytest):** fixtures reales de SIAGUAPY, DMH, SEN, Open-Meteo y RSS; precedencia y atribución separada; compuerta fail-closed (cobertura, frescura, fallos); escritura atómica/no sobrescritura; parser RSS seguro (DTD, entidades, URLs, HTML); filtro con corpus real de ≥30 titulares; 0–8 items; dedupe y límite por fuente.
+- **Manual en dispositivo real:** instalación limpia, actualización sobre versión anterior, modo avión (caché y respaldo), refresco, 6 ubicaciones (incluidas Encarnación/CdE con estado “Sin dato”), enlaces, TalkBack, fuente al 200 %, contraste, edge-to-edge. Checklist en `docs/07_validacion_v1.md` y `docs/06_release_y_distribucion.md`.
+
+---
+
+## 11. Futuro (no v1)
+
+- Notificaciones locales cuando el río cruza un umbral elegido.
+- Historial y gráficos; mapa de estaciones.
+- Widget de pantalla de inicio.
+- Más ubicaciones y fuentes (INTA, INA, EMAS, etc.).
+- Versión web/PWA; Play Store; guaraní.

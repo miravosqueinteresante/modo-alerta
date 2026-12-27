@@ -1,0 +1,109 @@
+# Flujo de trabajo profesional y GitHub — Modo Alerta
+
+**Fecha:** 27/12/2026  
+**Cuenta GitHub:** https://github.com/miravosqueinteresante  
+**Repositorio:** https://github.com/miravosqueinteresante/modo-alerta (público)  
+**Snapshot (GitHub Pages):** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
+**Visibilidad:** pública (datos y código sin secretos; habilita GitHub Pages/Actions gratuitos).
+
+---
+
+## 1. Principio de trabajo
+
+**Primero se cierra el contrato; después se codifica.** El orden es:
+
+1. Corregir los hallazgos de `docs/04_auditoria_proyecto.md` en docs, spec y plan. ✅ (M0, 27/12/2026)
+2. Aprobar el spec y el plan actualizados.
+3. Crear el repositorio `modo-alerta`, registrar issues/hitos y activar protección de `main`.
+4. Implementar por incrementos verticales con PR, tests y checkpoints (M1 → M4).
+5. Publicar snapshot y APK; validar con amigos; tag `v1.0.0`.
+
+No se escribe código de producción mientras el spec o el plan tengan contradicciones abiertas.
+
+---
+
+## 2. Estructura de trabajo en GitHub
+
+- **Rama principal:** `main`, protegida: requiere PR y checks de CI en verde; sin force-push ni borrado. No se exige aprobación externa porque el proyecto es unipersonal (el autor revisa su propio PR y deja registro del check verde); si en el futuro se suma otra persona, activar “Require approvals”.
+- **Ramas cortas:** `docs/...`, `feat/...`, `fix/...`, `chore/...`; una por issue/tarea. Una rama puede cubrir una tarea del plan (M1.1, M2.3, …).
+- **Issues:** cada tarea del plan y cada hallazgo de auditoría relevante se convierte en issue con etiquetas:
+  - `type:docs`, `type:spec`, `type:android`, `type:data`, `type:news`, `type:release`, `type:ci`
+  - `priority:critical`, `priority:high`, `priority:medium`, `priority:low`
+  - `area:android`, `area:pipeline`, `area:ui`, `area:security`, `area:ci`
+- **Milestones (hitos):**
+  - `M0 · Auditoría y contrato` — corregir docs/spec/plan (completado en docs; issue de cierre al crear el repo).
+  - `M1 · App instalable con datos de muestra` — bootstrap, modelos/parser, repositorio con respaldo, tema 16 bits, ViewModel, pantalla principal, build.
+  - `M2 · Datos reales de río y clima + publicación + caché/offline` — pipeline SIAGUAPY/DMH/SEN/Open-Meteo, compuerta fail-closed, OkHttp, caché, GitHub Pages, rollback.
+  - `M3 · Titulares de la crisis` — RSS seguro, filtro/dedupe, integración en snapshot, UI de titulares.
+  - `M4 · Release y validación` — accesibilidad/edge-to-edge, CI, APK release firmado, instrumento de validación, tag `v1.0.0`.
+- **PRs:** pequeños, un tema por PR; descripción con qué cambia, por qué, cómo se verificó y “Closes #N”. No merge directo a `main`.
+- **Commits:** atómicos y descriptivos (Conventional Commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `ci:`). Cada tarea del plan deja al menos un commit.
+- **Checkpoints:** al final de cada hito y después de cada bloque de 2–3 tareas: tests verdes, build OK, revisión humana antes de seguir.
+
+---
+
+## 3. CI/CD y publicación (cero costo)
+
+### 3.1 CI — `.github/workflows/ci.yml`
+
+- Disparadores: `pull_request` y `push` a `main`.
+- Jobs:
+  - **Python:** checkout, Python 3.12, `pip install -r scripts/requirements.txt`, `python -m pytest scripts/tests -q`.
+  - **Android:** checkout, JDK 21 (Temurin), `chmod +x gradlew` (Linux), `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`; cache de Gradle con `gradle/actions/setup-gradle`.
+  - **Docs:** `python scripts/check_docs_links.py` (verifica enlaces locales relativos de README y docs).
+- Sin secretos. El APK debug se sube como artefacto de CI (retención corta), no se commitea.
+
+### 3.2 Snapshot programado — `.github/workflows/snapshot.yml`
+
+- Disparadores: `schedule` (`cron: '17 * * * *'`, cada hora al minuto 17 UTC) y `workflow_dispatch`.
+- Permisos: `contents: read`, `pages: write`, `id-token: write`.
+- Concurrencia: `group: pages`, `cancel-in-progress: false`.
+- Job **build:** checkout; Python 3.12; instalar requirements; `python -m pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir Pages artifact (`actions/upload-pages-artifact`, path `build/pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).
+- Job **deploy:** `environment: github-pages`; `actions/deploy-pages`.
+- Job **verify:** descarga el artefacto de la corrida y hace `GET` a `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json?v=${{ github.run_id }}` (reintentos hasta 2 min); valida con `snapshot_gate.py` que el `generated_at` publicado coincide con el generado. Si no coincide, falla el job.
+- Si la compuerta falla, **no se publica** y el snapshot anterior queda intacto.
+- Pages se configura una vez con origen “GitHub Actions” (Settings → Pages → Source: GitHub Actions).
+
+### 3.3 Rollback — `.github/workflows/rollback.yml`
+
+- `workflow_dispatch` con input `run_id` (corrida exitosa anterior, retención 30 días).
+- Descarga su artefacto `snapshot-<run_id>`, lo revalida con `snapshot_gate.py` (frescura ajustada al `generated_at` del artefacto), lo publica en Pages y verifica la URL pública.
+- Documentar en el README de operaciones/release el run ID usado.
+
+### 3.4 APK y Releases
+
+- El APK release firmado se construye localmente (keystore fuera del repo; ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md)) y se adjunta a **GitHub Releases** con tag `v1.0.0`; no se commitea binario al repo.
+- En cada Release: APK, SHA-256, notas de cambios y pasos de instalación.
+- **Secretos:** ninguno en v1 (noticias sin IA, Open-Meteo sin key, Pages sin token manual). Si en el futuro se firma en CI, el keystore va en GitHub Secrets y nunca en el repo. `.env`, `keystore.properties`, `*.jks`, `*.keystore` y `local.properties` están en `.gitignore`.
+
+---
+
+## 4. Orden inmediato (qué hacer ahora)
+
+1. ✅ **M0 (docs)** — Matriz de fuentes, contrato del snapshot, publicación fail-closed, spec completo, plan por hitos, paleta/seguridad/versionado documentados (27/12/2026).
+2. **Aprobación humana** del spec y del plan actualizados.
+3. **Crear repo** `modo-alerta` en `miravosqueinteresante`, commit inicial de docs en `main`, configurar Pages (GitHub Actions), activar protección de `main`, crear issues/milestones M0–M4.
+4. **M1.1** — bootstrap Android con Gradle wrapper y versiones fijadas.
+5. Implementar M1 → M2 → M3 → M4 con PRs y checkpoints.
+
+---
+
+## 5. Definición de “terminado” por incremento
+
+- Tests nuevos pasan; tests previos siguen pasando.
+- Build compila; lint sin errores nuevos.
+- Criterios de aceptación del issue cumplidos.
+- Cambio documentado (README/spec/ADR según corresponda).
+- Sin secretos, sin datos privados, sin permisos innecesarios.
+- PR revisado y aprobado antes de mergear a `main`.
+- Checkpoint del hito registrado antes de avanzar.
+
+---
+
+## 6. Gestión de riesgos y decisiones
+
+- Decisiones arquitectónicas relevantes se registran como ADR corto en [`docs/decisions/`](decisions/README.md) (snapshot estático vs backend; noticias RSS sin IA; sin notificaciones; publicación Pages fail-closed; matriz de fuentes de río; navegación booleana; toolchain Android).
+- Si una fuente cambia o falla, el pipeline **no publica** un snapshot degradado; la app muestra caché/respaldo con antigüedad.
+- Si una ubicación no tiene estado oficial de 4 niveles, se muestra “Sin dato” (Encarnación y Ciudad del Este) o se retira de la v1; no se infiere.
+- **Rollback de snapshot:** workflow `rollback.yml` con el `run_id` anterior.
+- **Rollback de app:** release anterior permanece en GitHub Releases; para instalar una versión anterior puede requerirse desinstalar (Android no permite downgrade normal), sin pérdida de datos personales porque no hay cuentas.

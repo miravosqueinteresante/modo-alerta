@@ -1,0 +1,38 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Firma / secretos (nunca versionar)
+keystore.properties
+*.jks
+*.keystore
+.env
+*.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Superpowers / scratch
+.superpowers/
+
+# OS
+.DS_Store
+Thumbs.db

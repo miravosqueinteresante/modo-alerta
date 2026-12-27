@@ -1,0 +1,13 @@
+# Registro de decisiones de arquitectura (ADR) — Modo Alerta
+
+Cada decisión relevante se registra con contexto, decisión, alternativas y consecuencias. Estado: Aceptado salvo indicación.
+
+| ADR | Decisión |
+|---|---|
+| [ADR-001](ADR-001-snapshot-estatico.md) | Snapshot JSON estático + pipeline Python en lugar de backend |
+| [ADR-002](ADR-002-noticias-rss-extractivas.md) | Noticias RSS extractivas sin IA |
+| [ADR-003](ADR-003-sin-notificaciones-v1.md) | Sin notificaciones ni alertas propias en v1 |
+| [ADR-004](ADR-004-publicacion-github-pages.md) | Publicación del snapshot en GitHub Pages con compuerta fail-closed |
+| [ADR-005](ADR-005-matriz-fuentes-rio.md) | Matriz de fuentes de río para 6 ubicaciones y atribución separada nivel/tendencia |
+| [ADR-006](ADR-006-navegacion-booleana.md) | Navegación por estado booleano + BackHandler (sin Navigation Compose) |
+| [ADR-007](ADR-007-toolchain-android.md) | Toolchain Android fijado (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, compileSdk 37.1) |
