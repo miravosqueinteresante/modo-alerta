@@ -1,5 +1,6 @@
 package com.modoalerta.app
 
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -133,10 +134,52 @@ class HomeScreenTest {
 
     @Test
     fun `show news list displays all items and back button`() {
-        setScreen(content(newsCount = 5, showNews = true))
+        var showNewsValue: Boolean? = null
+        setScreen(content(newsCount = 5, showNews = true), onShowNews = { showNewsValue = it })
         composeRule.onNodeWithText("Titular 5").assertExists()
-        composeRule.onNodeWithText("Volver").assertExists()
+        composeRule.onNodeWithText("Volver").performClick()
+        assertEquals(false, showNewsValue)
         composeRule.onNodeWithText("Sin resumen generado por IA", substring = true).assertExists()
+    }
+
+    @Test
+    fun `show more invokes callback`() {
+        var showNewsValue: Boolean? = null
+        setScreen(content(newsCount = 5), onShowNews = { showNewsValue = it })
+        composeRule.onNodeWithText("Ver más").performScrollTo().performClick()
+        assertEquals(true, showNewsValue)
+    }
+
+    @Test
+    fun `safe news url invokes open callback`() {
+        val opened = mutableListOf<String>()
+        setScreen(content(newsCount = 2), onOpenUrl = { opened.add(it) })
+        composeRule.onNodeWithText("Titular 1").performScrollTo().performClick()
+        assertEquals(listOf("https://www.abc.com.py/1"), opened)
+    }
+
+    @Test
+    fun `unsafe news url is not clickable`() {
+        val base = content(newsCount = 0)
+        val unsafeSnapshot = base.snapshot.copy(
+            news = NewsInfo(
+                generatedAt = "2026-12-27T17:30:00-03:00",
+                items = listOf(
+                    NewsItem(
+                        id = "bad1",
+                        title = "Titular inseguro",
+                        source = "ABC Color",
+                        url = "javascript:alert(1)",
+                        publishedAt = "2026-12-27T17:00:00-03:00",
+                        snippet = "x",
+                    ),
+                ),
+            ),
+        )
+        var opened = 0
+        setScreen(base.copy(snapshot = unsafeSnapshot), onOpenUrl = { opened++ })
+        composeRule.onNodeWithText("Titular inseguro").performScrollTo().assertHasNoClickAction()
+        assertEquals(0, opened)
     }
 
     @Test
