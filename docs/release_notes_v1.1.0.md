@@ -40,4 +40,8 @@ Rediseño **solo de diseño gráfico y estética**; todas las secciones y funcio
 
 ## SHA-256
 
-El hash SHA-256 del APK publicado se incluye en el cuerpo del GitHub Release.
+```text
+4116935367BFE38B50C848C7F8551EF5566BAE527511D56C017B51D274960389  app-release.apk
+```
+
+Tamaño: 11 387 873 bytes. Firma: certificado `CN=Modo Alerta` con huella SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36` (misma que v1.0.0).

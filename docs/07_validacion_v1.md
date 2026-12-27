@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3–5 amigos cercanos. **No bloquea** el tag técnico `v1.0.0`; sirve para decidir mejoras de v1.1.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0`; sirve para decidir mejoras de v1.2.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -114,3 +114,28 @@ No registrar nombres, teléfonos ni capturas con datos personales.
   3.
 
 > Si no se alcanza el objetivo de validación, se registra igualmente el resultado y se priorizan mejoras; el MVP privado y su tag técnico no se borran.
+
+## 8. Verificación del rediseño v1.1.0 NERV-9 (27/12/2026)
+
+**Automatizado / ejecutado:**
+
+- [x] CI de GitHub Actions verde en `main` (`ci`, commit del rediseño NERV-9).
+- [x] Pipeline Python: 75 tests verdes (hitos DMH, merge, compuerta, privacidad).
+- [x] App Android: 72 tests unitarios/Robolectric verdes; `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- [x] Snapshot publicado en GitHub Pages con `river.milestones` en las 6 ubicaciones; la primera corrida cayó a respaldo SEN por HTTP 502 de DMH y se relanzó el workflow hasta obtener mín/máx histórico.
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 2`, `versionName 1.1.0`.
+
+**Verificado en dispositivo físico (Android 16 / API 36):**
+
+- [x] `v1.1.0` (versionCode 2) instalado con `adb install -r` sobre `v1.0.0` con la misma firma: actualiza conservando datos.
+- [x] Arranque limpio online: chip `LIVE`, header `MODO ALERTA` / `MONITOR FLUVIAL // PY`, paneles `SYS//RÍO`, `CLIMA//OPEN-METEO`, `CRISIS//FEED`; gráfica de Asunción con `MÍN -1,61 m (02/11/24)`, `AYER* 9,09 m (26/12/26)` y `HOY = MÁX HISTÓRICO 9,17 m (27/12/26)`.
+- [x] Sin red (primer arranque con `pm clear` en modo avión): chip `RESPALDO`, banner “Datos de respaldo”, gráfica de Pilar con 4 hitos (`MÍN -0,49 (06/10/44) · AYER* 9,25 (26/12/26) · HOY 9,37 (27/12/26) · MÁX 10,05 (29/05/83)`) y `MÍN -0,49` en el resumen.
+- [x] Titulares: `ABRIR FEED` visible con 8 noticias, vista `TITULARES DE LA CRISIS` con `VOLVER`, fuentes y tiempos en mono, disclaimer sin IA; Back regresa.
+- [x] Fuente del sistema al 200 %: textos y nivel sin desbordar el ancho ni crashear; restaurada a 100 %.
+- [x] Sin crashes en `logcat`; `contentDescription` de gráfica (`Perfil de altura de…`) y chip (`Estado de datos LIVE`) presentes en el árbol de UI; `FUENTES`, `ACTUALIZAR`, `ABRIR FEED`, `VOLVER` y `CERRAR` con altura ≥48 dp (tests Compose).
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Pull-to-refresh por gesto en dispositivo (el botón `ACTUALIZAR` y los tests cubren `onRefresh`).
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
