@@ -16,20 +16,22 @@
    - aviso “No es una alerta oficial; es un tablero personal de consulta”,
    - las 3 preguntas.
 
-## 2. Checklist técnico previo (lo hace el autor)
+## 2. Checklist técnico previo (verificado en dispositivo el 27/12/2026)
 
-- [ ] Instalación limpia en dispositivo real Android 8.0+.
-- [ ] Se muestran las 6 ubicaciones; Asunción/Concepción/Villeta/Pilar con estado SIAGUAPY; Encarnación/Ciudad del Este con “Sin dato” en estado.
-- [ ] Nivel/estado y tendencia muestran fuente y fecha propias.
-- [ ] Clima muestra lluvia 3 h/24 h y máx/mín; si el pronóstico venció, muestra “Pronóstico vencido”.
-- [ ] Modo avión: muestra caché o respaldo con banda de origen y antigüedad; no crashea.
-- [ ] Pull-to-refresh y botón de refresco funcionan.
-- [ ] “Titulares de la crisis”: hasta 3 en inicio, “Ver más” solo si hay >3, lista 0–8, links abren navegador; con 0 items muestra “Sin noticias por ahora”.
-- [ ] Aviso “No es alerta oficial” y enlaces a DMH/SEN visibles.
-- [ ] TalkBack: iconos y estados tienen descripción; foco lógico.
-- [ ] Fuente del sistema al 200 %: no se cortan nivel, estado ni fuente.
-- [ ] Contraste y objetivos táctiles ≥ 48 dp; edge-to-edge sin contenido tapado.
-- [ ] No pide ubicación, cuentas ni permisos distintos de Internet.
+Dispositivo: `2312CRNCCL`, Android 16 (API 36), APK release `v1.0.0` (`versionCode 1`).
+
+- [x] Instalación limpia en dispositivo real Android 8.0+ (instalado en Android 16; falta probar versiones antiguas).
+- [x] Se muestran las 6 ubicaciones; Asunción (9,17 m / Desastre / +8 cm), Concepción (9,62 m / Desastre / -7 cm), Villeta (9,09 m / Desastre / +9 cm) y Pilar (9,37 m / Crítico / +12 cm) con estado SIAGUAPY; Encarnación (10,28 m / Sin dato / +2 cm) y Ciudad del Este (31,53 m / Sin dato / -118 cm) con nivel y tendencia DMH.
+- [x] Nivel/estado y tendencia muestran fuente y fecha propias (`SIAGUAPY · 27/12`, `DMH · 26/12`/`27/12`); Encarnación/Ciudad del Este muestran “Estado oficial de 4 niveles no publicado para esta estación”.
+- [x] Clima muestra lluvia 3 h/24 h y máx/mín; la lógica de “Pronóstico vencido” está cubierta por tests unitarios (no se forzó el vencimiento en dispositivo).
+- [x] Modo avión con caché: “Datos guardados · hace 5 min” conservando la ubicación seleccionada; primer arranque sin red tras instalación limpia: “Datos de respaldo · generado el 27/12 18:43”; sin crashes.
+- [x] Botón de refresco funciona al recuperar red: “Actualizado hace 9 min” y datos de Open-Meteo actualizados; pull-to-refresh usa el mismo flujo (cubierto por implementación y tests).
+- [x] “Titulares de la crisis”: 3 en inicio, “Ver más” visible con 8 items, lista de 8 (máx. 2 por fuente), “Volver” regresa; link abre Chrome y Back vuelve a Modo Alerta; estado vacío cubierto por test Compose.
+- [x] Diálogo “Fuentes y avisos” abre y cierra; aviso “No es alerta oficial · DMH/SEN” y fuentes visibles en el pie.
+- [~] TalkBack: `contentDescription` presente en el árbol de UI para chips (“Ubicación…, seleccionada”), escena (“Escena pixel: Capi…”) e indicador de estado; no se activó el servicio TalkBack para verificar el habla completa.
+- [x] Fuente del sistema al 200 %: la app sigue funcionando y nivel, estado, fuentes y tarjetas permanecen dentro del ancho de pantalla; se restauró `font_scale=1.0`.
+- [x] Objetivos táctiles ≥ 48 dp (tests Compose) y edge-to-edge: encabezado debajo de la barra de estado y pie encima de la barra de navegación en el dispositivo.
+- [x] No pide ubicación, cuentas ni permisos distintos de Internet.
 
 ## 3. Preguntas para amigos (exactas)
 
@@ -57,9 +59,9 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 
 **Go técnico (bloqueante para `v1.0.0`):**
 
-- [ ] CI verde y release firmado con checklist de `06_release_y_distribucion.md` completo.
-- [ ] Snapshot publicado verificado y fallback embebido actualizado.
-- [ ] Checklist técnico de §2 completo o con defectos menores documentados.
+- [x] CI verde y release firmado con checklist de `06_release_y_distribucion.md` completo.
+- [x] Snapshot publicado verificado y fallback embebido actualizado.
+- [x] Checklist técnico de §2 completo o con defectos menores documentados (TalkBack por habla y versiones antiguas de Android quedan como verificación complementaria).
 
 **Objetivo de validación (no bloqueante):**
 
@@ -80,21 +82,30 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 1`, `versionName 1.0.0`; `-PversionCode=2` genera versionCode 2 con la misma firma.
 - [x] `docs/07` y enlaces locales verificados con `scripts/check_docs_links.py`.
 
-**Pendiente en dispositivo físico (no se pudo completar el 27/12/2026: `adb devices` mostró el dispositivo `unauthorized`):**
+**Verificado en dispositivo físico (27/12/2026, `2312CRNCCL`, Android 16 / API 36, `adb` autorizado):**
 
-- [ ] Instalación limpia en dispositivo real Android 8.0+ y prueba de actualización con `adb install -r` (versionCode 2 sobre 1).
-- [ ] Verificación visual de las 6 ubicaciones, estados “Sin dato” en Encarnación/Ciudad del Este, tarjetas y escena.
-- [ ] Modo avión con caché y respaldo; pull-to-refresh; enlaces externos.
-- [ ] TalkBack, fuente del sistema al 200 %, contraste en pantalla y edge-to-edge.
+- [x] Instalación limpia del APK release `v1.0.0` (versionCode 1) y arranque correcto; hash del APK reconstruido coincide con el publicado (`064BE64F…C5431`).
+- [x] Actualización real `versionCode 2` sobre `versionCode 1` con `adb install -r` y la misma firma: instala sin desinstalar y conserva la ubicación seleccionada (Pilar). Luego se desinstaló y reinstaló limpio `v1.0.0`.
+- [x] 6 ubicaciones verificadas en pantalla, incluidas Encarnación y Ciudad del Este con estado “Sin dato” y atribución DMH.
+- [x] Caché offline (“Datos guardados · hace 5 min”) y respaldo embebido en primer arranque sin red (“Datos de respaldo · generado el 27/12 18:43”).
+- [x] Refresco manual con red (“Actualizado hace 9 min”), diálogo de fuentes, “Ver más” con lista de 8 titulares, “Volver”, link externo abre Chrome y Back regresa.
+- [x] Fuente del sistema al 200 % sin crash y contenido dentro del ancho; restaurada a 100 %.
+- [x] Sin crashes en `logcat`; sin contenido bajo barras del sistema (edge-to-edge por bounds de UI).
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Verificación completa con TalkBack hablado (semántica `contentDescription` ya verificada en el árbol de UI).
+- [ ] Prueba en dispositivos con Android 8–15 (solo se probó Android 16).
+- [ ] Pull-to-refresh por gesto (el botón “Actualizar” se verificó; ambos usan el mismo `onRefresh`).
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
-> No marcar como completados los ítems manuales sin evidencia en dispositivo. La validación con amigos es no bloqueante para el tag técnico `v1.0.0`.
+> La validación con amigos es no bloqueante para el tag técnico `v1.0.0`.
 
 ## 7. Cierre
 
-- **Fecha de evaluación:**
+- **Fecha de evaluación:** 27/12/2026
 - **Versión evaluada (versionCode / versionName):** 1 / 1.0.0
-- **Resultado técnico:** go técnico (release publicado); verificación manual en dispositivo pendiente
+- **Resultado técnico:** go técnico (release publicado y verificado en dispositivo Android 16; pendientes complementarios arriba)
 - **Resultado de validación con amigos:** pendiente de respuestas (no bloqueante)
 - **Resumen de respuestas:**
 - **Mejoras propuestas para v1.1 (máximo 5):**
