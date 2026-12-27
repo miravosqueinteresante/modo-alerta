@@ -2,6 +2,8 @@
 
 Regla: **no inventar fixtures**. Cada archivo se captura desde la fuente pública en la fecha indicada y se documenta aquí (URL, fecha/hora America/Asuncion, notas). Si una fuente cambia, se actualiza el fixture y el parser en un PR; no se edita el fixture para “hacer pasar” un test.
 
+**Privacidad:** los correos electrónicos y teléfonos de contacto que aparecían en el HTML/XML crudo se reemplazaron por `redaccion@example.invalid` y `(0000) 000-000` antes de versionar el fixture. El resto de la captura es real; el test `test_privacy.py` verifica que no queden correos sin redactar.
+
 | Archivo | Fuente / URL | Capturado | Notas |
 |---|---|---|---|
 | `siaguapy_alertas_2026-12-27.html` | https://siaguapy.mades.gov.py/alertas-hidrologicas | 27/12/2026 | Tabla Río Paraguay: Concepción, Villeta, Asunción, Pilar (nivel + estado); tabla Tebicuary aparte. |
