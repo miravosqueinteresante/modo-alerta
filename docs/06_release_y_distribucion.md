@@ -34,7 +34,7 @@ keytool -genkeypair -v `
 - Crear `keystore.properties` en la raíz del repo (ignorado por Git):
 
 ```properties
-storeFile=C:/Users/pc/.modo-alerta/release.keystore
+storeFile=C:/Users/<usuario>/.modo-alerta/release.keystore
 storePassword=...
 keyAlias=modo-alerta
 keyPassword=...

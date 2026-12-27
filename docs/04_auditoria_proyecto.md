@@ -2,7 +2,7 @@
 
 **Fecha:** 26/12/2026 · **Correcciones M0:** 27/12/2026  
 **Alcance:** documentación, foco de producto, arquitectura, plan de implementación y entorno técnico. Sin código todavía.  
-**Skills revisadas (carpeta `C:\Users\pc\Desktop\Proyectos\skills`):** `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation`, `test-driven-development`, `source-driven-development`, `security-and-hardening`, `api-and-interface-design`, `documentation-and-adrs`, `shipping-and-launch`, `doubt-driven-development`.
+**Skills revisadas (carpeta local de skills del proyecto):** `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation`, `test-driven-development`, `source-driven-development`, `security-and-hardening`, `api-and-interface-design`, `documentation-and-adrs`, `shipping-and-launch`, `doubt-driven-development`.
 
 ---
 

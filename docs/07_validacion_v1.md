@@ -18,7 +18,7 @@
 
 ## 2. Checklist técnico previo (verificado en dispositivo el 27/12/2026)
 
-Dispositivo: `2312CRNCCL`, Android 16 (API 36), APK release `v1.0.0` (`versionCode 1`).
+Dispositivo real con Android 16 (API 36) (modelo no publicado por privacidad), APK release `v1.0.0` (`versionCode 1`).
 
 - [x] Instalación limpia en dispositivo real Android 8.0+ (instalado en Android 16; falta probar versiones antiguas).
 - [x] Se muestran las 6 ubicaciones; Asunción (9,17 m / Desastre / +8 cm), Concepción (9,62 m / Desastre / -7 cm), Villeta (9,09 m / Desastre / +9 cm) y Pilar (9,37 m / Crítico / +12 cm) con estado SIAGUAPY; Encarnación (10,28 m / Sin dato / +2 cm) y Ciudad del Este (31,53 m / Sin dato / -118 cm) con nivel y tendencia DMH.
@@ -75,14 +75,14 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 
 **Automatizado / ejecutado:**
 
-- [x] CI de GitHub Actions verde en PR #5 (`python` y `android`: tests, lint, assembleDebug, enlaces).
+- [x] CI de GitHub Actions verde en `main` y PRs (`python` y `android`: tests, lint, assembleDebug, enlaces).
 - [x] Pipeline Python: 63 tests verdes; `pip-audit -r scripts/requirements.txt` sin vulnerabilidades conocidas.
 - [x] App Android: 58 tests unitarios/Robolectric verdes; `lintDebug` y `assembleDebug` OK.
-- [x] Snapshot publicado en `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`; workflow `snapshot` verde (runs 52176258425 y 52176442039); rollback real con run 52176716102 revirtió `generated_at` al valor anterior.
+- [x] Snapshot publicado en `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`; workflow `snapshot` verde; rollback real con `rollback.yml` revirtió `generated_at` al artefacto anterior.
 - [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 1`, `versionName 1.0.0`; `-PversionCode=2` genera versionCode 2 con la misma firma.
 - [x] `docs/07` y enlaces locales verificados con `scripts/check_docs_links.py`.
 
-**Verificado en dispositivo físico (27/12/2026, `2312CRNCCL`, Android 16 / API 36, `adb` autorizado):**
+**Verificado en dispositivo físico (27/12/2026, Android 16 / API 36, `adb` autorizado):**
 
 - [x] Instalación limpia del APK release `v1.0.0` (versionCode 1) y arranque correcto; hash del APK reconstruido coincide con el publicado (`064BE64F…C5431`).
 - [x] Actualización real `versionCode 2` sobre `versionCode 1` con `adb install -r` y la misma firma: instala sin desinstalar y conserva la ubicación seleccionada (Pilar). Luego se desinstaló y reinstaló limpio `v1.0.0`.

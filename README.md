@@ -102,4 +102,10 @@ modo-alerta/
 - App Android: **58 tests** unitarios/Robolectric verdes; `lintDebug` y `assembleDebug` OK en local y CI.
 - Snapshot publicado y verificado en GitHub Pages; **rollback real** probado con `run_id` anterior.
 - APK release firmado (`apksigner verify` OK), `versionCode 1`, `versionName 1.0.0`; hash SHA-256 en el GitHub Release (`064BE64F…C5431`).
-- Dispositivo real Android 16 (`2312CRNCCL`): instalación limpia, actualización `versionCode 1 → 2` conservando datos, 6 ubicaciones, caché offline, respaldo embebido sin red, refresco, “Ver más”, links en Chrome y fuente al 200 % verificados. Detalle y pendientes complementarios (TalkBack hablado, Android 8–15, amigos) en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Dispositivo real Android 16 (API 36): instalación limpia, actualización `versionCode 1 → 2` conservando datos, 6 ubicaciones, caché offline, respaldo embebido sin red, refresco, “Ver más”, links en Chrome y fuente al 200 % verificados. Detalle y pendientes complementarios (TalkBack hablado, Android 8–15, amigos) en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+
+---
+
+## Privacidad y alcance del repositorio
+
+Este repositorio es **público** para hospedar el snapshot en GitHub Pages, ejecutar CI y permitir la descarga del APK. Contiene solo código, documentación, datos públicos y fixtures de fuentes públicas con datos de contacto redactados. **No incluye** claves, contraseñas, keystore, `keystore.properties`, datos personales del autor ni de amigos. El keystore de firma y sus credenciales viven fuera del repositorio y están ignorados por Git. La app es de distribución privada para el autor y sus amigos; el código y el APK son públicos para transparencia y descarga directa.

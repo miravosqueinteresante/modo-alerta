@@ -56,7 +56,7 @@ Verificadas contra documentación oficial y repositorios Maven el 27/12/2026. El
 | Hosting snapshot | GitHub Pages (Actions), URL fija en `BuildConfig.SNAPSHOT_URL` |
 | Distribución | APK release firmado localmente; keystore fuera del repo; GitHub Releases |
 
-**Entorno local detectado (27/12/2026):** Java 21.0.13, Python 3.10.7 (con `tzdata` instalado), `adb` 1.0.41 (37.0.1), `ANDROID_HOME=C:\Users\pc\scoop\apps\android-clt\current` con `platforms/android-36`, `platforms/android-37.1` y `build-tools/36.0.0`. Gradle no está en PATH: M1.1 agrega el wrapper 9.9.4 con `distributionSha256Sum` verificado.
+**Entorno local detectado (27/12/2026):** Java 21.0.13, Python 3.10.7 (con `tzdata` instalado), `adb` 1.0.41 (37.0.1), `ANDROID_HOME` configurado con `platforms/android-36`, `platforms/android-37.1` y `build-tools/36.0.0`. Gradle no está en PATH: M1.1 agrega el wrapper 9.9.4 con `distributionSha256Sum` verificado.
 
 **Fuentes oficiales consultadas:**
 - AGP 9.5 compatibilidad (Gradle 9.6.0 mínimo, API máxima 37, JDK 17, build-tools 36.0.0): https://developer.android.com/build/releases/gradle-plugin
