@@ -33,6 +33,34 @@ class SnapshotParserTest {
     }
 
     @Test
+    fun `parses optional river milestones`() {
+        val snapshot = SnapshotParser.parse(readResource("snapshot_valid.json"))
+        val milestones = snapshot.locations.first().river?.milestones.orEmpty()
+        assertEquals(3, milestones.size)
+        assertEquals("min_historico", milestones[0].kind)
+        assertEquals(-1.61, milestones[0].valueM)
+        assertEquals("ayer", milestones[1].kind)
+        assertTrue(milestones[1].derived)
+        assertEquals("actual", milestones[2].kind)
+        assertEquals("max_equal", milestones[2].record)
+        assertTrue(snapshot.locations[1].river?.milestones.isNullOrEmpty())
+    }
+
+    @Test
+    fun `sanitizes invalid milestones and drops max when actual has record`() {
+        val raw = readResource("snapshot_valid.json").replace(
+            "\"record\": \"max_equal\"}",
+            "\"record\": \"max_equal\"}, {" +
+                "\"kind\": \"max_historico\", \"value_m\": 9.50, \"observed_at\": \"1983-06-13\", \"source\": \"DMH\"}, {" +
+                "\"kind\": \"otro\", \"value_m\": 9.0, \"observed_at\": \"2026-12-27\", \"source\": \"DMH\"}, {" +
+                "\"kind\": \"actual\", \"value_m\": 9.0, \"observed_at\": \"2026-12-27\", \"source\": \"DMH\"}",
+        )
+        val milestones = SnapshotParser.parse(raw).locations.first().river?.milestones.orEmpty()
+        assertEquals(listOf("min_historico", "ayer", "actual"), milestones.map { it.kind })
+        assertEquals("max_equal", milestones.last().record)
+    }
+
+    @Test
     fun `missing river weather and news become null or empty`() {
         val snapshot = SnapshotParser.parse(readResource("snapshot_partial.json"))
         assertNull(snapshot.locations.first().river)

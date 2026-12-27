@@ -24,7 +24,12 @@
           "observed_at": "2026-12-27",
           "source": "DMH",
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
-        }
+        },
+        "milestones": [
+          {"kind": "min_historico", "value_m": -1.61, "observed_at": "2024-11-02", "source": "DMH"},
+          {"kind": "ayer", "value_m": 9.09, "observed_at": "2026-12-26", "source": "DMH", "derived": true},
+          {"kind": "actual", "value_m": 9.17, "observed_at": "2026-12-27", "source": "SIAGUAPY", "record": "max_equal"}
+        ]
       },
       "weather": {
         "modeled_at": "2026-12-27T17:00:00-03:00",
