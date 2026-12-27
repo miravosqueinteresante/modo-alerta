@@ -3,39 +3,57 @@ package com.modoalerta.app.ui.theme
 import androidx.compose.ui.graphics.Color
 
 object ModoAlertaPalette {
-    const val BgDeep: Long = 0xFF0B132B
-    const val BgPanel: Long = 0xFF1C2541
-    const val BgPanelAlt: Long = 0xFF243B6B
-    const val Ink: Long = 0xFFF4F1DE
-    const val InkMuted: Long = 0xFFA9B7D0
-    const val Sun: Long = 0xFFFFD166
-    const val Coral: Long = 0xFFFF6B8A
-    const val Mint: Long = 0xFF06D6A0
-    const val WaterLight: Long = 0xFF4CC9F0
-    const val WaterMid: Long = 0xFF277DA1
-    const val WaterDark: Long = 0xFF1B4965
-    const val LandGreen: Long = 0xFF2A9D8F
-    const val AlertYellow: Long = 0xFFFFB703
-    const val AlertOrange: Long = 0xFFFB8500
-    const val AlertRed: Long = 0xFFFF6B6B
-    const val Shadow: Long = 0xFF050A18
+    const val BgDeep: Long = 0xFF05080D
+    const val BgPanel: Long = 0xFF0B121B
+    const val BgPanelRaised: Long = 0xFF111D2A
+    const val Outline: Long = 0xFF274257
+    const val Grid: Long = 0xFF173247
+    const val Ink: Long = 0xFFE9F2F4
+    const val InkMuted: Long = 0xFF93A8B8
+    const val Orange: Long = 0xFFFF6B1A
+    const val Cyan: Long = 0xFF45E6FF
+    const val Yellow: Long = 0xFFFFD43B
+    const val Mint: Long = 0xFF2EE6A6
+    const val OrangeCritical: Long = 0xFFFF8A1F
+    const val Red: Long = 0xFFFF3B5C
+    const val MutedStatus: Long = 0xFF93A8B8
 }
 
 object ModoAlertaColors {
     val BgDeep = Color(ModoAlertaPalette.BgDeep)
     val BgPanel = Color(ModoAlertaPalette.BgPanel)
-    val BgPanelAlt = Color(ModoAlertaPalette.BgPanelAlt)
+    val BgPanelRaised = Color(ModoAlertaPalette.BgPanelRaised)
+    val Outline = Color(ModoAlertaPalette.Outline)
+    val Grid = Color(ModoAlertaPalette.Grid)
     val Ink = Color(ModoAlertaPalette.Ink)
     val InkMuted = Color(ModoAlertaPalette.InkMuted)
-    val Sun = Color(ModoAlertaPalette.Sun)
-    val Coral = Color(ModoAlertaPalette.Coral)
+    val Orange = Color(ModoAlertaPalette.Orange)
+    val Cyan = Color(ModoAlertaPalette.Cyan)
+    val Yellow = Color(ModoAlertaPalette.Yellow)
     val Mint = Color(ModoAlertaPalette.Mint)
-    val WaterLight = Color(ModoAlertaPalette.WaterLight)
-    val WaterMid = Color(ModoAlertaPalette.WaterMid)
-    val WaterDark = Color(ModoAlertaPalette.WaterDark)
-    val LandGreen = Color(ModoAlertaPalette.LandGreen)
-    val AlertYellow = Color(ModoAlertaPalette.AlertYellow)
-    val AlertOrange = Color(ModoAlertaPalette.AlertOrange)
-    val AlertRed = Color(ModoAlertaPalette.AlertRed)
-    val Shadow = Color(ModoAlertaPalette.Shadow)
+    val OrangeCritical = Color(ModoAlertaPalette.OrangeCritical)
+    val Red = Color(ModoAlertaPalette.Red)
+    val MutedStatus = Color(ModoAlertaPalette.MutedStatus)
+
+    // Legacy 16-bit aliases kept only while the old pixel components are removed in Task 6.
+    @Deprecated("Legacy 16-bit token; use BgPanelRaised")
+    val BgPanelAlt = BgPanelRaised
+    @Deprecated("Legacy 16-bit token; use Yellow")
+    val Sun = Yellow
+    @Deprecated("Legacy 16-bit token; use Cyan")
+    val WaterLight = Cyan
+    @Deprecated("Legacy 16-bit token; use Cyan")
+    val WaterMid = Cyan
+    @Deprecated("Legacy 16-bit token; use BgDeep")
+    val WaterDark = BgDeep
+    @Deprecated("Legacy 16-bit token; use Mint")
+    val LandGreen = Mint
+    @Deprecated("Legacy 16-bit token; use Yellow")
+    val AlertYellow = Yellow
+    @Deprecated("Legacy 16-bit token; use OrangeCritical")
+    val AlertOrange = OrangeCritical
+    @Deprecated("Legacy 16-bit token; use Red")
+    val AlertRed = Red
+    @Deprecated("Legacy 16-bit token; use BgDeep")
+    val Shadow = BgDeep
 }
