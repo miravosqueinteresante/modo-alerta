@@ -69,11 +69,33 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Al menos 2 respondieron “Sí” en P3.
 - [ ] Al menos 2 respondieron las 3 preguntas.
 
-## 6. Cierre
+## 6. Estado de verificación al 27/12/2026
+
+**Automatizado / ejecutado:**
+
+- [x] CI de GitHub Actions verde en PR #5 (`python` y `android`: tests, lint, assembleDebug, enlaces).
+- [x] Pipeline Python: 63 tests verdes; `pip-audit -r scripts/requirements.txt` sin vulnerabilidades conocidas.
+- [x] App Android: 58 tests unitarios/Robolectric verdes; `lintDebug` y `assembleDebug` OK.
+- [x] Snapshot publicado en `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`; workflow `snapshot` verde (runs 52176258425 y 52176442039); rollback real con run 52176716102 revirtió `generated_at` al valor anterior.
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 1`, `versionName 1.0.0`; `-PversionCode=2` genera versionCode 2 con la misma firma.
+- [x] `docs/07` y enlaces locales verificados con `scripts/check_docs_links.py`.
+
+**Pendiente en dispositivo físico (no se pudo completar el 27/12/2026: `adb devices` mostró el dispositivo `unauthorized`):**
+
+- [ ] Instalación limpia en dispositivo real Android 8.0+ y prueba de actualización con `adb install -r` (versionCode 2 sobre 1).
+- [ ] Verificación visual de las 6 ubicaciones, estados “Sin dato” en Encarnación/Ciudad del Este, tarjetas y escena.
+- [ ] Modo avión con caché y respaldo; pull-to-refresh; enlaces externos.
+- [ ] TalkBack, fuente del sistema al 200 %, contraste en pantalla y edge-to-edge.
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> No marcar como completados los ítems manuales sin evidencia en dispositivo. La validación con amigos es no bloqueante para el tag técnico `v1.0.0`.
+
+## 7. Cierre
 
 - **Fecha de evaluación:**
-- **Versión evaluada (versionCode / versionName):**
-- **Resultado:** go / go con observaciones / no-go técnico
+- **Versión evaluada (versionCode / versionName):** 1 / 1.0.0
+- **Resultado técnico:** go técnico (release publicado); verificación manual en dispositivo pendiente
+- **Resultado de validación con amigos:** pendiente de respuestas (no bloqueante)
 - **Resumen de respuestas:**
 - **Mejoras propuestas para v1.1 (máximo 5):**
   1.
