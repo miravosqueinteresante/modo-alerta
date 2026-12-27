@@ -1,0 +1,107 @@
+from __future__ import annotations
+
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import requests
+
+OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
+USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
+TZ = ZoneInfo("America/Asuncion")
+
+
+class SourceParseError(Exception):
+    pass
+
+
+def fetch_weather(
+    session: requests.Session,
+    lat: float,
+    lon: float,
+    now: datetime | None = None,
+    timeout: float = 15.0,
+) -> dict:
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "current": "temperature_2m,weather_code",
+        "hourly": "temperature_2m,precipitation",
+        "timezone": "America/Asuncion",
+        "forecast_hours": 25,
+    }
+    response = session.get(
+        OPEN_METEO_URL,
+        params=params,
+        headers={"User-Agent": USER_AGENT},
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    return parse_open_meteo(response.json())
+
+
+def weather_code_to_condition(code: int) -> str:
+    if code in (0, 1):
+        return "clear"
+    if code in (2, 3, 45, 48):
+        return "cloudy"
+    if 51 <= code <= 67 or 80 <= code <= 82:
+        return "rain"
+    if 95 <= code <= 99:
+        return "storm"
+    return "unknown"
+
+
+def _local_iso(raw: str) -> str:
+    value = datetime.fromisoformat(raw)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=TZ)
+    else:
+        value = value.astimezone(TZ)
+    return value.isoformat(timespec="seconds")
+
+
+def _number(raw, name: str) -> float:
+    try:
+        value = float(raw)
+    except (TypeError, ValueError) as exc:
+        raise SourceParseError(f"Valor numérico inválido en {name}") from exc
+    return value
+
+
+def parse_open_meteo(payload: dict) -> dict:
+    try:
+        current = payload["current"]
+        hourly = payload["hourly"]
+        times = hourly["time"]
+        temperatures = hourly["temperature_2m"]
+        precipitations = hourly["precipitation"]
+    except (KeyError, TypeError) as exc:
+        raise SourceParseError("Respuesta de Open-Meteo incompleta") from exc
+    if not times or not (len(times) == len(temperatures) == len(precipitations)):
+        raise SourceParseError("Serie horaria de Open-Meteo inválida")
+
+    modeled_at = _local_iso(str(current["time"]))
+    entries = []
+    for raw_time, raw_temp, raw_precip in zip(times, temperatures, precipitations):
+        if raw_time is None or raw_temp is None or raw_precip is None:
+            continue
+        entries.append(
+            {
+                "time": _local_iso(str(raw_time)),
+                "precipitation_mm": round(_number(raw_precip, "precipitation_mm"), 2),
+                "temperature_c": round(_number(raw_temp, "temperature_c"), 2),
+            }
+        )
+    if not entries:
+        raise SourceParseError("Open-Meteo no devolvió horas válidas")
+
+    return {
+        "modeled_at": modeled_at,
+        "valid_from": entries[0]["time"],
+        "valid_until": entries[-1]["time"],
+        "temperature_c": round(_number(current["temperature_2m"], "temperature_c"), 2),
+        "condition": weather_code_to_condition(int(current["weather_code"])),
+        "hourly": entries,
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/",
+    }
