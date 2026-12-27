@@ -101,5 +101,5 @@ modo-alerta/
 - Pipeline Python: **63 tests** verdes; `pip-audit` sin vulnerabilidades conocidas; HTML con parser de stdlib.
 - App Android: **58 tests** unitarios/Robolectric verdes; `lintDebug` y `assembleDebug` OK en local y CI.
 - Snapshot publicado y verificado en GitHub Pages; **rollback real** probado con `run_id` anterior.
-- APK release firmado (`apksigner verify` OK), `versionCode 1`, `versionName 1.0.0`; hash SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo físico (TalkBack, 200 %, modo avión, instalación/actualización): pendiente de dispositivo autorizado; checklist en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- APK release firmado (`apksigner verify` OK), `versionCode 1`, `versionName 1.0.0`; hash SHA-256 en el GitHub Release (`064BE64F…C5431`).
+- Dispositivo real Android 16 (`2312CRNCCL`): instalación limpia, actualización `versionCode 1 → 2` conservando datos, 6 ubicaciones, caché offline, respaldo embebido sin red, refresco, “Ver más”, links en Chrome y fuente al 200 % verificados. Detalle y pendientes complementarios (TalkBack hablado, Android 8–15, amigos) en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
