@@ -48,6 +48,7 @@ import com.modoalerta.app.data.LocationSnapshot
 import com.modoalerta.app.data.NewsItem
 import com.modoalerta.app.data.SnapshotOrigin
 import com.modoalerta.app.data.WeatherInfo
+import com.modoalerta.app.ui.components.PixelScene
 import com.modoalerta.app.ui.theme.ModoAlertaColors
 
 private const val STALE_SNAPSHOT_MS = 3 * 60 * 60 * 1000L
@@ -141,9 +142,13 @@ private fun MainContent(
                 selectedId = state.selectedLocationId,
                 onSelect = onSelectLocation,
             )
-            PixelScenePlaceholder()
             val location = state.snapshot.locations.firstOrNull { it.id == state.selectedLocationId }
                 ?: state.snapshot.locations.firstOrNull()
+            PixelScene(
+                condition = location?.weather?.condition,
+                status = location?.river?.level?.status,
+                trendCm = location?.river?.trend?.changeCm,
+            )
             if (location == null) {
                 SectionCard(title = "RÍO") {
                     Text("Sin dato", color = ModoAlertaColors.Ink)
@@ -227,25 +232,6 @@ private fun StationSelector(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun PixelScenePlaceholder() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(140.dp)
-            .border(2.dp, ModoAlertaColors.WaterLight)
-            .background(ModoAlertaColors.WaterDark)
-            .semantics { contentDescription = "Escena pixel del río con Capi" },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = "Escena pixel · Capi",
-            color = ModoAlertaColors.Ink,
-            style = MaterialTheme.typography.labelLarge,
-        )
     }
 }
 
