@@ -1,0 +1,56 @@
+[
+  {
+    "id": "asuncion",
+    "name": "Asunción",
+    "department": "Capital",
+    "latitude": -25.28646,
+    "longitude": -57.647,
+    "station": "Asunción",
+    "siaguapy_station": "Asunción"
+  },
+  {
+    "id": "concepcion",
+    "name": "Concepción",
+    "department": "Concepción",
+    "latitude": -23.39985,
+    "longitude": -57.43236,
+    "station": "Concepción",
+    "siaguapy_station": "Concepción"
+  },
+  {
+    "id": "villeta",
+    "name": "Villeta",
+    "department": "Central",
+    "latitude": -25.50691,
+    "longitude": -57.56633,
+    "station": "Villeta",
+    "siaguapy_station": "Villeta"
+  },
+  {
+    "id": "pilar",
+    "name": "Pilar",
+    "department": "Ñeembucú",
+    "latitude": -26.85874,
+    "longitude": -58.30639,
+    "station": "Pilar",
+    "siaguapy_station": "Pilar"
+  },
+  {
+    "id": "encarnacion",
+    "name": "Encarnación",
+    "department": "Itapúa",
+    "latitude": -27.33176,
+    "longitude": -55.86662,
+    "station": "Encarnación",
+    "siaguapy_station": null
+  },
+  {
+    "id": "ciudad_del_este",
+    "name": "Ciudad del Este",
+    "department": "Alto Paraná",
+    "latitude": -25.5036,
+    "longitude": -54.65067,
+    "station": "Ciudad del Este",
+    "siaguapy_station": null
+  }
+]
