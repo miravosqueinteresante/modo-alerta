@@ -1,15 +1,17 @@
 # Modo Alerta v1 — Plan de implementación
 
+> **Nota histórica (27/12/2026):** este plan corresponde a la implementación inicial `v1.0.0` con identidad 16 bits. El rediseño visual **v1.1.0 (Cyberpunk NERV-9)** reemplazó toda la estética 16 bits/pixel art y la escena Capi por el HUD NERV-9 y la gráfica de hitos del río; ver `docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md` y `docs/superpowers/plans/2026-12-27-cyberpunk-redesign.md`. Las tareas M1.5/M1.6/M1.9 y las menciones a Silkscreen, Pixelify o Capi quedan como registro histórico.
+
 > **Para agentes:** ejecutar con `executing-plans` (inline) o `subagent-driven-development`. TDD obligatorio; cada tarea deja el sistema compilando y con tests verdes. Marcar `- [ ]` al completar.
 
-**Goal:** app Android privada (autor + 3–5 amigos) que muestra nivel/estado/tendencia del río, clima/lluvia, titulares de la crisis y fuentes, con identidad 16 bits, caché/offline y snapshot publicado por un pipeline fail-closed.
+**Goal:** app Android privada (autor + 3–5 amigos) que muestra nivel/estado/tendencia del río, clima/lluvia, titulares de la crisis y fuentes, con identidad visual propia (actualizada a Cyberpunk NERV-9 en v1.1.0), caché/offline y snapshot publicado por un pipeline fail-closed.
 
 **Architecture:** pipeline Python (`scripts/`) → `snapshot.json` validado → GitHub Pages → app Kotlin/Compose que descarga por HTTPS, cachea y usa respaldo embebido. Sin backend ni base de datos.
 
 **Tech Stack (fijado):** AGP 9.5.3 · Gradle 9.9.4 · Kotlin 2.5.0 (built-in Kotlin AGP 9 + plugins compose/serialization 2.5.0) · compileSdk 37.1 · targetSdk 37 · minSdk 26 · Compose BOM 2026.12.00 · OkHttp 5.5.1 · kotlinx-serialization-json 1.13.0 · DataStore 1.3.0 · JUnit4 · Robolectric 4.18.1 · MockWebServer3 5.5.1 · Python 3.10+ (CI 3.12) · requests 2.34.2 · defusedxml 0.7.1 · tzdata 2026.6 · pytest 9.2.0 · HTML con `html.parser` de stdlib (`sources/html_tables.py`).
 
 **Spec (autoridad vinculante):** `docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`  
-**Docs de apoyo:** `docs/01_fuentes_datos.md`, `docs/02_arquitectura_tecnica.md`, `docs/03_identidad_visual_16bit.md`, `docs/05_flujo_trabajo_github.md`, `docs/06_release_y_distribucion.md`, `docs/07_validacion_v1.md`, `docs/decisions/`.
+**Docs de apoyo:** `docs/01_fuentes_datos.md`, `docs/02_arquitectura_tecnica.md`, `docs/03_identidad_visual_cyberpunk.md`, `docs/05_flujo_trabajo_github.md`, `docs/06_release_y_distribucion.md`, `docs/07_validacion_v1.md`, `docs/decisions/`.
 
 ## Global Constraints
 
@@ -17,7 +19,7 @@
 - Un solo módulo `app`; sin Hilt, sin Room, sin Navigation Compose; navegación `showNews`/`showSources` + `BackHandler`.
 - Solo permiso `INTERNET`; `allowBackup=false`; `usesCleartextTraffic=false` + `network_security_config`; solo HTTPS.
 - No usar `org.jetbrains.kotlin.android` (AGP 9 built-in Kotlin); `compileSdk { version = release(37) { minorApiLevel = 1 } }`; `buildFeatures { compose = true; buildConfig = true }`.
-- UI en español; estética 16 bits; fuentes OFL con licencia; sin assets de juegos existentes.
+- UI en español; estética visual propia (16 bits en v1.0.0, reemplazada por Cyberpunk NERV-9 en v1.1.0); fuentes OFL con licencia; sin assets de juegos existentes.
 - Snapshot `schema_version = 1`; 6 IDs fijos en orden (`asuncion`, `concepcion`, `villeta`, `pilar`, `encarnacion`, `ciudad_del_este`); nivel/estado y tendencia con fuente/fecha/URL propias; `status` solo de SIAGUAPY; Encarnación/CdE → `sin_dato`.
 - Noticias: “Titulares de la crisis”; RSS extractivo; sin IA; 0–8 items; máx. 2 por fuente; URLs https con allowlist; sin campo `summary`.
 - Compuerta fail-closed: 4/4 SIAGUAPY, 6/6 nivel+tendencia, 6/6 clima con ≥12 horas futuras, ≥1 feed RSS OK, `generated_at` actual (±5 min); escritura atómica; nunca sobrescribir `--out`/`--fallback-out` si falla.

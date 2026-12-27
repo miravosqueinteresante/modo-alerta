@@ -58,15 +58,16 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 - **6 ubicaciones:** Asunción, Concepción, Villeta, Pilar, Encarnación y Ciudad del Este.
   - Las 4 primeras tienen **nivel + estado oficial de 4 niveles** desde SIAGUAPY.
   - Encarnación y Ciudad del Este tienen **nivel y tendencia** desde DMH (respaldo SEN), pero **no** estado oficial de 4 niveles: se muestra `Sin dato` y no se infiere.
-- **Selector simple de ubicación** (chips).
+- **Identidad visual cyberpunk NERV-9** (reemplaza la estética 16 bits desde v1.1.0): HUD táctico legible, paneles biselados, Rajdhani + IBM Plex, gráfica de hitos de altura del río (ver `docs/03_identidad_visual_cyberpunk.md` y ADR-008).
+- **Selector simple de ubicación** (tabs/nodos HUD).
 - **Pantalla principal** con:
-  - escena pixel art que cambia según clima/estado,
-  - tarjeta de río: nivel, estado (si existe), tendencia con fuente/fecha propias, hora/fuente,
-  - tarjeta de clima: temperatura, condición, lluvia próximas 3 h/24 h y máx/mín calculadas en la app desde la serie horaria, con aviso si el pronóstico venció,
-  - tarjeta “Titulares de la crisis”: hasta 3 titulares con fuente, hora y link; botón “Ver más” si hay más de 3,
-  - estado de datos: actualizado / datos guardados / datos desactualizados / sin conexión / datos de respaldo / sin dato,
+  - panel héroe `SYS//RÍO` con **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`, con fechas y estado actual destacado); reemplaza la escena pixel de v1.0.0,
+  - panel de río: nivel, estado (si existe), tendencia con fuente/fecha propias, hora/fuente,
+  - panel de clima: temperatura, condición, lluvia próximas 3 h/24 h y máx/mín calculadas en la app desde la serie horaria, con aviso si el pronóstico venció,
+  - panel “Titulares de la crisis”: hasta 3 titulares con fuente, hora y link; botón “Abrir feed” si hay más de 3,
+  - estado de datos: chip de header (`LIVE` / `DESACTUALIZADO` / `CACHÉ` / `RESPALDO` / `SYNC…`) y banda de frescura (actualizado / datos guardados / datos desactualizados / datos de respaldo / sin dato),
   - pie con fuentes y enlace a DMH/SEN, y aviso “No es alerta oficial”.
-- **Vista “Titulares de la crisis”:** lista simple de 0–8 noticias; estado vacío “Sin noticias por ahora”.
+- **Vista “Titulares de la crisis”:** lista simple de 0–8 noticias; estado vacío `SIN TITULARES`.
 - **Navegación:** un solo Activity; `HomeScreen` ↔ vista de titulares mediante estado booleano `showNews` + `BackHandler`; diálogo “Fuentes” superpuesto. Sin Navigation Compose.
 - **Caché local** del último snapshot válido y **snapshot de respaldo** incluido en la app.
 - **Actualización al abrir** y **pull-to-refresh obligatorio** (además de botón de refresco accesible).

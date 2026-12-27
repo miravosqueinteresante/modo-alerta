@@ -32,7 +32,7 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
   - `area:android`, `area:pipeline`, `area:ui`, `area:security`, `area:ci`
 - **Milestones (hitos):**
   - `M0 · Auditoría y contrato` — corregir docs/spec/plan (completado en docs; issue de cierre al crear el repo).
-  - `M1 · App instalable con datos de muestra` — bootstrap, modelos/parser, repositorio con respaldo, tema 16 bits, ViewModel, pantalla principal, build.
+  - `M1 · App instalable con datos de muestra` — bootstrap, modelos/parser, repositorio con respaldo, tema visual (actualizado a NERV-9 en v1.1.0), ViewModel, pantalla principal, build.
   - `M2 · Datos reales de río y clima + publicación + caché/offline` — pipeline SIAGUAPY/DMH/SEN/Open-Meteo, compuerta fail-closed, OkHttp, caché, GitHub Pages, rollback.
   - `M3 · Titulares de la crisis` — RSS seguro, filtro/dedupe, integración en snapshot, UI de titulares.
   - `M4 · Release y validación` — accesibilidad/edge-to-edge, CI, APK release firmado, instrumento de validación, tag `v1.0.0`.

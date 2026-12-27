@@ -28,7 +28,7 @@ Dispositivo real con Android 16 (API 36) (modelo no publicado por privacidad), A
 - [x] Botón de refresco funciona al recuperar red: “Actualizado hace 9 min” y datos de Open-Meteo actualizados; pull-to-refresh usa el mismo flujo (cubierto por implementación y tests).
 - [x] “Titulares de la crisis”: 3 en inicio, “Ver más” visible con 8 items, lista de 8 (máx. 2 por fuente), “Volver” regresa; link abre Chrome y Back vuelve a Modo Alerta; estado vacío cubierto por test Compose.
 - [x] Diálogo “Fuentes y avisos” abre y cierra; aviso “No es alerta oficial · DMH/SEN” y fuentes visibles en el pie.
-- [~] TalkBack: `contentDescription` presente en el árbol de UI para chips (“Ubicación…, seleccionada”), escena (“Escena pixel: Capi…”) e indicador de estado; no se activó el servicio TalkBack para verificar el habla completa.
+- [~] TalkBack: `contentDescription` presente en el árbol de UI para chips (“Ubicación…, seleccionada”), gráfica de hitos (“Perfil de altura de…”), chip de estado de datos e indicador de estado; no se activó el servicio TalkBack para verificar el habla completa.
 - [x] Fuente del sistema al 200 %: la app sigue funcionando y nivel, estado, fuentes y tarjetas permanecen dentro del ancho de pantalla; se restauró `font_scale=1.0`.
 - [x] Objetivos táctiles ≥ 48 dp (tests Compose) y edge-to-edge: encabezado debajo de la barra de estado y pie encima de la barra de navegación en el dispositivo.
 - [x] No pide ubicación, cuentas ni permisos distintos de Internet.
