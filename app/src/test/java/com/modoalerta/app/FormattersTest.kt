@@ -1,0 +1,157 @@
+package com.modoalerta.app
+
+import com.modoalerta.app.data.HourlyWeather
+import com.modoalerta.app.data.WeatherInfo
+import com.modoalerta.app.ui.conditionLabel
+import com.modoalerta.app.ui.formatAge
+import com.modoalerta.app.ui.formatDate
+import com.modoalerta.app.ui.formatLevel
+import com.modoalerta.app.ui.formatMm
+import com.modoalerta.app.ui.formatRelativeTime
+import com.modoalerta.app.ui.formatTemp
+import com.modoalerta.app.ui.formatTrend
+import com.modoalerta.app.ui.isForecastExpired
+import com.modoalerta.app.ui.rainNext24h
+import com.modoalerta.app.ui.rainNext3h
+import com.modoalerta.app.ui.statusLabel
+import com.modoalerta.app.ui.tempMax24h
+import com.modoalerta.app.ui.tempMin24h
+import java.time.OffsetDateTime
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class FormattersTest {
+    private fun millis(iso: String): Long = OffsetDateTime.parse(iso).toInstant().toEpochMilli()
+
+    private fun weather(hourly: List<HourlyWeather>, validUntil: String = "2026-12-28T17:00:00-03:00") =
+        WeatherInfo(
+            modeledAt = "2026-12-27T17:00:00-03:00",
+            validFrom = "2026-12-27T17:00:00-03:00",
+            validUntil = validUntil,
+            temperatureC = 29.8,
+            condition = "rain",
+            hourly = hourly,
+            source = "Open-Meteo",
+            sourceUrl = "https://open-meteo.com/",
+        )
+
+    @Test
+    fun `formats level with comma decimal`() {
+        assertEquals("9,01 m", formatLevel(9.01))
+        assertEquals("9,17 m", formatLevel(9.17))
+    }
+
+    @Test
+    fun `null level is sin dato`() {
+        assertEquals("Sin dato", formatLevel(null))
+    }
+
+    @Test
+    fun `formats positive negative and zero trend`() {
+        assertEquals("+14 cm", formatTrend(14.0))
+        assertEquals("-3 cm", formatTrend(-3.0))
+        assertEquals("-118 cm", formatTrend(-118.0))
+        assertEquals("0 cm", formatTrend(0.0))
+        assertEquals("Sin dato", formatTrend(null))
+    }
+
+    @Test
+    fun `status labels are Spanish and safe`() {
+        assertEquals("Normal", statusLabel("normal"))
+        assertEquals("Alerta", statusLabel("alerta"))
+        assertEquals("Crítico", statusLabel("critico"))
+        assertEquals("Desastre", statusLabel("desastre"))
+        assertEquals("Sin dato", statusLabel("otro"))
+        assertEquals("Sin dato", statusLabel(null))
+    }
+
+    @Test
+    fun `condition labels are Spanish and safe`() {
+        assertEquals("Despejado", conditionLabel("clear"))
+        assertEquals("Nublado", conditionLabel("cloudy"))
+        assertEquals("Lluvia", conditionLabel("rain"))
+        assertEquals("Tormenta", conditionLabel("storm"))
+        assertEquals("Sin dato", conditionLabel("lava"))
+    }
+
+    @Test
+    fun `formats dates and ages`() {
+        assertEquals("27/12", formatDate("2026-12-27"))
+        assertEquals("Sin dato", formatDate(null))
+        assertEquals("recién", formatAge(30_000L))
+        assertEquals("hace 2 h", formatAge(2 * 60 * 60 * 1000L))
+        assertEquals("hace 1 d", formatAge(26 * 60 * 60 * 1000L))
+        assertEquals("antigüedad desconocida", formatAge(null))
+        assertEquals(
+            "hace 2 h",
+            formatRelativeTime("2026-12-27T15:30:00-03:00", millis("2026-12-27T17:30:00-03:00")),
+        )
+    }
+
+    @Test
+    fun `formats rain and temperature with Spanish decimal`() {
+        assertEquals("12 mm", formatMm(12.0))
+        assertEquals("12,5 mm", formatMm(12.46))
+        assertEquals("Sin dato", formatMm(null))
+        assertEquals("29,8 °C", formatTemp(29.8))
+        assertEquals("Sin dato", formatTemp(null))
+    }
+
+    @Test
+    fun `computes next three hours rain from hourly series`() {
+        val weather = weather(
+            listOf(
+                HourlyWeather("2026-12-27T17:00:00-03:00", 1.0, 28.0),
+                HourlyWeather("2026-12-27T18:00:00-03:00", 2.0, 27.0),
+                HourlyWeather("2026-12-27T19:00:00-03:00", 3.0, 26.0),
+                HourlyWeather("2026-12-27T20:00:00-03:00", 4.0, 25.0),
+            ),
+        )
+        val now = millis("2026-12-27T17:30:00-03:00")
+        assertEquals(9.0, rainNext3h(weather, now)!!, 0.001)
+        assertNull(rainNext24h(weather, now))
+        assertFalse(isForecastExpired(weather, now))
+    }
+
+    @Test
+    fun `computes 24h rain and temperature extremes`() {
+        val entries = (0 until 25).map { index ->
+            val total = 17 + index
+            val day = if (total >= 24) "2026-12-28" else "2026-12-27"
+            HourlyWeather(
+                time = day + "T" + "%02d".format(total % 24) + ":00:00-03:00",
+                precipitationMm = 1.0,
+                temperatureC = 20.0 + index,
+            )
+        }
+        val weather = weather(entries)
+        val now = millis("2026-12-27T17:30:00-03:00")
+        assertEquals(24.0, rainNext24h(weather, now)!!, 0.001)
+        assertEquals(3.0, rainNext3h(weather, now)!!, 0.001)
+        assertEquals(44.0, tempMax24h(weather, now)!!, 0.001)
+        assertEquals(21.0, tempMin24h(weather, now)!!, 0.001)
+    }
+
+    @Test
+    fun `expired forecast hides rain and temperature extremes`() {
+        val entries = (0 until 25).map { index ->
+            val total = 17 + index
+            val day = if (total >= 24) "2026-12-28" else "2026-12-27"
+            HourlyWeather(
+                time = day + "T" + "%02d".format(total % 24) + ":00:00-03:00",
+                precipitationMm = 1.0,
+                temperatureC = 25.0,
+            )
+        }
+        val weather = weather(entries, validUntil = "2026-12-28T17:00:00-03:00")
+        val afterExpiry = millis("2026-12-28T17:00:01-03:00")
+        assertTrue(isForecastExpired(weather, afterExpiry))
+        assertNull(rainNext3h(weather, afterExpiry))
+        assertNull(rainNext24h(weather, afterExpiry))
+        assertNull(tempMax24h(weather, afterExpiry))
+        assertNull(tempMin24h(weather, afterExpiry))
+    }
+}
