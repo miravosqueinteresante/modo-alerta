@@ -1,0 +1,74 @@
+{
+  "feeds": [
+    {
+      "name": "ABC Color",
+      "url": "https://www.abc.com.py/arc/outboundfeeds/rss/nacionales/",
+      "allowed_hosts": ["www.abc.com.py"]
+    },
+    {
+      "name": "La Nación",
+      "url": "https://www.lanacion.com.py/arc/outboundfeeds/rss/?outputType=xml",
+      "allowed_hosts": ["www.lanacion.com.py"]
+    },
+    {
+      "name": "NPY",
+      "url": "https://www.npy.com.py/index.rss",
+      "allowed_hosts": ["www.npy.com.py"]
+    },
+    {
+      "name": "La Tribuna",
+      "url": "https://www.latribuna.com.py/arc/outboundfeeds/rss/",
+      "allowed_hosts": ["www.latribuna.com.py"]
+    }
+  ],
+  "keywords": [
+    "crecida",
+    "inundacion",
+    "inundaciones",
+    "anegamiento",
+    "anegamientos",
+    "evacuados",
+    "evacuar",
+    "evacuacion",
+    "evacuaciones",
+    "damnificados",
+    "albergue",
+    "albergues",
+    "refugio",
+    "refugios",
+    "desborde",
+    "desbordes",
+    "rio paraguay",
+    "rio parana",
+    "nivel del rio",
+    "rio llega",
+    "lluvias intensas",
+    "temporal",
+    "tormenta",
+    "tormentas",
+    "emergencia hidrologica",
+    "el nino",
+    "la nina",
+    "sen",
+    "dmh",
+    "siaguapy"
+  ],
+  "excluded_terms": [
+    "futbol",
+    "deportes",
+    "boxeo",
+    "policial",
+    "policiales",
+    "homicidio",
+    "robo",
+    "asalto",
+    "farandula",
+    "espectaculos"
+  ],
+  "excluded_paths": [
+    "/deportes/",
+    "/policiales/",
+    "/farandula/",
+    "/espectaculos/"
+  ]
+}
