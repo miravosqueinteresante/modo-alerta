@@ -15,3 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "modo-alerta"
+include(":app")
