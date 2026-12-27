@@ -33,7 +33,7 @@ jobs:
         with:
           path: build/pages
       - name: Upload rollback artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: snapshot-${{ github.run_id }}
           path: build/pages/snapshot.json
