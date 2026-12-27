@@ -52,7 +52,7 @@ Verificadas contra documentación oficial y repositorios Maven el 27/12/2026. El
 | Caché | Archivo `snapshot_cache.json` en almacenamiento interno; escritura atómica |
 | Respaldo inicial | `assets/fallback_snapshot.json` (snapshot válido generado por el pipeline) |
 | Tests Android | JUnit 4.13.2, `kotlinx-coroutines-test 1.11.0`, `mockwebserver3 5.5.1`, Robolectric 4.18.1 + Compose UI Test (BOM) |
-| Pipeline | Python 3.10+ (local 3.10.7; CI 3.12), `requests 2.34.2`, `beautifulsoup4 4.15.0`, `defusedxml 0.7.1`, `tzdata 2026.6`, `pytest 9.2.0` |
+| Pipeline | Python 3.10+ (local 3.10.7; CI 3.12), `requests 2.34.2`, `defusedxml 0.7.1`, `tzdata 2026.6`, `pytest 9.2.0`; HTML con `html.parser` de stdlib (`sources/html_tables.py`) |
 | Hosting snapshot | GitHub Pages (Actions), URL fija en `BuildConfig.SNAPSHOT_URL` |
 | Distribución | APK release firmado localmente; keystore fuera del repo; GitHub Releases |
 
@@ -223,6 +223,7 @@ scripts/
 ├── build_news.py             # RSS → filtro/ranking → news{}
 ├── sources/
 │   ├── __init__.py
+│   ├── html_tables.py        # extracción de tablas HTML con stdlib HTMLParser
 │   ├── siaguapy.py           # nivel + estado (4 estaciones)
 │   ├── dmh.py                # nivel + variación diaria + fechas (6)
 │   ├── sen_rios.py           # respaldo nivel + desde ayer (6)

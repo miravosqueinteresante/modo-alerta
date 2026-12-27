@@ -67,7 +67,7 @@ Versiones verificadas contra documentación oficial y Maven/PyPI el 27/12/2026.
 | androidx.test.ext:junit | 1.3.0 | runner `AndroidJUnit4` |
 | Compose UI Test | vía BOM | `ui-test-junit4` en test; `ui-test-manifest` en debug |
 | Python | 3.10+ (local 3.10.7; CI 3.12) | `zoneinfo` + `tzdata` para Windows |
-| requests / beautifulsoup4 / defusedxml / tzdata / pytest | 2.34.2 / 4.15.0 / 0.7.1 / 2026.6 / 9.2.0 | fijados en `scripts/requirements.txt` |
+| requests / defusedxml / tzdata / pytest | 2.34.2 / 0.7.1 / 2026.6 / 9.2.0 | fijados en `scripts/requirements.txt`; HTML con `html.parser` de stdlib (`html_tables.py`), sin BeautifulSoup |
 
 **BuildConfig:** `buildFeatures { compose = true; buildConfig = true }`; `buildConfigField("String", "SNAPSHOT_URL", "\"https://miravosqueinteresante.github.io/modo-alerta/snapshot.json\"")`; override opcional con `-PsnapshotUrl=...`; `buildTypes.release` firmado si existe `keystore.properties` (fuera de Git). `versionCode` con override local `-PversionCode=N` para prueba de actualización.
 
