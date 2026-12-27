@@ -34,26 +34,4 @@ object ModoAlertaColors {
     val OrangeCritical = Color(ModoAlertaPalette.OrangeCritical)
     val Red = Color(ModoAlertaPalette.Red)
     val MutedStatus = Color(ModoAlertaPalette.MutedStatus)
-
-    // Legacy 16-bit aliases kept only while the old pixel components are removed in Task 6.
-    @Deprecated("Legacy 16-bit token; use BgPanelRaised")
-    val BgPanelAlt = BgPanelRaised
-    @Deprecated("Legacy 16-bit token; use Yellow")
-    val Sun = Yellow
-    @Deprecated("Legacy 16-bit token; use Cyan")
-    val WaterLight = Cyan
-    @Deprecated("Legacy 16-bit token; use Cyan")
-    val WaterMid = Cyan
-    @Deprecated("Legacy 16-bit token; use BgDeep")
-    val WaterDark = BgDeep
-    @Deprecated("Legacy 16-bit token; use Mint")
-    val LandGreen = Mint
-    @Deprecated("Legacy 16-bit token; use Yellow")
-    val AlertYellow = Yellow
-    @Deprecated("Legacy 16-bit token; use OrangeCritical")
-    val AlertOrange = OrangeCritical
-    @Deprecated("Legacy 16-bit token; use Red")
-    val AlertRed = Red
-    @Deprecated("Legacy 16-bit token; use BgDeep")
-    val Shadow = BgDeep
 }
