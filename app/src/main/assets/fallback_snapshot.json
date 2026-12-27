@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T17:30:00-03:00",
+  "generated_at": "2026-12-27T18:43:28-03:00",
   "timezone": "America/Asuncion",
   "locations": [
     {
@@ -11,10 +11,157 @@
       "longitude": -57.647,
       "river": {
         "station": "Asunción",
-        "level": {"value_m": 9.17, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": 8.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.17,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 8.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 29.8, "condition": "cloudy", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 29.8}, {"time": "2026-12-27T18:00:00-03:00", "precipitation_mm": 1.2, "temperature_c": 29.0}, {"time": "2026-12-27T19:00:00-03:00", "precipitation_mm": 2.5, "temperature_c": 27.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 28.6,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 28.8
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 28.3
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 26.3
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 24.7
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 24.6
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 24.4
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.4
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 24.4
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 2.0,
+            "temperature_c": 24.2
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 1.7,
+            "temperature_c": 24.4
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 1.4,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 0.5,
+            "temperature_c": 27.1
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 0.4,
+            "temperature_c": 28.6
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 30.8
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 31.7
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 31.0
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 0.6,
+            "temperature_c": 29.6
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 28.0
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 3.8,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 2.2,
+            "temperature_c": 25.2
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "concepcion",
@@ -24,10 +171,157 @@
       "longitude": -57.43236,
       "river": {
         "station": "Concepción",
-        "level": {"value_m": 9.62, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": -7.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.62,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": -7.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.0, "condition": "clear", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 31.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 27.9,
+        "condition": "storm",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 0.7,
+            "temperature_c": 29.3
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 1.0,
+            "temperature_c": 26.5
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 3.8,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 1.8,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 0.7,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.0
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.7
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.9
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.1
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 31.0
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 32.1
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 33.4
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 33.9
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 34.2
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 34.3
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 34.1
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 33.3
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "villeta",
@@ -37,10 +331,157 @@
       "longitude": -57.56633,
       "river": {
         "station": "Villeta",
-        "level": {"value_m": 9.09, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": 9.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.09,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 9.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.0, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 3.0, "temperature_c": 30.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 29.0,
+        "condition": "cloudy",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.6
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 28.3
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.4
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.8
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.0
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.0
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 0.8,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 24.7
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 0.5,
+            "temperature_c": 24.6
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 2.2,
+            "temperature_c": 24.6
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 1.2,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 0.6,
+            "temperature_c": 25.8
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 0.4,
+            "temperature_c": 27.4
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 0.4,
+            "temperature_c": 29.2
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 30.9
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 31.9
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 1.7,
+            "temperature_c": 28.5
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 2.8,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 1.0,
+            "temperature_c": 27.8
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 2.0,
+            "temperature_c": 26.1
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 1.6,
+            "temperature_c": 25.6
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "pilar",
@@ -50,10 +491,157 @@
       "longitude": -58.30639,
       "river": {
         "station": "Pilar",
-        "level": {"value_m": 9.37, "status": "critico", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": 12.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.37,
+          "status": "critico",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 12.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 28.5, "condition": "cloudy", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 28.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 29.1,
+        "condition": "cloudy",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.7
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 28.5
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.6
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.4
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.1
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.7
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.5
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 1.0,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 4.5,
+            "temperature_c": 24.7
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 2.8,
+            "temperature_c": 24.1
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 3.1,
+            "temperature_c": 23.8
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 1.8,
+            "temperature_c": 23.6
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 7.0,
+            "temperature_c": 23.5
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 4.5,
+            "temperature_c": 23.7
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 3.4,
+            "temperature_c": 23.9
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 3.9,
+            "temperature_c": 24.7
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 1.2,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 1.2,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 28.5
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 29.8
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 30.2
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 7.4,
+            "temperature_c": 25.9
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 3.3,
+            "temperature_c": 25.9
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 2.4,
+            "temperature_c": 25.6
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "encarnacion",
@@ -63,10 +651,157 @@
       "longitude": -55.86662,
       "river": {
         "station": "Encarnación",
-        "level": {"value_m": 10.28, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
-        "trend": {"change_cm": 2.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 10.28,
+          "status": "sin_dato",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "trend": {
+          "change_cm": 2.0,
+          "period": "24h",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.2, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 4.0, "temperature_c": 30.2}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 29.1,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.4
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 28.6
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.8
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.3
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.7
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.2
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.7
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.0
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.7
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.9
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 26.8
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 28.2
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 27.6
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.9,
+            "temperature_c": 26.9
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 2.2,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 1.9,
+            "temperature_c": 26.2
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 0.5,
+            "temperature_c": 27.2
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 5.6,
+            "temperature_c": 26.5
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 4.5,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 1.1,
+            "temperature_c": 25.4
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "ciudad_del_este",
@@ -76,11 +811,226 @@
       "longitude": -54.65067,
       "river": {
         "station": "Ciudad del Este",
-        "level": {"value_m": 31.53, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
-        "trend": {"change_cm": -118.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 31.53,
+          "status": "sin_dato",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "trend": {
+          "change_cm": -118.0,
+          "period": "24h",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.5, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 6.0, "temperature_c": 31.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T18:30:00-03:00",
+        "valid_from": "2026-12-27T18:00:00-03:00",
+        "valid_until": "2026-12-28T18:00:00-03:00",
+        "temperature_c": 26.2,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 1.6,
+            "temperature_c": 26.1
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 0.4,
+            "temperature_c": 26.2
+          },
+          {
+            "time": "2026-12-27T20:00:00-03:00",
+            "precipitation_mm": 2.7,
+            "temperature_c": 24.6
+          },
+          {
+            "time": "2026-12-27T21:00:00-03:00",
+            "precipitation_mm": 3.3,
+            "temperature_c": 24.3
+          },
+          {
+            "time": "2026-12-27T22:00:00-03:00",
+            "precipitation_mm": 1.1,
+            "temperature_c": 24.8
+          },
+          {
+            "time": "2026-12-27T23:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T00:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 25.0
+          },
+          {
+            "time": "2026-12-28T01:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 25.1
+          },
+          {
+            "time": "2026-12-28T02:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 25.2
+          },
+          {
+            "time": "2026-12-28T03:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.3
+          },
+          {
+            "time": "2026-12-28T04:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.5
+          },
+          {
+            "time": "2026-12-28T05:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.5
+          },
+          {
+            "time": "2026-12-28T06:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.4
+          },
+          {
+            "time": "2026-12-28T07:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.7
+          },
+          {
+            "time": "2026-12-28T08:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.3
+          },
+          {
+            "time": "2026-12-28T09:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 26.6
+          },
+          {
+            "time": "2026-12-28T10:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 27.5
+          },
+          {
+            "time": "2026-12-28T11:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.2
+          },
+          {
+            "time": "2026-12-28T12:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.3
+          },
+          {
+            "time": "2026-12-28T13:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.7
+          },
+          {
+            "time": "2026-12-28T14:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 30.3
+          },
+          {
+            "time": "2026-12-28T15:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 31.2
+          },
+          {
+            "time": "2026-12-28T16:00:00-03:00",
+            "precipitation_mm": 0.8,
+            "temperature_c": 28.8
+          },
+          {
+            "time": "2026-12-28T17:00:00-03:00",
+            "precipitation_mm": 0.2,
+            "temperature_c": 29.0
+          },
+          {
+            "time": "2026-12-28T18:00:00-03:00",
+            "precipitation_mm": 0.8,
+            "temperature_c": 28.2
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     }
   ],
-  "news": {"generated_at": "2026-12-27T17:30:00-03:00", "items": []}
+  "news": {
+    "generated_at": "2026-12-27T18:43:28-03:00",
+    "items": [
+      {
+        "id": "51fcb644ab95",
+        "title": "Crecida del río Paraguay amenaza con aislar a Alberdi y pone en alerta a sus pobladores",
+        "source": "La Nación",
+        "url": "https://www.lanacion.com.py/pais/2026/12/27/crecida-del-rio-paraguay-amenaza-con-aislar-a-alberdi-y-pone-en-alerta-a-sus-pobladores/",
+        "published_at": "2026-12-27T16:26:32-03:00",
+        "snippet": "La crecida del río Paraguay mantiene en alerta a los pobladores de Alberdi, ante el riesgo de inundaciones y de quedar aislados si las aguas alcanzan la Ruta PY019, su único acceso terrestre."
+      },
+      {
+        "id": "e9ea063f7a5d",
+        "title": "El Niño deja muertos por calor e inundaciones y obliga a evacuar ciudades en varios países",
+        "source": "La Nación",
+        "url": "https://www.lanacion.com.py/mundo/2026/12/27/el-nino-deja-muertos-por-calor-e-inundaciones-y-obliga-a-evacuar-ciudades-en-varios-paises/",
+        "published_at": "2026-12-27T16:01:50-03:00",
+        "snippet": "La ola de calor en Bolivia y las inundaciones en Paraguay, Ecuador y Perú agravan la emergencia climática en la región."
+      },
+      {
+        "id": "b9c2614fc067",
+        "title": "Unas 174 familias afectadas por las inundaciones debido a la crecida del río Paraná en Ciudad del Este",
+        "source": "ABC Color",
+        "url": "https://www.abc.com.py/este/2026/12/27/unas-174-familias-afectadas-por-las-inundaciones-debido-a-la-crecida-del-rio-parana-en-ciudad-del-este/",
+        "published_at": "2026-12-27T18:29:46-03:00",
+        "snippet": null
+      },
+      {
+        "id": "33c75e2cc0b6",
+        "title": "Río Paraguay llega a 8,94 metros en Puerto Antequera: la peor inundación de su historia obliga a evacuar a cerca del 80% de la población",
+        "source": "ABC Color",
+        "url": "https://www.abc.com.py/clima/2026/12/27/rio-paraguay-llega-a-894-metros-en-puerto-antequera-la-peor-inundacion-de-su-historia-obliga-a-evacuar-a-cerca-del-80-de-la-poblacion/",
+        "published_at": "2026-12-27T13:58:20-03:00",
+        "snippet": null
+      },
+      {
+        "id": "452fe8be8d9c",
+        "title": "El río llega a 9,11 metros y compromete servicios esenciales",
+        "source": "La Tribuna",
+        "url": "https://www.latribuna.com.py/nacionales/locales/2026/12/27/el-rio-llega-a-911-metros-y-compromete-servicios-esenciales/",
+        "published_at": "2026-12-27T01:00:00-03:00",
+        "snippet": "El río Paraguay volvió a superar su máximo histórico en Asunción. Las dificultades para recolectar residuos, el riesgo ambiental en Cateura y la necesidad de habilitar nuevos refugios extienden las co"
+      },
+      {
+        "id": "7b6485548319",
+        "title": "Trabajadores afectados por la crecida siguen sin garantía salarial",
+        "source": "La Tribuna",
+        "url": "https://www.latribuna.com.py/negocios/economia/2026/12/27/trabajadores-afectados-por-la-crecida-siguen-sin-garantia-salarial/",
+        "published_at": "2026-12-27T01:00:00-03:00",
+        "snippet": "La paralización de industrias por las inundaciones compromete los ingresos de cientos de familias. El Gobierno analiza medidas de protección laboral, mientras el pago de salarios durante la suspensión"
+      },
+      {
+        "id": "4923aa953a0d",
+        "title": "Damnificados del refugio RI 14 denuncian hacinamiento, falta de asistencia y restricciones militares",
+        "source": "NPY",
+        "url": "https://www.npy.com.py/noticias/nacionales/damnificados-del-refugio-ri-14-denuncian-hacinamiento-falta-de-asistencia-y-restricciones-militares",
+        "published_at": "2026-12-24T09:34:10-03:00",
+        "snippet": "Familias damnificadas del refugio RI 14 denuncian hacinamiento, falta de materiales y deficiencias sanitarias, además de restricciones impuestas por militares. Reclaman a las autoridades asistencia ef"
+      },
+      {
+        "id": "6fdcb9de4629",
+        "title": "Escapar de la crecida del río para terminar inundados de basura en Asunción",
+        "source": "NPY",
+        "url": "https://www.npy.com.py/noticias/nacionales/escapar-de-la-crecida-del-rio-para-terminar-inundados-de-basura-en-asuncion",
+        "published_at": "2026-12-24T12:34:06-03:00",
+        "snippet": "La crecida del río Paraguay desplaza a familias de los bañados hacia los paseos centrales de Asunción, donde la acumulación de basura y la falta de recolección regular generan preocupación sanitaria y"
+      }
+    ]
+  }
 }

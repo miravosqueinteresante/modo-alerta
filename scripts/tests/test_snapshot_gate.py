@@ -1,0 +1,169 @@
+import copy
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from snapshot_gate import GateError, assert_valid, validate_snapshot
+
+TZ = ZoneInfo("America/Asuncion")
+GEN = datetime(2026, 12, 27, 17, 30, tzinfo=TZ)
+
+
+def make_valid_snapshot(locations):
+    start = datetime(2026, 12, 27, 17, 0, tzinfo=TZ)
+    hourly = [
+        {
+            "time": (start + timedelta(hours=index)).isoformat(timespec="seconds"),
+            "precipitation_mm": 0.5,
+            "temperature_c": 28.0,
+        }
+        for index in range(25)
+    ]
+    locs = []
+    for loc in locations:
+        has_siag = loc["siaguapy_station"] is not None
+        observed = "2026-12-27" if has_siag else "2026-12-26"
+        level_source = "SIAGUAPY" if has_siag else "DMH"
+        status = "desastre" if has_siag else "sin_dato"
+        level_url = (
+            "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+            if has_siag
+            else "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        )
+        locs.append(
+            {
+                "id": loc["id"],
+                "name": loc["name"],
+                "department": loc["department"],
+                "latitude": loc["latitude"],
+                "longitude": loc["longitude"],
+                "river": {
+                    "station": loc["station"],
+                    "level": {
+                        "value_m": 9.17,
+                        "status": status,
+                        "observed_at": observed,
+                        "source": level_source,
+                        "source_url": level_url,
+                    },
+                    "trend": {
+                        "change_cm": 8.0,
+                        "period": "24h",
+                        "observed_at": observed,
+                        "source": "DMH",
+                        "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php",
+                    },
+                },
+                "weather": {
+                    "modeled_at": "2026-12-27T17:00:00-03:00",
+                    "valid_from": "2026-12-27T17:00:00-03:00",
+                    "valid_until": "2026-12-28T17:00:00-03:00",
+                    "temperature_c": 29.8,
+                    "condition": "cloudy",
+                    "hourly": copy.deepcopy(hourly),
+                    "source": "Open-Meteo",
+                    "source_url": "https://open-meteo.com/",
+                },
+            }
+        )
+    return {
+        "schema_version": 1,
+        "generated_at": "2026-12-27T17:30:00-03:00",
+        "timezone": "America/Asuncion",
+        "locations": locs,
+        "news": {"generated_at": "2026-12-27T17:30:00-03:00", "items": []},
+    }
+
+
+def test_valid_snapshot_passes(locations):
+    snapshot = make_valid_snapshot(locations)
+    assert validate_snapshot(snapshot, GEN) == []
+    assert_valid(snapshot, GEN)
+
+
+def test_siaguapy_required_for_four_locations(locations):
+    snapshot = make_valid_snapshot(locations)
+    asuncion = snapshot["locations"][0]
+    asuncion["river"]["level"]["source"] = "DMH"
+    asuncion["river"]["level"]["status"] = "sin_dato"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("SIAGUAPY" in error for error in errors)
+
+
+def test_encarnacion_status_must_be_sin_dato(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["locations"][4]["river"]["level"]["status"] = "desastre"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("sin_dato" in error for error in errors)
+
+
+def test_missing_trend_and_missing_weather_fail(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["locations"][0]["river"]["trend"] = None
+    snapshot["locations"][1]["weather"] = None
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("trend faltante" in error for error in errors)
+    assert any("weather faltante" in error for error in errors)
+
+
+def test_stale_river_date_fails(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["locations"][0]["river"]["level"]["observed_at"] = "2026-12-24"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("observed_at fuera de rango" in error for error in errors)
+
+
+def test_weather_needs_twelve_future_hours_and_valid_window(locations):
+    snapshot = make_valid_snapshot(locations)
+    hourly = snapshot["locations"][0]["weather"]["hourly"]
+    snapshot["locations"][0]["weather"]["hourly"] = hourly[:12]
+    snapshot["locations"][1]["weather"]["valid_until"] = "2026-12-27T17:00:00-03:00"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("menos de 12 horas futuras" in error for error in errors)
+    assert any("pronóstico vencido" in error for error in errors)
+
+
+def test_invalid_schema_enum_and_nan_fail(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["schema_version"] = 2
+    snapshot["locations"][0]["river"]["level"]["status"] = "inundado"
+    snapshot["locations"][0]["weather"]["temperature_c"] = float("nan")
+    snapshot["locations"][0]["weather"]["condition"] = "lava"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("schema_version" in error for error in errors)
+    assert any("status inválido" in error for error in errors)
+    assert any("temperature_c inválido" in error for error in errors)
+    assert any("condition inválido" in error for error in errors)
+
+
+def test_news_limits_urls_and_summary_rejected(locations):
+    snapshot = make_valid_snapshot(locations)
+    base_item = {
+        "id": "a1b2c3d4e5f6",
+        "title": "Crecida del río Paraguay",
+        "source": "ABC Color",
+        "url": "https://www.abc.com.py/nota",
+        "published_at": "2026-12-27T10:00:00-03:00",
+        "snippet": "Familias evacuadas.",
+    }
+    snapshot["news"]["items"] = [copy.deepcopy(base_item) for _ in range(9)]
+    snapshot["news"]["items"][0]["url"] = "javascript:alert(1)"
+    snapshot["news"]["items"][1]["url"] = "https://evil.example.com/nota"
+    snapshot["news"]["items"][2]["summary"] = "resumen generado"
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("supera 8" in error for error in errors)
+    assert any("allowlist" in error for error in errors)
+    assert any("summary" in error for error in errors)
+
+    snapshot["news"]["items"] = []
+    snapshot["news"] = None
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("news faltante" in error for error in errors)
+
+
+def test_assert_valid_raises_gate_error(locations):
+    snapshot = make_valid_snapshot(locations)
+    snapshot["news"] = None
+    with pytest.raises(GateError):
+        assert_valid(snapshot, GEN)

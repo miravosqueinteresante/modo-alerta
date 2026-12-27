@@ -13,13 +13,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.modoalerta.app.data.AndroidSnapshotStorage
 import com.modoalerta.app.data.DataStoreSelectedLocationStore
+import com.modoalerta.app.data.OkHttpSnapshotRemote
 import com.modoalerta.app.data.SnapshotParser
-import com.modoalerta.app.data.SnapshotRemote
 import com.modoalerta.app.data.SnapshotRepository
 import com.modoalerta.app.ui.HomeScreen
 import com.modoalerta.app.ui.HomeViewModel
 import com.modoalerta.app.ui.theme.ModoAlertaTheme
-import java.io.IOException
 
 class MainActivity : ComponentActivity() {
     private val viewModel: HomeViewModel by viewModels {
@@ -27,7 +26,7 @@ class MainActivity : ComponentActivity() {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 val repository = SnapshotRepository(
-                    remote = SnapshotRemote { throw IOException("Red remota se habilita en M2.8") },
+                    remote = OkHttpSnapshotRemote(baseUrl = BuildConfig.SNAPSHOT_URL),
                     storage = AndroidSnapshotStorage(applicationContext),
                     parser = SnapshotParser,
                     clock = System::currentTimeMillis,
