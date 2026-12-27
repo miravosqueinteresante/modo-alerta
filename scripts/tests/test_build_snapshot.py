@@ -91,6 +91,8 @@ def test_main_success_writes_out_and_fallback_atomically(
     assert written["schema_version"] == 1
     assert len(written["locations"]) == 6
     assert written["news"]["items"] == []
+    for location in written["locations"]:
+        assert location["river"]["milestones"], location["id"]
     assert json.loads(fallback.read_text(encoding="utf-8")) == written
     assert not list(tmp_path.rglob("*.tmp"))
 

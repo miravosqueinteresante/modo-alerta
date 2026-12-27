@@ -17,7 +17,7 @@ def siag(station, value, status, observed="2026-12-27"):
     }
 
 
-def dmh(station, value, change, observed="2026-12-27"):
+def dmh(station, value, change, observed="2026-12-27", min_hist=None, max_hist=None):
     return {
         "station": station,
         "value_m": value,
@@ -25,7 +25,17 @@ def dmh(station, value, change, observed="2026-12-27"):
         "observed_at": observed,
         "source": "DMH",
         "source_url": DMH_URL,
+        "min_historical": min_hist,
+        "max_historical": max_hist,
     }
+
+
+def history(value, observed):
+    return {"value_m": value, "observed_at": observed}
+
+
+def milestones_by_kind(river):
+    return {entry["kind"]: entry for entry in river["milestones"]}
 
 
 def sen(station, value, change, observed="2026-12-27"):
@@ -159,6 +169,126 @@ def test_mixed_dates_are_kept_per_block():
 
 def test_all_sources_missing_returns_none():
     assert build_river(LOCATIONS["asuncion"], {}, {}, {}, TODAY) is None
+
+
+def test_milestones_pilar_has_four_points_sorted_by_height():
+    river = build_river(
+        {**LOCATIONS["asuncion"], "id": "pilar", "station": "Pilar", "siaguapy_station": "Pilar"},
+        {"Pilar": siag("Pilar", 9.37, "critico")},
+        {
+            "Pilar": dmh(
+                "Pilar",
+                9.37,
+                12.0,
+                min_hist=history(-0.49, "1944-10-06"),
+                max_hist=history(10.05, "1983-05-29"),
+            )
+        },
+        {},
+        TODAY,
+    )
+    assert [entry["kind"] for entry in river["milestones"]] == [
+        "min_historico",
+        "ayer",
+        "actual",
+        "max_historico",
+    ]
+    by_kind = milestones_by_kind(river)
+    assert by_kind["min_historico"] == {
+        "kind": "min_historico",
+        "value_m": -0.49,
+        "observed_at": "1944-10-06",
+        "source": "DMH",
+    }
+    assert by_kind["ayer"] == {
+        "kind": "ayer",
+        "value_m": 9.25,
+        "observed_at": "2026-12-26",
+        "source": "DMH",
+        "derived": True,
+    }
+    assert by_kind["actual"] == {
+        "kind": "actual",
+        "value_m": 9.37,
+        "observed_at": "2026-12-27",
+        "source": "SIAGUAPY",
+    }
+    assert by_kind["max_historico"]["value_m"] == 10.05
+
+
+def test_milestones_record_max_equal_omits_max_historico():
+    river = build_river(
+        LOCATIONS["asuncion"],
+        {"Asunción": siag("Asunción", 9.17, "desastre")},
+        {
+            "Asunción": dmh(
+                "Asunción",
+                9.17,
+                8.0,
+                min_hist=history(-1.61, "2024-11-02"),
+                max_hist=history(9.17, "2026-12-27"),
+            )
+        },
+        {},
+        TODAY,
+    )
+    kinds = [entry["kind"] for entry in river["milestones"]]
+    assert "max_historico" not in kinds
+    actual = milestones_by_kind(river)["actual"]
+    assert actual["record"] == "max_equal"
+    ayer = milestones_by_kind(river)["ayer"]
+    assert ayer["value_m"] == 9.09
+
+
+def test_milestones_record_new_max_when_actual_exceeds_history():
+    river = build_river(
+        LOCATIONS["asuncion"],
+        {"Asunción": siag("Asunción", 9.30, "desastre")},
+        {
+            "Asunción": dmh(
+                "Asunción",
+                9.17,
+                8.0,
+                min_hist=history(-1.61, "2024-11-02"),
+                max_hist=history(9.17, "2026-12-27"),
+            )
+        },
+        {},
+        TODAY,
+    )
+    kinds = [entry["kind"] for entry in river["milestones"]]
+    assert "max_historico" not in kinds
+    assert milestones_by_kind(river)["actual"]["record"] == "new_max"
+
+
+def test_milestones_ayer_omitted_when_level_and_trend_dates_differ():
+    river = build_river(
+        LOCATIONS["asuncion"],
+        {"Asunción": siag("Asunción", 9.17, "desastre", observed="2026-12-27")},
+        {
+            "Asunción": dmh(
+                "Asunción",
+                9.17,
+                8.0,
+                observed="2026-12-26",
+                min_hist=history(-1.61, "2024-11-02"),
+            )
+        },
+        {},
+        TODAY,
+    )
+    assert "ayer" not in milestones_by_kind(river)
+
+
+def test_milestones_without_history_only_actual_and_ayer():
+    river = build_river(
+        LOCATIONS["asuncion"],
+        {"Asunción": siag("Asunción", 9.17, "desastre")},
+        {"Asunción": dmh("Asunción", 9.17, 8.0)},
+        {},
+        TODAY,
+    )
+    assert [entry["kind"] for entry in river["milestones"]] == ["ayer", "actual"]
 
 
 def test_build_all_rivers_returns_six_keys_when_locations_have_six():

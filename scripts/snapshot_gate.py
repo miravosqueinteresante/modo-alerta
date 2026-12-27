@@ -24,6 +24,8 @@ ALLOWED_SIAGUAPY_STATUSES = {"normal", "alerta", "critico", "desastre"}
 ALLOWED_CONDITIONS = {"clear", "cloudy", "rain", "storm", "unknown"}
 ALLOWED_RIVER_SOURCES = {"SIAGUAPY", "DMH", "SEN"}
 ALLOWED_TREND_SOURCES = {"DMH", "SEN"}
+ALLOWED_MILESTONE_KINDS = {"min_historico", "ayer", "actual", "max_historico"}
+ALLOWED_RECORDS = {"max_equal", "new_max"}
 ALLOWED_NEWS_HOSTS = {
     "www.abc.com.py",
     "www.lanacion.com.py",
@@ -147,6 +149,73 @@ def _validate_river(location: dict, reference: datetime, errors: list[str]) -> N
         _check_river_observation(
             trend.get("observed_at"), reference, f"{loc_id}.trend", errors
         )
+
+    _validate_milestones(river, level, loc_id, errors)
+
+
+def _validate_milestones(river: dict, level, loc_id: str, errors: list[str]) -> None:
+    if "milestones" not in river:
+        return
+    milestones = river.get("milestones")
+    if not isinstance(milestones, list):
+        errors.append(f"{loc_id}: milestones debe ser lista")
+        return
+    if not (1 <= len(milestones) <= 6):
+        errors.append(f"{loc_id}: milestones debe tener entre 1 y 6 elementos")
+    seen_kinds: set[str] = set()
+    has_max = False
+    actual_entries: list[dict] = []
+    for index, entry in enumerate(milestones):
+        label = f"{loc_id}.milestones[{index}]"
+        if not isinstance(entry, dict):
+            errors.append(f"{label}: inválido")
+            continue
+        kind = entry.get("kind")
+        if kind not in ALLOWED_MILESTONE_KINDS:
+            errors.append(f"{label}: kind inválido")
+        elif kind in seen_kinds:
+            errors.append(f"{label}: kind duplicado ({kind})")
+        else:
+            seen_kinds.add(kind)
+        if not _is_finite_number(entry.get("value_m")) or not (
+            -5 <= entry["value_m"] <= 45
+        ):
+            errors.append(f"{label}: value_m inválido")
+        if _parse_date(entry.get("observed_at")) is None:
+            errors.append(f"{label}: observed_at inválido")
+        if entry.get("source") not in ALLOWED_RIVER_SOURCES:
+            errors.append(f"{label}: source inválido")
+        derived = entry.get("derived", False)
+        if not isinstance(derived, bool):
+            errors.append(f"{label}: derived debe ser booleano")
+        elif derived and kind != "ayer":
+            errors.append(f"{label}: derived solo permitido en ayer")
+        elif kind == "ayer" and not derived:
+            errors.append(f"{label}: ayer debe tener derived=true")
+        record = entry.get("record")
+        if record is not None:
+            if kind != "actual":
+                errors.append(f"{label}: record solo permitido en actual")
+            elif record not in ALLOWED_RECORDS:
+                errors.append(f"{label}: record inválido")
+        if kind == "max_historico":
+            has_max = True
+        if kind == "actual":
+            actual_entries.append(entry)
+
+    if has_max and any(
+        isinstance(entry, dict) and entry.get("record") is not None
+        for entry in actual_entries
+    ):
+        errors.append(
+            f"{loc_id}: milestones actual.record y max_historico son mutuamente excluyentes"
+        )
+    if isinstance(level, dict) and actual_entries:
+        actual = actual_entries[0]
+        if actual.get("value_m") != level.get("value_m"):
+            errors.append(f"{loc_id}: milestones actual.value_m no coincide con level.value_m")
+        if actual.get("observed_at") != level.get("observed_at"):
+            errors.append(f"{loc_id}: milestones actual.observed_at no coincide con level.observed_at")
 
 
 def _validate_weather(location: dict, reference: datetime, errors: list[str]) -> None:

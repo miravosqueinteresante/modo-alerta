@@ -63,6 +63,25 @@ def _parse_date(text: str) -> str | None:
     return None
 
 
+def _parse_historical(text: str) -> dict | None:
+    raw = _clean(text)
+    match = re.search(
+        r"([+-]?\d+(?:[.,]\d+)?)\s*m\s*-->\s*(\d{2}-\d{2}-\d{4})",
+        raw,
+        re.IGNORECASE,
+    )
+    if not match:
+        return None
+    try:
+        value_m = float(match.group(1).replace(",", "."))
+    except ValueError:
+        return None
+    observed_at = _parse_date(match.group(2))
+    if observed_at is None:
+        return None
+    return {"value_m": round(value_m, 2), "observed_at": observed_at}
+
+
 def parse_dmh(html: str) -> dict[str, dict]:
     tables = parse_tables(html)
     result: dict[str, dict] = {}
@@ -94,6 +113,8 @@ def parse_dmh(html: str) -> dict[str, dict]:
                 "observed_at": observed_at,
                 "source": "DMH",
                 "source_url": DMH_URL,
+                "min_historical": _parse_historical(row[4]) if len(row) > 4 else None,
+                "max_historical": _parse_historical(row[5]) if len(row) > 5 else None,
             }
     if not found_table:
         raise SourceParseError("No se encontraron las tablas de DMH convencional")
