@@ -7,15 +7,22 @@ import com.modoalerta.app.ui.formatAge
 import com.modoalerta.app.ui.formatDate
 import com.modoalerta.app.ui.formatLevel
 import com.modoalerta.app.ui.formatMm
+import com.modoalerta.app.ui.formatPercent
 import com.modoalerta.app.ui.formatRelativeTime
 import com.modoalerta.app.ui.formatTemp
 import com.modoalerta.app.ui.formatTrend
+import com.modoalerta.app.ui.formatWind
 import com.modoalerta.app.ui.isForecastExpired
 import com.modoalerta.app.ui.rainNext24h
 import com.modoalerta.app.ui.rainNext3h
+import com.modoalerta.app.ui.rainNowLabel
+import com.modoalerta.app.ui.rainProbabilityNext24h
+import com.modoalerta.app.ui.rainProbabilityNext3h
 import com.modoalerta.app.ui.statusLabel
 import com.modoalerta.app.ui.tempMax24h
 import com.modoalerta.app.ui.tempMin24h
+import com.modoalerta.app.ui.weatherCodeLabel
+import com.modoalerta.app.ui.weatherConditionLabel
 import java.time.OffsetDateTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +85,44 @@ class FormattersTest {
     }
 
     @Test
+    fun `detailed weather code labels cover sky and rain states`() {
+        assertEquals("Despejado", weatherCodeLabel(0.0))
+        assertEquals("Parcialmente nublado", weatherCodeLabel(2.0))
+        assertEquals("Cubierto", weatherCodeLabel(3.0))
+        assertEquals("Llovizna", weatherCodeLabel(51.0))
+        assertEquals("Lluvia débil", weatherCodeLabel(61.0))
+        assertEquals("Lluvia fuerte", weatherCodeLabel(65.0))
+        assertEquals("Chaparrones", weatherCodeLabel(81.0))
+        assertEquals("Tormenta", weatherCodeLabel(95.0))
+        assertEquals("Tormenta con granizo", weatherCodeLabel(99.0))
+        assertNull(weatherCodeLabel(null))
+        assertNull(weatherCodeLabel(123.0))
+    }
+
+    @Test
+    fun `weather condition prefers detailed code and falls back to broad condition`() {
+        val withCode = WeatherInfo(condition = "cloudy", weatherCode = 51.0)
+        assertEquals("Llovizna", weatherConditionLabel(withCode))
+        assertEquals("Nublado", weatherConditionLabel(WeatherInfo(condition = "cloudy")))
+        assertEquals("Sin dato", weatherConditionLabel(null))
+    }
+
+    @Test
+    fun `rain now label reports current precipitation or absence`() {
+        assertEquals("Lloviendo ahora · 0,4 mm", rainNowLabel(WeatherInfo(precipitationMm = 0.4)))
+        assertEquals("Sin precipitación ahora", rainNowLabel(WeatherInfo(precipitationMm = 0.0)))
+        assertNull(rainNowLabel(WeatherInfo()))
+    }
+
+    @Test
+    fun `formats percent and wind with Spanish decimal and safe fallbacks`() {
+        assertEquals("66 %", formatPercent(65.6))
+        assertEquals("Sin dato", formatPercent(null))
+        assertEquals("11,4 km/h", formatWind(11.4))
+        assertEquals("Sin dato", formatWind(null))
+    }
+
+    @Test
     fun `formats dates and ages`() {
         assertEquals("27/12", formatDate("2026-12-27"))
         assertEquals("Sin dato", formatDate(null))
@@ -133,6 +178,38 @@ class FormattersTest {
         assertEquals(3.0, rainNext3h(weather, now)!!, 0.001)
         assertEquals(44.0, tempMax24h(weather, now)!!, 0.001)
         assertEquals(21.0, tempMin24h(weather, now)!!, 0.001)
+    }
+
+    @Test
+    fun `computes peak rain probability for next 3 and 24 hours`() {
+        val entries = (0 until 25).map { index ->
+            val total = 17 + index
+            val day = if (total >= 24) "2026-12-28" else "2026-12-27"
+            HourlyWeather(
+                time = day + "T" + "%02d".format(total % 24) + ":00:00-03:00",
+                precipitationMm = 0.0,
+                temperatureC = 25.0,
+                precipitationProbabilityPct = 10.0 + (index % 7) * 10.0,
+            )
+        }
+        val weather = weather(entries)
+        val now = millis("2026-12-27T17:30:00-03:00")
+        // Future entries for 3 h: 18:00 (index 1 = 20 %), 19:00 (30 %), 20:00 (40 %).
+        assertEquals(40.0, rainProbabilityNext3h(weather, now)!!, 0.001)
+        // 24 h window peaks at index 8 (18:00 next day = 10 + 1*10? indices 1..24, max at 7/14/21 = 70 %).
+        assertEquals(70.0, rainProbabilityNext24h(weather, now)!!, 0.001)
+        assertNull(rainProbabilityNext3h(weather(emptyList()), now))
+        assertNull(rainProbabilityNext24h(weather(emptyList()), now))
+    }
+
+    @Test
+    fun `probability is null when any hour in the window lacks a value`() {
+        val entries = listOf(
+            HourlyWeather("2026-12-27T18:00:00-03:00", 0.0, 25.0, 40.0),
+            HourlyWeather("2026-12-27T19:00:00-03:00", 0.0, 25.0, null),
+        )
+        val now = millis("2026-12-27T17:30:00-03:00")
+        assertNull(rainProbabilityNext3h(weather(entries), now))
     }
 
     @Test

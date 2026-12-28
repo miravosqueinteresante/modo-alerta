@@ -26,8 +26,17 @@ class SnapshotParserTest {
         assertEquals("SIAGUAPY", asuncion.river?.level?.source)
         assertEquals(8.0, asuncion.river?.trend?.changeCm)
         assertEquals("DMH", asuncion.river?.trend?.source)
+        assertEquals("Río Paraguay", asuncion.riverName)
+        assertEquals("Río Paraná", snapshot.locations[4].riverName)
         assertEquals("cloudy", asuncion.weather?.condition)
+        assertEquals(34.2, asuncion.weather?.apparentTemperatureC)
+        assertEquals(78.0, asuncion.weather?.relativeHumidityPct)
+        assertEquals(92.0, asuncion.weather?.cloudCoverPct)
+        assertEquals(0.4, asuncion.weather?.precipitationMm)
+        assertEquals(63.0, asuncion.weather?.weatherCode)
+        assertEquals(12.5, asuncion.weather?.windSpeedKmh)
         assertEquals(3, asuncion.weather?.hourly?.size)
+        assertEquals(65.0, asuncion.weather?.hourly?.get(1)?.precipitationProbabilityPct)
         assertEquals("https://www.abc.com.py/x", snapshot.news?.items?.first()?.url)
         assertEquals("ABC Color", snapshot.news?.items?.first()?.source)
     }
@@ -43,7 +52,7 @@ class SnapshotParserTest {
         assertTrue(milestones[1].derived)
         assertEquals("actual", milestones[2].kind)
         assertEquals("max_equal", milestones[2].record)
-        assertTrue(snapshot.locations[1].river?.milestones.isNullOrEmpty())
+        assertTrue(snapshot.locations[2].river?.milestones.isNullOrEmpty())
     }
 
     @Test
@@ -94,6 +103,28 @@ class SnapshotParserTest {
         val asuncion = snapshot.locations.first()
         assertNull(asuncion.river?.trend?.changeCm)
         assertNull(asuncion.weather?.temperatureC)
+    }
+
+    @Test
+    fun `weather rain fields are sanitized by range and integrality`() {
+        val raw = readResource("snapshot_valid.json")
+            .replace("\"apparent_temperature_c\": 34.2", "\"apparent_temperature_c\": 150.0")
+            .replace("\"relative_humidity_pct\": 78.0", "\"relative_humidity_pct\": 120.0")
+            .replace("\"cloud_cover_pct\": 92.0", "\"cloud_cover_pct\": -5.0")
+            .replace("\"precipitation_mm\": 0.4,", "\"precipitation_mm\": -1.0,")
+            .replace("\"weather_code\": 63", "\"weather_code\": 63.5")
+            .replace("\"wind_speed_kmh\": 12.5", "\"wind_speed_kmh\": 999.0")
+            .replace("\"precipitation_probability_pct\": 65.0", "\"precipitation_probability_pct\": 150.0")
+        val weather = SnapshotParser.parse(raw).locations.first().weather
+        assertNull(weather?.apparentTemperatureC)
+        assertNull(weather?.relativeHumidityPct)
+        assertNull(weather?.cloudCoverPct)
+        assertNull(weather?.precipitationMm)
+        assertNull(weather?.weatherCode)
+        assertNull(weather?.windSpeedKmh)
+        assertNull(weather?.hourly?.get(1)?.precipitationProbabilityPct)
+        // The rest of the hourly entry survives.
+        assertEquals(29.0, weather?.hourly?.get(1)?.temperatureC)
     }
 
     @Test

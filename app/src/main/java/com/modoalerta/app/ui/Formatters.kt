@@ -55,6 +55,49 @@ fun conditionLabel(condition: String?): String = when (condition) {
     else -> "Sin dato"
 }
 
+fun weatherCodeLabel(weatherCode: Double?): String? {
+    if (weatherCode == null || !weatherCode.isFinite()) return null
+    return when (weatherCode.toInt()) {
+        0 -> "Despejado"
+        1 -> "Mayormente despejado"
+        2 -> "Parcialmente nublado"
+        3 -> "Cubierto"
+        45, 48 -> "Niebla"
+        51, 53, 55 -> "Llovizna"
+        56, 57 -> "Llovizna helada"
+        61 -> "Lluvia débil"
+        63 -> "Lluvia"
+        65 -> "Lluvia fuerte"
+        66, 67 -> "Lluvia helada"
+        71, 73, 75, 77 -> "Nieve"
+        80 -> "Chaparrones débiles"
+        81 -> "Chaparrones"
+        82 -> "Chaparrones fuertes"
+        85, 86 -> "Chaparrones de nieve"
+        95 -> "Tormenta"
+        96, 99 -> "Tormenta con granizo"
+        else -> null
+    }
+}
+
+fun weatherConditionLabel(weather: WeatherInfo?): String =
+    weatherCodeLabel(weather?.weatherCode) ?: conditionLabel(weather?.condition)
+
+fun rainNowLabel(weather: WeatherInfo?): String? {
+    val mm = weather?.precipitationMm?.takeIf { it.isFinite() && it >= 0.0 } ?: return null
+    return if (mm > 0.05) "Lloviendo ahora · ${formatMm(mm)}" else "Sin precipitación ahora"
+}
+
+fun formatPercent(value: Double?): String {
+    if (value == null || !value.isFinite()) return "Sin dato"
+    return "${value.roundToInt()} %"
+}
+
+fun formatWind(value: Double?): String {
+    if (value == null || !value.isFinite()) return "Sin dato"
+    return String.format(Locale.US, "%.1f", value).replace('.', ',') + " km/h"
+}
+
 fun formatAge(ageMillis: Long?): String {
     if (ageMillis == null) return "antigüedad desconocida"
     val millis = ageMillis.coerceAtLeast(0L)
@@ -130,6 +173,24 @@ fun rainNext3h(weather: WeatherInfo?, nowMillis: Long): Double? =
 
 fun rainNext24h(weather: WeatherInfo?, nowMillis: Long): Double? =
     sumPrecipitation(futureEntries(weather, nowMillis, hours = 24, minEntries = 12))
+
+/** Pico horario de probabilidad de precipitación en las próximas 3 horas. */
+fun rainProbabilityNext3h(weather: WeatherInfo?, nowMillis: Long): Double? =
+    maxPrecipitationProbability(futureEntries(weather, nowMillis, hours = 3, minEntries = 1))
+
+/** Pico horario de probabilidad de precipitación en las próximas 24 horas. */
+fun rainProbabilityNext24h(weather: WeatherInfo?, nowMillis: Long): Double? =
+    maxPrecipitationProbability(futureEntries(weather, nowMillis, hours = 24, minEntries = 12))
+
+private fun maxPrecipitationProbability(
+    entries: List<Pair<OffsetDateTime, HourlyWeather>>?,
+): Double? {
+    if (entries == null) return null
+    val values = entries.map { (_, entry) ->
+        entry.precipitationProbabilityPct?.takeIf { it.isFinite() && it in 0.0..100.0 } ?: return null
+    }
+    return values.maxOrNull()
+}
 
 private fun sumPrecipitation(entries: List<Pair<OffsetDateTime, HourlyWeather>>?): Double? {
     if (entries == null) return null

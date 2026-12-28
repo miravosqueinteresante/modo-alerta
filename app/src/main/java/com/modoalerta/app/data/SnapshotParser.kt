@@ -50,6 +50,7 @@ object SnapshotParser {
     private fun sanitizeLocation(location: LocationSnapshot): LocationSnapshot = location.copy(
         name = sanitizeText(location.name, 80) ?: "",
         department = sanitizeText(location.department, 80),
+        riverName = sanitizeText(location.riverName, 80),
         latitude = location.latitude.sanitize(-90.0..90.0),
         longitude = location.longitude.sanitize(-180.0..180.0),
         river = location.river?.let(::sanitizeRiver),
@@ -107,6 +108,14 @@ object SnapshotParser {
         validFrom = weather.validFrom?.takeIf(::isOffsetDateTime),
         validUntil = weather.validUntil?.takeIf(::isOffsetDateTime),
         temperatureC = weather.temperatureC.sanitize(-10.0..50.0),
+        apparentTemperatureC = weather.apparentTemperatureC.sanitize(-10.0..50.0),
+        relativeHumidityPct = weather.relativeHumidityPct.sanitize(0.0..100.0),
+        cloudCoverPct = weather.cloudCoverPct.sanitize(0.0..100.0),
+        precipitationMm = weather.precipitationMm.sanitize(0.0..500.0),
+        weatherCode = weather.weatherCode
+            ?.takeIf { it.isFinite() && it == it.toInt().toDouble() }
+            ?.sanitize(0.0..99.0),
+        windSpeedKmh = weather.windSpeedKmh.sanitize(0.0..300.0),
         condition = weather.condition.takeIf { it in allowedConditions } ?: "unknown",
         hourly = weather.hourly.mapNotNull(::sanitizeHourly),
         source = sanitizeText(weather.source, 60),
@@ -119,6 +128,7 @@ object SnapshotParser {
             time = time,
             precipitationMm = hourly.precipitationMm.sanitize(0.0..500.0),
             temperatureC = hourly.temperatureC.sanitize(-10.0..50.0),
+            precipitationProbabilityPct = hourly.precipitationProbabilityPct.sanitize(0.0..100.0),
         )
     }
 
