@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-28-modo-alerta-pwa-web-design.md`
 
+**Estado:** implementado y publicado (web v1.0.0, 28/12/2026); tareas 1–12 completadas.
+
 ## Global Constraints
 
 - App URL raíz: `https://miravosqueinteresante.github.io/modo-alerta/` (`base: '/modo-alerta/'`). Snapshot sin cambios en `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`.

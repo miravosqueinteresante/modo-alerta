@@ -48,27 +48,34 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
 
 - Disparadores: `pull_request` y `push` a `main`.
 - Jobs:
-  - **Python:** checkout, Python 3.12, `pip install -r scripts/requirements.txt`, `python -m pytest scripts/tests -q`.
+  - **Python:** checkout, Python 3.12, `pip install -r scripts/requirements.txt`, `python -m pytest scripts/tests -q`, `python scripts/check_docs_links.py`.
   - **Android:** checkout, JDK 21 (Temurin), `chmod +x gradlew` (Linux), `./gradlew :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`; cache de Gradle con `gradle/actions/setup-gradle`.
-  - **Docs:** `python scripts/check_docs_links.py` (verifica enlaces locales relativos de README y docs).
-- Sin secretos. El APK debug se sube como artefacto de CI (retención corta), no se commitea.
+  - **Web:** checkout, Node 24 (`actions/setup-node@v7`, cache npm sobre `web/package-lock.json`), en `web/`: `npm ci`, `npm run test`, `npm run build`, `npx playwright install --with-deps chromium webkit firefox`, `npm run test:e2e`; desde la raíz `git diff --exit-code -- web/dist` para exigir que el build versionado coincida con el código.
+- Sin secretos. El APK debug se sube como artefacto de CI (retención corta), no se commitea; `web/dist` sí se versiona (necesario para publicar la web sin Node en el workflow horario).
 
-### 3.2 Snapshot programado — `.github/workflows/snapshot.yml`
+### 3.2 Snapshot + web — `.github/workflows/snapshot.yml`
 
-- Disparadores: `schedule` (`cron: '17 * * * *'`, cada hora al minuto 17 UTC) y `workflow_dispatch`.
+- Disparadores: `schedule` (`cron: '17 * * * *'`, cada hora al minuto 17 UTC), `workflow_dispatch` y `push` a `main` con cambios en `web/dist/**` (publica la web al mergear sin esperar la hora).
 - Permisos: `contents: read`, `pages: write`, `id-token: write`.
 - Concurrencia: `group: pages`, `cancel-in-progress: false`.
-- Job **build:** checkout; Python 3.12; instalar requirements; `python -m pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir Pages artifact (`actions/upload-pages-artifact`, path `build/pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).
+- Job **build (sin Node/npm):** checkout; Python 3.12; instalar requirements; `python -m pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json` (compuerta fail-closed); `cp -R web/dist/. build/pages/`; subir Pages artifact (`actions/upload-pages-artifact`, path `build/pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (solo `snapshot.json`, retención 30 días). Así una falla de npm/tests web no bloquea los datos de Android.
 - Job **deploy:** `environment: github-pages`; `actions/deploy-pages`.
-- Job **verify:** descarga el artefacto de la corrida y hace `GET` a `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json?v=${{ github.run_id }}` (reintentos hasta 2 min); valida con `snapshot_gate.py` que el `generated_at` publicado coincide con el generado. Si no coincide, falla el job.
-- Si la compuerta falla, **no se publica** y el snapshot anterior queda intacto.
-- Pages se configura una vez con origen “GitHub Actions” (Settings → Pages → Source: GitHub Actions).
+- Job **verify:** descarga el artefacto de la corrida y hace `GET` a `snapshot.json?v=${{ github.run_id }}` (reintentos hasta 2 min) y lo valida con `snapshot_gate.py`; además ejecuta `python scripts/verify_web_deployed.py --root-url https://miravosqueinteresante.github.io/modo-alerta/ --version <run_id>` para comprobar HTML (`#app`, CSP, script module, manifest), `manifest.webmanifest` (nombre, start_url, 3 iconos) y `sw.js`. Si algo no coincide, falla el job.
+- Si la compuerta Python falla, **no se publica** y el sitio anterior queda intacto.
+- Pages se configura una vez con origen “GitHub Actions” (Settings → Pages → Source: GitHub Actions). La raíz sirve la PWA; `/snapshot.json` sigue igual para Android.
 
 ### 3.3 Rollback — `.github/workflows/rollback.yml`
 
 - `workflow_dispatch` con input `run_id` (corrida exitosa anterior, retención 30 días).
-- Descarga su artefacto `snapshot-<run_id>`, lo revalida con `snapshot_gate.py` (frescura ajustada al `generated_at` del artefacto), lo publica en Pages y verifica la URL pública.
+- Descarga su artefacto `snapshot-<run_id>`, lo revalida con `snapshot_gate.py` (frescura ajustada al `generated_at` del artefacto), arma `build/rollback/pages` con `web/dist` actual (checkout de `main`) + `snapshot.json` antiguo, lo publica en Pages y verifica snapshot y web.
+- **Rollback de web:** git revert del commit que cambió `web/` + `web/dist/` (el push resultante dispara `snapshot.yml` y republica con snapshot fresco); no requiere tocar el APK.
 - Documentar en el README de operaciones/release el run ID usado.
+
+### 3.4 Web/PWA y Releases
+
+- La web v1.0.0 no crea GitHub Release: se publica por Pages desde `main`. El botón `DESCARGAR APK` apunta a `releases/latest/download/app-release.apk`; **el último Release debe seguir siendo Android** (`v1.3.1`) para que ese enlace no devuelva 404.
+- Cambios web: editar `web/`, correr `npm ci && npm run test && npm run build && npm run test:e2e`, commitear `web/` y `web/dist/`, mergear a `main` con CI verde; el push de `web/dist` dispara el deploy.
+- Releases Android: ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md).
 
 ### 3.4 APK y Releases
 

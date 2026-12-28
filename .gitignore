@@ -30,6 +30,12 @@ __pycache__/
 .venv/
 venv/
 
+# Web
+web/node_modules/
+web/coverage/
+web/playwright-report/
+web/test-results/
+
 # Superpowers / scratch
 .superpowers/
 research_crisis_features/

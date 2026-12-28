@@ -356,8 +356,21 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 ## 11. Futuro (no v1)
 
-- Notificaciones locales cuando el río cruza un umbral elegido.
-- Historial y gráficos; mapa de estaciones.
+- Notificaciones locales cuando el río cruza un umbral elegido (v1.4).
+- Historial y gráficos; mapa de estaciones; mapa esquemático offline de refugios.
 - Widget de pantalla de inicio.
 - Más ubicaciones y fuentes (INTA, INA, EMAS, etc.).
-- Versión web/PWA; Play Store; guaraní.
+- Play Store; guaraní.
+
+---
+
+## 12. Cliente web/PWA (web v1.0.0)
+
+- **Ubicación:** `web/` (Vite 7 + TypeScript + Preact + `vite-plugin-pwa`/Workbox, Node 24 LTS). La app se sirve en la raíz de Pages `https://miravosqueinteresante.github.io/modo-alerta/` (`base: '/modo-alerta/'`); el snapshot sigue en la misma URL de siempre.
+- **Datos y sanitización:** `web/src/data/parser.ts` y `formatters.ts` son espejo de `SnapshotParser.kt`/`Formatters.kt` (mismos rangos, enums, fechas America/Asuncion, umbrales ordenados, refugios sin PII/ocupación nula, URLs HTTPS y allowlist de noticias). `fallback.ts` importa el mismo `app/src/main/assets/fallback_snapshot.json`. El repositorio web pide `snapshot.json?v=<now>` same-origin con `cache: 'no-store'`, timeout 10 s, máximo 2 MB, valida estructura/calidad/futuro >10 min y comparación de frescura contra la caché (no contra el respaldo embebido, igual que Android); guarda el último snapshot válido en `localStorage` (clave `modo-alerta.snapshot.v1`) con tolerancia a cuota/almacenamiento bloqueado.
+- **Offline/PWA:** manifest (`name: Modo Alerta`, `start_url/scope: /modo-alerta/`, display standalone, iconos 192/512/maskable) y service worker Workbox (`autoUpdate`, `skipWaiting`/`clientsClaim`) que precachea solo el app shell; `snapshot.json` queda fuera del precache y de la navegación fallback (`navigateFallbackDenylist`), se gestiona en la app. Primera visita requiere red; luego funciona con caché o respaldo.
+- **Seguridad:** CSP en `<meta>` solo en build de producción (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`). No se incluye `frame-ancestors` porque los navegadores lo ignoran en meta y Pages no permite cabeceras propias. Render solo con nodos Preact; `SafeLink` valida `https:` y allowlist de noticias; teléfonos/WhatsApp con regex y `tel:`/`wa.me`; sin cookies, analytics, CDN ni API de GitHub en runtime; fuentes TTF self-hosted en `web/public/fonts/`.
+- **Botón APK:** `APK_URL = https://github.com/miravosqueinteresante/modo-alerta/releases/latest/download/app-release.apk`; `RELEASES_URL = .../releases/latest` para notas/SHA-256. **No se publica un GitHub Release para la web** (el último Release sigue siendo Android `v1.3.1`) para no romper `releases/latest/download/app-release.apk`.
+- **Publicación (artefacto unificado con snapshot independiente):** `web/dist/` se versiona en `main`; CI (`job web` en `ci.yml`) corre `npm ci`, Vitest, build, verifica `git diff --exit-code -- web/dist`, instala Playwright Chromium/WebKit/Firefox y corre E2E. `snapshot.yml` no ejecuta Node/npm: copia `web/dist/` a `build/pages/` junto al `snapshot.json` fresco, sube Pages y el artefacto de rollback (solo snapshot), despliega y verifica snapshot + `verify_web_deployed.py` (HTML con `#app`, CSP, script module, manifest, `manifest.webmanifest` con nombre/start_url/3 iconos, `sw.js`). Se dispara por cron, `workflow_dispatch` y `push` en `main` con cambios en `web/dist/**`. `rollback.yml` arma `build/rollback/pages` con `web/dist` actual + snapshot antiguo, publica y verifica ambos; el rollback web es git revert de `web/` + `web/dist/`.
+- **UI:** misma identidad NERV-9 y textos que Android; centro de crisis con pestañas en grilla (scroll horizontal a texto grande), búsqueda de refugios sin acentos, guía plegable, teléfonos; en escritorio el contenido se centra a 860 px. `useLargeText` (>20 px de raíz) abrevia roles de emergencia y apila métricas/umbrales. Navegación por estado con `history.pushState`/`popstate` + `Escape` (back del navegador cierra hub/feed/fuentes).
+- **Pruebas:** Vitest + Testing Library (80 tests) y Playwright E2E (10 passed, 1 skipped offline WebKit; Chromium + WebKit + smoke Firefox); Python `verify_web_deployed.py` y tests de invariantes de workflows; ver `docs/07_validacion_v1.md` §14.

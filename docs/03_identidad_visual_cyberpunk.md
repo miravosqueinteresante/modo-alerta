@@ -154,3 +154,13 @@
 - **Teléfonos:** tarjeta compacta con nombre, número, `LLAMAR`/`WHATSAPP` y `Fuente`; “Tu ciudad” primero, “Institucionales” y “Otros municipios (N)” plegable.
 - **Lluvia en cuencas:** en el hub, dos tarjetas de cuenca con `7 DÍAS / 14 DÍAS / 30 DÍAS`, nota de promedio de puntos proxy y “no es observación oficial ni alerta”; en inicio, panel `LLUVIA//CUENCAS` compacto.
 - **Regla de confianza:** los estados de confianza y frescura son siempre texto explícito; nunca se usan colores de estado como texto ni se muestran datos vencidos como vigentes.
+
+---
+
+## 12. Web/PWA NERV-9 (web v1.0.0)
+
+- **Misma identidad:** paleta exacta de `ModoAlertaColors` como variables CSS, Rajdhani + IBM Plex Sans/Mono self-hosted en `web/public/fonts/` (`@font-face` con `font-display: swap`), fondo `#05080D` con grilla HUD sutil, paneles biselados con `clip-path` (corte de 8–12 px), borde `outline` y acento por panel (`orange`/`cyan`/`yellow`); sin CDNs ni fuentes externas.
+- **Shell:** `.app-shell` centrado con ancho máximo 860 px y padding lateral 16 px; franja fija `sticky` de emergencia (tres columnas, 56 px, borde naranja) fuera del scroll; header con título, chip de datos (`aria-live`), `FUENTES` y `DESCARGAR APK` (borde amarillo). En móvil los botones del header pueden ocupar una fila propia; a 200 % los roles se abrevian a `POL./BOMB./AMB.` y los umbrales/métricas se apilan (`useLargeText` al detectar raíz >20 px + evento `resize`).
+- **Paneles:** río con nivel display grande, chip de estado, pronóstico DMH (cian), fichas de umbrales con `BANDA ACTUAL: …` en texto, gráfica SVG accesible (`role="img"`, `<title>`, línea cian y punto actual naranja, tarjetas de referencias biseladas); clima con métricas y barras cian; cuencas y titulares compactos; botón `ABRIR FEED` amarillo.
+- **Centro de Crisis:** pestañas en grilla de 3 columnas × 2 filas (48 px, activa con borde naranja y punto), scroll horizontal a texto grande; pronóstico compacto al inicio; albergues con cabecera de conteo, búsqueda con botón `X` de 48 px, filas biseladas y `MAPA` a la derecha; guía plegable; filas de enlaces con `ABRIR`; tarjetas de aviso DMH (borde amarillo) y de contacto con acciones `Llamar`/`WhatsApp` y `Fuente`.
+- **Responsive/accesibilidad:** mobile-first hasta 860 px, sin desborde horizontal global a 200 % (verificado por E2E); foco visible `:focus-visible` naranja; `role="tablist"/"tab"/"tabpanel"`, `aria-selected`, `aria-expanded`, `aria-label` en enlaces, iconos y formularios; objetivos táctiles ≥48 px; textos de estado siempre explícitos; animaciones mínimas (sin animaciones constantes).

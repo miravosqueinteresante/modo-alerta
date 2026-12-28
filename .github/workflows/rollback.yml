@@ -42,10 +42,15 @@ jobs:
           python scripts/snapshot_gate.py
           --file build/rollback/snapshot.json
           --reference generated_at
+      - name: Assemble Pages artifact with current web build
+        run: |
+          mkdir -p build/rollback/pages
+          cp -R web/dist/. build/rollback/pages/
+          cp build/rollback/snapshot.json build/rollback/pages/snapshot.json
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: build/rollback
+          path: build/rollback/pages
       - name: Deploy rollback to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
@@ -54,4 +59,9 @@ jobs:
           python scripts/verify_deployed.py
           --url "https://miravosqueinteresante.github.io/modo-alerta/snapshot.json"
           --artifact build/rollback/snapshot.json
+          --version "${{ inputs.run_id }}"
+      - name: Verify deployed web app
+        run: >-
+          python scripts/verify_web_deployed.py
+          --root-url "https://miravosqueinteresante.github.io/modo-alerta/"
           --version "${{ inputs.run_id }}"
