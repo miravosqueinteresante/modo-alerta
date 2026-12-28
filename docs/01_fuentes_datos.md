@@ -204,7 +204,7 @@ Nunca se calcula tendencia restando niveles de SIAGUAPY ni de dos snapshots.
 
 ---
 
-## 7. Fuentes del Centro de Crisis (v1.3.0, verificado 27–28/12/2026)
+## 7. Fuentes del Centro de Crisis (v1.3.x, verificado 27–28/12/2026)
 
 | Dato | Fuente | Formato / extracción | Frecuencia / vigencia | Notas |
 |---|---|---|---|---|

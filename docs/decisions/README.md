@@ -15,3 +15,4 @@ Cada decisión relevante se registra con contexto, decisión, alternativas y con
 | [ADR-009](ADR-009-grafica-riel-clima-lluvia.md) | Clima orientado a lluvia y procedencia explícita del río; gráfica riel+detalle (v1.2.0, gráfica reemplazada por ADR-010) |
 | [ADR-010](ADR-010-evolucion-24h-y-referencias-historicas.md) | Gráfica de evolución 24 h cronológica + tarjetas de referencias históricas (v1.2.1) |
 | [ADR-011](ADR-011-centro-crisis-v1.3.md) | Centro de crisis v1.3: pronóstico DMH, umbrales, teléfonos, refugios offline, alertas, guía, lluvia en cuencas y HOY |
+| [ADR-012](ADR-012-ux-centro-crisis-v1.3.1.md) | UX del Centro de Crisis v1.3.1: pestañas, búsqueda de refugios, guía plegable y umbrales compactos |
