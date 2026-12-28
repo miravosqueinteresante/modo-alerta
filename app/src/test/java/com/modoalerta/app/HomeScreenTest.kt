@@ -1,15 +1,18 @@
 package com.modoalerta.app
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.modoalerta.app.data.HourlyWeather
 import com.modoalerta.app.data.NewsInfo
 import com.modoalerta.app.data.NewsItem
 import com.modoalerta.app.data.Snapshot
@@ -58,6 +61,40 @@ class HomeScreenTest {
         return base.copy(news = news)
     }
 
+    private fun withRichWeather(snapshot: Snapshot): Snapshot {
+        val weather = snapshot.locations.first().weather ?: return snapshot
+        val hourly = (0 until 25).map { index ->
+            val total = 20 + index
+            val day = if (total >= 24) "2026-12-28" else "2026-12-27"
+            val probability = if (index < 3) 60.0 + index * 10.0 else 30.0 + (index % 7) * 10.0
+            HourlyWeather(
+                time = day + "T" + "%02d".format(total % 24) + ":00:00-03:00",
+                precipitationMm = if (index < 3) 0.5 else 0.2,
+                temperatureC = 26.0 + (index % 5),
+                precipitationProbabilityPct = probability,
+            )
+        }
+        val rich = weather.copy(
+            modeledAt = "2026-12-27T19:00:00-03:00",
+            validFrom = "2026-12-27T20:00:00-03:00",
+            validUntil = "2026-12-28T20:00:00-03:00",
+            temperatureC = 26.5,
+            apparentTemperatureC = 30.2,
+            relativeHumidityPct = 78.0,
+            cloudCoverPct = 92.0,
+            precipitationMm = 0.4,
+            weatherCode = 63.0,
+            windSpeedKmh = 12.5,
+            condition = "rain",
+            hourly = hourly,
+        )
+        return snapshot.copy(
+            locations = snapshot.locations.mapIndexed { index, location ->
+                if (index == 0) location.copy(weather = rich) else location
+            },
+        )
+    }
+
     private fun content(
         newsCount: Int = 0,
         origin: SnapshotOrigin = SnapshotOrigin.REMOTE,
@@ -66,8 +103,10 @@ class HomeScreenTest {
         showNews: Boolean = false,
         showSources: Boolean = false,
         selectedId: String = "asuncion",
+        richWeather: Boolean = false,
+        snapshotOverride: Snapshot? = null,
     ): HomeUiState.Content = HomeUiState.Content(
-        snapshot = sampleSnapshot(newsCount),
+        snapshot = snapshotOverride ?: (if (richWeather) withRichWeather(sampleSnapshot(newsCount)) else sampleSnapshot(newsCount)),
         selectedLocationId = selectedId,
         origin = origin,
         ageMillis = ageMillis,
@@ -116,6 +155,88 @@ class HomeScreenTest {
         composeRule.onNodeWithText("HOY = MÁX HISTÓRICO", substring = true).assertExists()
         composeRule.onNodeWithText("SIN TITULARES").assertExists()
         composeRule.onNodeWithText("NO ES ALERTA OFICIAL", substring = true).assertExists()
+    }
+
+    @Test
+    fun `weather panel shows rain-focused metrics condition and current rain`() {
+        setScreen(content(richWeather = true))
+        composeRule.onNodeWithText("LLUVIA").assertExists()
+        composeRule.onNodeWithText("Lloviendo ahora · 0,4 mm").assertExists()
+        composeRule.onNodeWithText("HUMEDAD").assertExists()
+        composeRule.onNodeWithText("78 %").assertExists()
+        composeRule.onNodeWithText("NUBOSIDAD").assertExists()
+        composeRule.onNodeWithText("92 %").assertExists()
+        composeRule.onNodeWithText("PROB. LLUVIA 3 H").assertExists()
+        composeRule.onNodeWithText("80 %").assertExists()
+        composeRule.onNodeWithText("PROB. LLUVIA 24 H").assertExists()
+        composeRule.onNodeWithText("90 %").assertExists()
+        composeRule.onNodeWithText("1,5 mm").assertExists()
+        composeRule.onNodeWithText("5,7 mm").assertExists()
+        composeRule.onNodeWithText("SENSACIÓN").assertExists()
+        composeRule.onNodeWithText("30,2 °C").assertExists()
+        composeRule.onNodeWithText("VIENTO").assertExists()
+        composeRule.onNodeWithText("12,5 km/h").assertExists()
+        composeRule.onNodeWithText("MÁX").assertExists()
+        composeRule.onNodeWithText("30,0 °C").assertExists()
+        composeRule.onNodeWithText("MÍN").assertExists()
+        composeRule.onNodeWithText("26,0 °C").assertExists()
+    }
+
+    @Test
+    fun `legacy weather fields show sin dato without inventing values`() {
+        // Concepción keeps the old weather shape (no humidity/code/probability fields).
+        setScreen(content(selectedId = "concepcion"))
+        composeRule.onNodeWithText("SENSACIÓN").performScrollTo().assertExists()
+        composeRule.onNodeWithText("VIENTO").assertExists()
+        assertTrue(composeRule.onAllNodesWithText("Sin dato").fetchSemanticsNodes().isNotEmpty())
+    }
+
+    @Test
+    fun `encarnacion shows parana river official-status caveat and one day lag`() {
+        setScreen(content(selectedId = "encarnacion"))
+        composeRule.onNodeWithText("RÍO PARANÁ").assertExists()
+        composeRule.onNodeWithText("SIN ESTADO OFICIAL").assertExists()
+        composeRule.onNodeWithText("SIN ESTADO OFICIAL DE 4 NIVELES PARA ESTA ESTACIÓN").assertExists()
+        composeRule.onNodeWithText("NIVEL: DMH · 26/12 · 1 DÍA DE REZAGO").assertExists()
+        composeRule.onNodeWithText("TENDENCIA: DMH · 26/12 · 1 DÍA DE REZAGO").assertExists()
+    }
+
+    @Test
+    fun `ciudad del este is labeled parana and also keeps official-status caveat`() {
+        setScreen(content(selectedId = "ciudad_del_este"))
+        composeRule.onNodeWithText("RÍO PARANÁ").assertExists()
+        composeRule.onNodeWithText("CIUDAD DEL ESTE").assertExists()
+        composeRule.onNodeWithText("SIN ESTADO OFICIAL").assertExists()
+    }
+
+    @Test
+    fun `river name falls back by id when snapshot lacks river_name`() {
+        val base = sampleSnapshot(0)
+        val withoutNames = base.copy(
+            locations = base.locations.map { it.copy(riverName = null) },
+        )
+        setScreen(content(selectedId = "encarnacion", snapshotOverride = withoutNames))
+        composeRule.onNodeWithText("RÍO PARANÁ").assertExists()
+    }
+
+    @Test
+    fun `concepcion chart shows historical range rail and all milestones`() {
+        setScreen(content(selectedId = "concepcion"))
+        composeRule.onNodeWithText("RANGO HISTÓRICO").assertExists()
+        composeRule.onNodeWithContentDescription("Rango histórico de Concepción", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Perfil de altura de Concepción: MÍN 0,34 m (07/01/68); HOY 9,62 m (27/12/26); AYER* 9,69 m (26/12/26), derivado de variación 24 h; MÁX 9,70 m (25/12/26)",
+        ).assertExists()
+        composeRule.onNodeWithText("AYER* 9,69 (26/12/26)", substring = true).assertExists()
+    }
+
+    @Test
+    fun `asuncion keeps paraguay river label and same-day attribution without lag`() {
+        setScreen(content(selectedId = "asuncion"))
+        composeRule.onNodeWithText("RÍO PARAGUAY").assertExists()
+        composeRule.onNodeWithText("NIVEL: SIAGUAPY · 27/12").assertExists()
+        composeRule.onNodeWithText("TENDENCIA: DMH · 27/12").assertExists()
+        composeRule.onNodeWithText("DÍA DE REZAGO", substring = true).assertDoesNotExist()
     }
 
     @Test

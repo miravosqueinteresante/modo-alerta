@@ -189,8 +189,9 @@ fun HudButton(
 }
 
 @Composable
-fun StatusChip(status: String?, modifier: Modifier = Modifier) {
+fun StatusChip(status: String?, modifier: Modifier = Modifier, label: String? = null) {
     val color = statusColor(status)
+    val resolvedLabel = label?.takeIf { it.isNotBlank() } ?: statusLabel(status)
     Row(
         modifier = modifier
             .border(1.dp, color, HudButtonShape)
@@ -203,10 +204,10 @@ fun StatusChip(status: String?, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(9.dp)
                 .background(color)
-                .semantics { contentDescription = "Indicador de estado ${statusLabel(status)}" },
+                .semantics { contentDescription = "Indicador de estado $resolvedLabel" },
         )
         Text(
-            text = statusLabel(status).uppercase(),
+            text = resolvedLabel.uppercase(),
             style = MaterialTheme.typography.labelLarge,
             color = ModoAlertaColors.Ink,
         )

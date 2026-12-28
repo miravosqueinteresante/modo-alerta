@@ -50,6 +50,9 @@ import com.modoalerta.app.ui.components.HudPanelShape
 import com.modoalerta.app.ui.components.RiverMilestoneChart
 import com.modoalerta.app.ui.components.StatusChip
 import com.modoalerta.app.ui.theme.ModoAlertaColors
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.temporal.ChronoUnit
 
 private const val STALE_SNAPSHOT_MS = 3 * 60 * 60 * 1000L
 
@@ -156,7 +159,7 @@ private fun MainContent(
                     Text("SIN DATO", style = MaterialTheme.typography.titleLarge, color = ModoAlertaColors.InkMuted)
                 }
             } else {
-                RiverHeroPanel(location)
+                RiverHeroPanel(location, state.snapshot.generatedAt)
                 WeatherPanel(location.weather, nowMillis)
             }
             NewsPanel(
@@ -281,12 +284,32 @@ private fun StationTabs(
     }
 }
 
+private fun riverDisplayName(location: LocationSnapshot): String =
+    location.riverName?.takeIf { it.isNotBlank() } ?: when (location.id) {
+        "encarnacion", "ciudad_del_este" -> "Río Paraná"
+        else -> "Río Paraguay"
+    }
+
+private fun lagSuffix(observedAt: String?, generatedAt: String?): String {
+    val observed = observedAt?.let { raw -> runCatching { LocalDate.parse(raw) }.getOrNull() } ?: return ""
+    val generated = generatedAt?.let { raw ->
+        runCatching { OffsetDateTime.parse(raw).toLocalDate() }.getOrNull()
+    } ?: return ""
+    val days = ChronoUnit.DAYS.between(observed, generated).toInt()
+    return when {
+        days <= 0 -> ""
+        days == 1 -> " · 1 DÍA DE REZAGO"
+        else -> " · $days DÍAS DE REZAGO"
+    }
+}
+
 @Composable
-private fun RiverHeroPanel(location: LocationSnapshot) {
+private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
     val river = location.river
     val level = river?.level
     val trend = river?.trend
     val warning = level?.status == "critico" || level?.status == "desastre"
+    val withoutOfficialStatus = level != null && level.source != "SIAGUAPY"
     HudPanel(
         label = "SYS//RÍO",
         index = "01",
@@ -300,7 +323,7 @@ private fun RiverHeroPanel(location: LocationSnapshot) {
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "RÍO PARAGUAY",
+                    text = riverDisplayName(location).uppercase(),
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
@@ -310,7 +333,10 @@ private fun RiverHeroPanel(location: LocationSnapshot) {
                     color = ModoAlertaColors.Ink,
                 )
             }
-            StatusChip(level?.status)
+            StatusChip(
+                status = level?.status,
+                label = if (withoutOfficialStatus) "Sin estado oficial" else null,
+            )
         }
         if (river == null) {
             Text(
@@ -332,18 +358,20 @@ private fun RiverHeroPanel(location: LocationSnapshot) {
             RiverMilestoneChart(river = river)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "NIVEL: ${level?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(level?.observedAt)}",
+                    text = "NIVEL: ${level?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(level?.observedAt)}" +
+                        lagSuffix(level?.observedAt, generatedAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
                 Text(
-                    text = "TENDENCIA: ${trend?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(trend?.observedAt)}",
+                    text = "TENDENCIA: ${trend?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(trend?.observedAt)}" +
+                        lagSuffix(trend?.observedAt, generatedAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
-                if (level != null && level.source != "SIAGUAPY") {
+                if (withoutOfficialStatus) {
                     Text(
-                        text = "ESTADO OFICIAL DE 4 NIVELES NO PUBLICADO PARA ESTA ESTACIÓN",
+                        text = "SIN ESTADO OFICIAL DE 4 NIVELES PARA ESTA ESTACIÓN",
                         style = MaterialTheme.typography.labelSmall,
                         color = ModoAlertaColors.InkMuted,
                     )
@@ -374,12 +402,36 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
                 style = MaterialTheme.typography.displayMedium,
                 color = ModoAlertaColors.Ink,
             )
-            Text(
-                text = conditionLabel(weather.condition).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = ModoAlertaColors.InkMuted,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(bottom = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    text = weatherConditionLabel(weather).uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ModoAlertaColors.InkMuted,
+                )
+                rainNowLabel(weather)?.let { label ->
+                    val raining = (weather.precipitationMm ?: 0.0) > 0.05
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .background(if (raining) ModoAlertaColors.Cyan else ModoAlertaColors.InkMuted),
+                        )
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ModoAlertaColors.Ink,
+                        )
+                    }
+                }
+            }
         }
         if (isForecastExpired(weather, nowMillis)) {
             Text(
@@ -388,10 +440,48 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
                 color = ModoAlertaColors.Ink,
             )
         }
+        val humidity = weather.relativeHumidityPct
+        val cloudCover = weather.cloudCoverPct
+        val probability3h = rainProbabilityNext3h(weather, nowMillis)
+        val probability24h = rainProbabilityNext24h(weather, nowMillis)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BarMetric(
+                label = "HUMEDAD",
+                value = formatPercent(humidity),
+                fraction = (humidity ?: 0.0) / 100.0,
+                modifier = Modifier.weight(1f),
+            )
+            BarMetric(
+                label = "NUBOSIDAD",
+                value = formatPercent(cloudCover),
+                fraction = (cloudCover ?: 0.0) / 100.0,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BarMetric(
+                label = "PROB. LLUVIA 3 H",
+                value = formatPercent(probability3h),
+                fraction = (probability3h ?: 0.0) / 100.0,
+                modifier = Modifier.weight(1f),
+            )
+            BarMetric(
+                label = "PROB. LLUVIA 24 H",
+                value = formatPercent(probability24h),
+                fraction = (probability24h ?: 0.0) / 100.0,
+                modifier = Modifier.weight(1f),
+            )
+        }
         val rain3 = rainNext3h(weather, nowMillis)
         val rain24 = rainNext24h(weather, nowMillis)
-        RainMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
-        RainMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
+        BarMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
+        BarMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -407,6 +497,21 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
                 modifier = Modifier.weight(1f),
             )
         }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            MetricCell(
+                label = "SENSACIÓN",
+                value = formatTemp(weather.apparentTemperatureC),
+                modifier = Modifier.weight(1f),
+            )
+            MetricCell(
+                label = "VIENTO",
+                value = formatWind(weather.windSpeedKmh),
+                modifier = Modifier.weight(1f),
+            )
+        }
         Text(
             text = "MODELADO ${formatDateTime(weather.modeledAt)} · OPEN-METEO",
             style = MaterialTheme.typography.labelSmall,
@@ -416,8 +521,13 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
 }
 
 @Composable
-private fun RainMetric(label: String, value: String, fraction: Double) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+private fun BarMetric(
+    label: String,
+    value: String,
+    fraction: Double,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -427,11 +537,13 @@ private fun RainMetric(label: String, value: String, fraction: Double) {
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = ModoAlertaColors.InkMuted,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
                 color = ModoAlertaColors.Ink,
+                modifier = Modifier.padding(start = 6.dp),
             )
         }
         Box(
