@@ -6,6 +6,8 @@ import {
 } from './data/repository'
 import { dataChipState } from './data/status'
 import { BasinRainPanel } from './ui/BasinRainPanel'
+import { CrisisHub } from './ui/CrisisHub'
+import { CrisisQuickRow } from './ui/CrisisQuickRow'
 import { EmergencyStrip } from './ui/EmergencyStrip'
 import { Header } from './ui/Header'
 import { LocationTabs } from './ui/LocationTabs'
@@ -168,6 +170,11 @@ export function App({ repository, now = Date.now }: AppProps) {
     setShowNews(true)
   }
 
+  const openCrisis = () => {
+    pushOverlayState()
+    setShowCrisis(true)
+  }
+
   const retry = () => {
     try {
       const next = repo.bootstrap(nowRef.current())
@@ -216,6 +223,13 @@ export function App({ repository, now = Date.now }: AppProps) {
               nowMs={nowRef.current()}
               onBack={() => closeOverlays(true)}
             />
+          ) : showCrisis && loaded ? (
+            <CrisisHub
+              crisis={loaded.snapshot.crisis}
+              location={selectedLocation}
+              nowMs={nowRef.current()}
+              onBack={() => closeOverlays(true)}
+            />
           ) : (
             <>
               <Header chipState={chipState} onShowSources={openSources} />
@@ -226,6 +240,7 @@ export function App({ repository, now = Date.now }: AppProps) {
                     selectedId={selectedLocation.id}
                     onSelect={selectLocation}
                   />
+                  <CrisisQuickRow onOpen={openCrisis} />
                   <RiverHeroPanel
                     location={selectedLocation}
                     generatedAt={loaded.snapshot.generatedAt}
@@ -257,7 +272,6 @@ export function App({ repository, now = Date.now }: AppProps) {
         </main>
       )}
       {showSources && <SourcesDialog onClose={() => closeOverlays(true)} />}
-      {/* showCrisis se conecta en Task 8. */}
     </div>
   )
 }
