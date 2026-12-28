@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0`; sirve para decidir mejoras de v1.2.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0`; sirve para decidir mejoras de v1.3.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -139,3 +139,35 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
 - [ ] Pull-to-refresh por gesto en dispositivo (el botón `ACTUALIZAR` y los tests cubren `onRefresh`).
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+## 9. Verificación v1.2.0 — datos verificados, gráfica riel+detalle y clima orientado a lluvia (27/12/2026)
+
+**Datos verificados antes de publicar:**
+
+- [x] DMH (tabla Río Paraná, corte 26-12-2026) y SEN coinciden: Encarnación `10,28 m / +2 cm`; Ciudad del Este `31,53 m / -118 cm`. Se mantienen ambas ubicaciones (no se eliminan datos verdaderos).
+- [x] SIAGUAPY no cubre esas dos estaciones: se muestra `SIN ESTADO OFICIAL` (no se infiere) y el río correcto `RÍO PARANÁ`.
+- [x] Open-Meteo devuelve en vivo los campos nuevos usados por la app (humedad, nubosidad, código WMO, precipitación, sensación, viento, probabilidad horaria).
+
+**Automatizado / ejecutado:**
+
+- [x] Pipeline Python: **79 tests** verdes; `check_docs_links.py` OK.
+- [x] App Android: **90 tests** unitarios/Robolectric verdes; `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- [x] Snapshot en GitHub Pages con `river_name` y clima ampliado en las 6 ubicaciones (workflow `snapshot` con actions v5).
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 3`, `versionName 1.2.0`.
+
+**Verificado en dispositivo físico (Android 16 / API 36):**
+
+- [x] Actualización real `v1.1.0` (versionCode 2) → `v1.2.0` (versionCode 3) con `adb install -r` y la misma firma: conserva la ubicación seleccionada (Pilar) y muestra datos `LIVE`.
+- [x] Online (`LIVE`): snapshot remoto con campos nuevos; gráfica de Concepción con riel `MÍN 0,34 (07/01/68)` / `MÁX 9,70 (25/12/26)` y detalle legible de `9,62 / 9,69 / 9,70`; Encarnación muestra `RÍO PARANÁ`, `SIN ESTADO OFICIAL`, `1 DÍA DE REZAGO` y sus 4 hitos.
+- [x] Sin red (`pm clear` en modo avión): chip `RESPALDO`, respaldo embebido con campos nuevos, gráfica de Pilar/Concepción y clima completo; mismo comportamiento de `RÍO PARANÁ`/`SIN ESTADO OFICIAL` en Encarnación y Ciudad del Este.
+- [x] Clima online y offline: condición detallada (`CUBIERTO`, `LLOVIZNA`, `LLUVIA`, etc.), `Lloviendo ahora · 0,2 mm` / `Sin precipitación ahora`, humedad, nubosidad, `PROB. LLUVIA 3 H` y `24 H`, lluvia 3 h/24 h, máx/mín, sensación y viento.
+- [x] Fuente del sistema al 200 %: header y tarjeta de río sin cortes verticales, riel apilado, resumen de hitos multilínea, clima en una columna; restaurada a 100 %.
+- [x] Sin crashes en `logcat`; capturas reales en `docs/screenshots/` (home, Concepción, clima).
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Pull-to-refresh por gesto en dispositivo (el botón `ACTUALIZAR` y los tests cubren `onRefresh`).
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> La validación con amigos es no bloqueante para el tag técnico `v1.2.0`.
