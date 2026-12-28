@@ -36,6 +36,18 @@
       "note": "Reportes ciudadanos sin verificar; no es un estado oficial."
     }
   ],
+  "basin_rain": [
+    {
+      "id": "dmh_publicaciones",
+      "label": "DMH · Publicaciones (precipitación diaria, monitoreo de cuencas, pronóstico hidrológico)",
+      "url": "https://www.meteorologia.gov.py/publicaciones/"
+    },
+    {
+      "id": "itaipu_hidrologia",
+      "label": "Itaipú · Hidrología y Boletín Hidrológico",
+      "url": "https://www.itaipu.gov.py/energia/embalse/hidrologia"
+    }
+  ],
   "official_alerts": [
     {
       "id": "dmh_avisos",

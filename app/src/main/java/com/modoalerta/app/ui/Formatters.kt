@@ -1,6 +1,9 @@
 package com.modoalerta.app.ui
 
+import com.modoalerta.app.data.ForecastInfo
 import com.modoalerta.app.data.HourlyWeather
+import com.modoalerta.app.data.RainBasin
+import com.modoalerta.app.data.SheltersInfo
 import com.modoalerta.app.data.WeatherInfo
 import java.time.Instant
 import java.time.LocalDate
@@ -8,6 +11,7 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val TZ: ZoneId = ZoneId.of("America/Asuncion")
@@ -205,6 +209,79 @@ fun tempMax24h(weather: WeatherInfo?, nowMillis: Long): Double? =
 
 fun tempMin24h(weather: WeatherInfo?, nowMillis: Long): Double? =
     temperatureExtreme(weather, nowMillis, maximum = false)
+
+private fun formatMetersNumber(value: Double): String =
+    String.format(Locale.US, "%.2f", value).replace('.', ',')
+
+/** Human relation between current level and an official threshold. */
+fun thresholdRelation(levelM: Double?, thresholdM: Double?): String {
+    if (levelM == null || thresholdM == null || !levelM.isFinite() || !thresholdM.isFinite()) {
+        return "Sin dato"
+    }
+    val diff = levelM - thresholdM
+    if (abs(diff) < 0.005) return "en el umbral"
+    val delta = formatMetersNumber(abs(diff)) + " m"
+    return if (diff > 0) "$delta sobre" else "faltan $delta"
+}
+
+fun formatMeterRange(minM: Double?, maxM: Double?): String {
+    if (minM == null || maxM == null || !minM.isFinite() || !maxM.isFinite()) return "Sin dato"
+    return if (abs(minM - maxM) < 0.0001) {
+        "${formatMetersNumber(minM)} m"
+    } else {
+        "${formatMetersNumber(minM)}–${formatMetersNumber(maxM)} m"
+    }
+}
+
+fun formatPeakWindow(desde: String?, hasta: String?): String? {
+    val start = desde?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    val end = hasta?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    if (start == null && end == null) return null
+    val fmt = DateTimeFormatter.ofPattern("dd/MM", Locale.US)
+    return when {
+        start != null && end != null && start == end -> start.format(fmt)
+        start != null && end != null -> "${start.format(fmt)}–${end.format(fmt)}"
+        start != null -> start.format(fmt)
+        else -> end?.format(fmt)
+    }
+}
+
+fun formatUncertainty(value: Double?): String? {
+    if (value == null || !value.isFinite()) return null
+    return "±" + String.format(Locale.US, "%.2f", value).replace('.', ',') + " m"
+}
+
+fun formatCount(value: Int?): String {
+    if (value == null || value < 0) return "Sin dato"
+    return String.format(Locale.US, "%,d", value).replace(',', '.')
+}
+
+fun isOfficialForecastExpired(forecast: ForecastInfo?, nowMillis: Long): Boolean {
+    if (forecast == null) return true
+    val validUntil = forecast.validoHasta?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return true
+    return nowOffset(nowMillis).toLocalDate().isAfter(validUntil)
+}
+
+fun isShelterDirectoryExpired(shelters: SheltersInfo?, nowMillis: Long): Boolean {
+    if (shelters == null) return true
+    val validUntil = parseOffset(shelters.validUntil) ?: return true
+    return Instant.ofEpochMilli(nowMillis).isAfter(validUntil.toInstant())
+}
+
+/** Simple average across proxy points of the last [days] daily rainfall values (mm). */
+fun basinAverageLastDays(basin: RainBasin, days: Int): Double? {
+    if (days <= 0) return null
+    val totals = basin.points.mapNotNull { point ->
+        val daily = point.daily.takeIf { it.size >= days } ?: return@mapNotNull null
+        var total = 0.0
+        for (entry in daily.takeLast(days)) {
+            val mm = entry.mm?.takeIf { it.isFinite() && it >= 0.0 } ?: return@mapNotNull null
+            total += mm
+        }
+        total
+    }
+    return if (totals.isEmpty()) null else totals.average()
+}
 
 private fun temperatureExtreme(weather: WeatherInfo?, nowMillis: Long, maximum: Boolean): Double? {
     val entries = futureEntries(weather, nowMillis, hours = 24, minEntries = 12) ?: return null

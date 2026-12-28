@@ -1,7 +1,7 @@
 # Plan de implementación — Modo Alerta v1.3 “Centro de crisis”
 
 **Spec:** [`docs/superpowers/specs/2026-12-27-modo-alerta-v1.3-crisis-design.md`](../specs/2026-12-27-modo-alerta-v1.3-crisis-design.md)
-**Estado:** planificado; no implementado. Base: v1.2.2.
+**Estado:** Fase 1 (v1.3.0) implementada y verificada; Fases 2–3 pendientes. Base: v1.2.2.
 **Investigación:** `research_crisis_features/` (local; hallazgos verificados al 27/12/2026).
 
 ## Fase 1 — v1.3.0 (MVP de crisis)

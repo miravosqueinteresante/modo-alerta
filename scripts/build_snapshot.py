@@ -68,7 +68,11 @@ def build_crisis(
             "links": links["official_alerts"],
         },
         "guidance": guidance,
-        "basin_rain": basin_rain,
+        "basin_rain": (
+            {**basin_rain, "official_links": links["basin_rain"]}
+            if basin_rain is not None
+            else None
+        ),
     }
 
 

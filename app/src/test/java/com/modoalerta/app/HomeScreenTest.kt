@@ -102,6 +102,7 @@ class HomeScreenTest {
         isRefreshing: Boolean = false,
         showNews: Boolean = false,
         showSources: Boolean = false,
+        showCrisis: Boolean = false,
         selectedId: String = "asuncion",
         richWeather: Boolean = false,
         snapshotOverride: Snapshot? = null,
@@ -113,6 +114,7 @@ class HomeScreenTest {
         isRefreshing = isRefreshing,
         showNews = showNews,
         showSources = showSources,
+        showCrisis = showCrisis,
     )
 
     private fun setScreen(
@@ -123,6 +125,9 @@ class HomeScreenTest {
         onShowSources: (Boolean) -> Unit = {},
         onRetry: () -> Unit = {},
         onOpenUrl: (String) -> Unit = {},
+        onShowCrisis: (Boolean) -> Unit = {},
+        onDial: (String) -> Unit = {},
+        onOpenExternalUrl: (String) -> Unit = {},
     ) {
         composeRule.setContent {
             ModoAlertaTheme {
@@ -135,6 +140,9 @@ class HomeScreenTest {
                     onRetry = onRetry,
                     onOpenUrl = onOpenUrl,
                     nowMillis = nowMillis,
+                    onShowCrisis = onShowCrisis,
+                    onDial = onDial,
+                    onOpenExternalUrl = onOpenExternalUrl,
                 )
             }
         }
@@ -389,5 +397,143 @@ class HomeScreenTest {
         setScreen(content(), onSelectLocation = { selected.add(it) })
         composeRule.onNodeWithContentDescription("Ubicación Pilar").performScrollTo().performClick()
         assertTrue(selected.contains("pilar"))
+    }
+
+    @Test
+    fun `emergency strip is fixed and dials 911 132 141`() {
+        val dialed = mutableListOf<String>()
+        setScreen(content(newsCount = 5), onDial = { dialed.add(it) })
+        composeRule.onNodeWithText("911").assertIsDisplayed()
+        composeRule.onNodeWithText("132").assertIsDisplayed()
+        composeRule.onNodeWithText("141").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Llamar al 911, Policía Nacional").performClick()
+        composeRule.onNodeWithContentDescription("Llamar al 132, Bomberos Voluntarios").performClick()
+        composeRule.onNodeWithContentDescription("Llamar al 141, SEME Ambulancias").performClick()
+        assertEquals(listOf("911", "132", "141"), dialed)
+        // Still visible after scrolling the main content.
+        composeRule.onNodeWithText("NO ES ALERTA OFICIAL", substring = true).performScrollTo()
+        composeRule.onNodeWithText("911").assertIsDisplayed()
+    }
+
+    @Test
+    fun `asuncion shows dmh forecast and official thresholds with relation`() {
+        setScreen(content(selectedId = "asuncion"))
+        composeRule.onNodeWithText("PRONÓSTICO//DMH").assertExists()
+        composeRule.onNodeWithText("DMH proyecta 9,50–9,70 m").assertExists()
+        composeRule.onNodeWithText("Pico estimado: 26/12–05/01 · ±0,20 m").assertExists()
+        composeRule.onNodeWithText("Emitido 23/12/2026 · Pronóstico oficial de DMH.").assertExists()
+        composeRule.onNodeWithText("UMBRALES OFICIALES (SIAGUAPY)").assertExists()
+        composeRule.onNodeWithText("DESASTRE · BANDA ACTUAL").assertExists()
+        composeRule.onNodeWithText("8,00 m").assertExists()
+        composeRule.onNodeWithText("Nivel actual: 1,17 m sobre").assertExists()
+        composeRule.onNodeWithText("ALERTA").assertExists()
+        composeRule.onNodeWithText("Nivel actual: 4,67 m sobre").assertExists()
+    }
+
+    @Test
+    fun `pilar thresholds show missing meters and concepcion forecast single value`() {
+        setScreen(content(selectedId = "pilar"))
+        composeRule.onNodeWithText("CRÍTICO · BANDA ACTUAL").assertExists()
+        composeRule.onNodeWithText("Nivel actual: 0,37 m sobre").assertExists()
+        composeRule.onNodeWithText("Nivel actual: faltan 0,13 m").assertExists()
+        composeRule.onNodeWithText("DMH proyecta 9,70 m").assertExists()
+    }
+
+    @Test
+    fun `encarnacion shows no threshold caveat and no dmh forecast`() {
+        setScreen(content(selectedId = "encarnacion"))
+        composeRule.onNodeWithText("Sin umbrales oficiales publicados para esta estación.").assertExists()
+        composeRule.onNodeWithText("UMBRALES OFICIALES (SIAGUAPY)").assertDoesNotExist()
+        composeRule.onNodeWithText("PRONÓSTICO//DMH").assertDoesNotExist()
+    }
+
+    @Test
+    fun `forecast link opens official source`() {
+        val opened = mutableListOf<String>()
+        setScreen(content(selectedId = "asuncion"), onOpenExternalUrl = { opened.add(it) })
+        composeRule.onNodeWithText("Ver pronóstico oficial").performScrollTo().performClick()
+        assertEquals(
+            listOf("https://meteorologia.gov.py/2026/12/mesa-tecnica-hidrometeorologica"),
+            opened,
+        )
+    }
+
+    @Test
+    fun `crisis access panel opens crisis hub`() {
+        var showCrisis: Boolean? = null
+        setScreen(content(), onShowCrisis = { showCrisis = it })
+        composeRule.onNodeWithText("ABRIR CENTRO DE CRISIS").performScrollTo().performClick()
+        assertEquals(true, showCrisis)
+    }
+
+    @Test
+    fun `crisis hub shows phones shelters alerts guidance routes and basin rain`() {
+        val dialed = mutableListOf<String>()
+        val opened = mutableListOf<String>()
+        setScreen(
+            content(showCrisis = true, selectedId = "asuncion"),
+            onDial = { dialed.add(it) },
+            onOpenExternalUrl = { opened.add(it) },
+        )
+        composeRule.onNodeWithText("CENTRO DE CRISIS").assertExists()
+        composeRule.onNodeWithText("TELÉFONOS").assertExists()
+        composeRule.onNodeWithText("Policía Nacional · Sistema 911").assertExists()
+        composeRule.onNodeWithText("WhatsApp Ciudadano · COE Municipal").assertExists()
+        composeRule.onNodeWithText("ALBERGUES").assertExists()
+        composeRule.onNodeWithText("Contexto nacional: 230 Albergues activos informados por Cecam", substring = true).assertExists()
+        composeRule.onNodeWithText("Ocupación actual y estado operativo: sin dato oficial.", substring = true).assertExists()
+        composeRule.onNodeWithText("Cañadon Chaqueño").assertExists()
+        composeRule.onNodeWithText("EX COPACO").assertExists()
+        composeRule.onNodeWithText("ALERTAS//OFICIALES").assertExists()
+        composeRule.onNodeWithText("DMH · AVISO VIGENTE").assertExists()
+        composeRule.onNodeWithText("RUTAS Y SERVICIOS").assertExists()
+        composeRule.onNodeWithText("Sin eventos oficiales recientes cargados. Consultá las fuentes oficiales.").assertExists()
+        composeRule.onNodeWithText("LLUVIA//CUENCAS").assertExists()
+        composeRule.onNodeWithText("Cuenca alta del Río Paraguay (Pantanal)").assertExists()
+        // Both proxy basins have the same fixture rainfall values.
+        composeRule.onAllNodesWithText("7 días: 10,5 mm · 14 días: 21 mm · 30 días: 45 mm").assertCountEquals(2)
+        composeRule.onNodeWithText("QUÉ HACER").assertExists()
+        composeRule.onNodeWithText("Cortá la electricidad desde la llave general solo si es seguro y sin tocar agua.", substring = true).assertExists()
+        composeRule.onNodeWithText("Herví el agua 5 minutos", substring = true).assertExists()
+        composeRule.onNodeWithText("leptospirosis", substring = true).assertExists()
+        composeRule.onNodeWithText("cables", substring = true).assertExists()
+
+        composeRule.onAllNodesWithText("LLAMAR")[0].performScrollTo().performClick()
+        assertEquals(listOf("911"), dialed)
+        composeRule.onNodeWithText("WHATSAPP").performScrollTo().performClick()
+        assertEquals(listOf("911"), dialed)
+        assertTrue(opened.contains("https://wa.me/595975635041"))
+    }
+
+    @Test
+    fun `crisis hub selects city contact for pilar`() {
+        val base = content(showCrisis = true, selectedId = "pilar")
+        setScreen(base)
+        composeRule.onNodeWithText("TU CIUDAD · PILAR").assertExists()
+        composeRule.onNodeWithText("WhatsApp Ciudadano · COE Municipal").assertExists()
+    }
+
+    @Test
+    fun `crisis hub handles expired shelter directory fail-closed`() {
+        val base = content(showCrisis = true, selectedId = "asuncion")
+        val expiredSnapshot = base.snapshot.copy(
+            crisis = base.snapshot.crisis?.copy(
+                shelters = base.snapshot.crisis?.shelters?.copy(
+                    validUntil = "2026-12-27T00:00:00-03:00",
+                ),
+            ),
+        )
+        setScreen(content(showCrisis = true, selectedId = "asuncion", snapshotOverride = expiredSnapshot))
+        composeRule.onNodeWithText("Listado vencido — no usar para decidir a dónde ir. Consultá la fuente oficial.").assertExists()
+        composeRule.onNodeWithText("Cañadon Chaqueño").assertDoesNotExist()
+    }
+
+    @Test
+    fun `crisis hub shows city reference cards for other cities`() {
+        setScreen(content(showCrisis = true, selectedId = "asuncion"))
+        composeRule.onNodeWithText("PILAR · Plan de Contingencia Municipal 2026 · albergues previstos").assertExists()
+        composeRule.onNodeWithText("ENCARNACIÓN · Albergue Ex DIBEN habilitado").assertExists()
+        composeRule.onNodeWithText("Villeta · Sin listado oficial nominal verificado".uppercase(), substring = true).assertDoesNotExist()
+        composeRule.onNodeWithText("Villeta · Sin listado oficial nominal verificado", ignoreCase = true).assertExists()
     }
 }

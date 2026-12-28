@@ -575,6 +575,8 @@ def _validate_basin_rain(section, reference: datetime, errors: list[str]) -> Non
         errors.append("crisis.basin_rain.source_url inválido")
     if not _is_text(section.get("label"), 220):
         errors.append("crisis.basin_rain.label inválido")
+    if section.get("official_links") is not None:
+        _validate_links(section.get("official_links"), "crisis.basin_rain", errors)
     basins = section.get("basins")
     if not isinstance(basins, list) or not (1 <= len(basins) <= 4):
         errors.append("crisis.basin_rain.basins inválida")

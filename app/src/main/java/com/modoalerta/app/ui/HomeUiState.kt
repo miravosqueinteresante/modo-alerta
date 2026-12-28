@@ -14,6 +14,7 @@ sealed interface HomeUiState {
         val isRefreshing: Boolean = false,
         val showNews: Boolean = false,
         val showSources: Boolean = false,
+        val showCrisis: Boolean = false,
     ) : HomeUiState
 
     data class Error(val message: String) : HomeUiState

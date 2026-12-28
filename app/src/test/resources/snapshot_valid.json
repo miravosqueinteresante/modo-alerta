@@ -27,10 +27,34 @@
           "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
         },
         "milestones": [
-          {"kind": "min_historico", "value_m": -1.61, "observed_at": "2024-11-02", "source": "DMH"},
-          {"kind": "ayer", "value_m": 9.09, "observed_at": "2026-12-26", "source": "DMH", "derived": true},
-          {"kind": "actual", "value_m": 9.17, "observed_at": "2026-12-27", "source": "SIAGUAPY", "record": "max_equal"}
-        ]
+          {
+            "kind": "min_historico",
+            "value_m": -1.61,
+            "observed_at": "2024-11-02",
+            "source": "DMH"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.09,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.17,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY",
+            "record": "max_equal"
+          }
+        ],
+        "thresholds": {
+          "alerta_m": 4.5,
+          "critico_m": 5.5,
+          "desastre_m": 8.0,
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/historico-datos/12/asuncion"
+        }
       },
       "weather": {
         "modeled_at": "2026-12-27T17:00:00-03:00",
@@ -45,9 +69,24 @@
         "wind_speed_kmh": 12.5,
         "condition": "cloudy",
         "hourly": [
-          {"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 29.8, "precipitation_probability_pct": 40.0},
-          {"time": "2026-12-27T18:00:00-03:00", "precipitation_mm": 1.2, "temperature_c": 29.0, "precipitation_probability_pct": 65.0},
-          {"time": "2026-12-27T19:00:00-03:00", "precipitation_mm": 2.5, "temperature_c": 27.5, "precipitation_probability_pct": 80.0}
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 29.8,
+            "precipitation_probability_pct": 40.0
+          },
+          {
+            "time": "2026-12-27T18:00:00-03:00",
+            "precipitation_mm": 1.2,
+            "temperature_c": 29.0,
+            "precipitation_probability_pct": 65.0
+          },
+          {
+            "time": "2026-12-27T19:00:00-03:00",
+            "precipitation_mm": 2.5,
+            "temperature_c": 27.5,
+            "precipitation_probability_pct": 80.0
+          }
         ],
         "source": "Open-Meteo",
         "source_url": "https://open-meteo.com/"
@@ -62,16 +101,71 @@
       "longitude": -57.43236,
       "river": {
         "station": "Concepción",
-        "level": {"value_m": 9.62, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": -7.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
+        "level": {
+          "value_m": 9.62,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": -7.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
         "milestones": [
-          {"kind": "min_historico", "value_m": 0.34, "observed_at": "1968-01-07", "source": "DMH"},
-          {"kind": "actual", "value_m": 9.62, "observed_at": "2026-12-27", "source": "SIAGUAPY"},
-          {"kind": "ayer", "value_m": 9.69, "observed_at": "2026-12-26", "source": "DMH", "derived": true},
-          {"kind": "max_historico", "value_m": 9.70, "observed_at": "2026-12-25", "source": "DMH"}
-        ]
+          {
+            "kind": "min_historico",
+            "value_m": 0.34,
+            "observed_at": "1968-01-07",
+            "source": "DMH"
+          },
+          {
+            "kind": "actual",
+            "value_m": 9.62,
+            "observed_at": "2026-12-27",
+            "source": "SIAGUAPY"
+          },
+          {
+            "kind": "ayer",
+            "value_m": 9.69,
+            "observed_at": "2026-12-26",
+            "source": "DMH",
+            "derived": true
+          },
+          {
+            "kind": "max_historico",
+            "value_m": 9.7,
+            "observed_at": "2026-12-25",
+            "source": "DMH"
+          }
+        ],
+        "thresholds": {
+          "alerta_m": 6.0,
+          "critico_m": 7.0,
+          "desastre_m": 8.0,
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/historico-datos/8/concepcion"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.0, "condition": "clear", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 31.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 31.0,
+        "condition": "clear",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 31.0
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "villeta",
@@ -82,10 +176,44 @@
       "longitude": -57.56633,
       "river": {
         "station": "Villeta",
-        "level": {"value_m": 9.09, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": 9.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.09,
+          "status": "desastre",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 9.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "thresholds": {
+          "alerta_m": 5.5,
+          "critico_m": 7.5,
+          "desastre_m": 8.0,
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/historico-datos/11/villeta"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.0, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 3.0, "temperature_c": 30.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 30.0,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 3.0,
+            "temperature_c": 30.0
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "pilar",
@@ -96,10 +224,44 @@
       "longitude": -58.30639,
       "river": {
         "station": "Pilar",
-        "level": {"value_m": 9.37, "status": "critico", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": 12.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 9.37,
+          "status": "critico",
+          "observed_at": "2026-12-27",
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"
+        },
+        "trend": {
+          "change_cm": 12.0,
+          "period": "24h",
+          "observed_at": "2026-12-27",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "thresholds": {
+          "alerta_m": 8.0,
+          "critico_m": 9.0,
+          "desastre_m": 9.5,
+          "source": "SIAGUAPY",
+          "source_url": "https://siaguapy.mades.gov.py/historico-datos/16/pilar"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 28.5, "condition": "cloudy", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 28.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 28.5,
+        "condition": "cloudy",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 28.5
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "encarnacion",
@@ -110,10 +272,37 @@
       "longitude": -55.86662,
       "river": {
         "station": "Encarnación",
-        "level": {"value_m": 10.28, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
-        "trend": {"change_cm": 2.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 10.28,
+          "status": "sin_dato",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "trend": {
+          "change_cm": 2.0,
+          "period": "24h",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 30.2, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 4.0, "temperature_c": 30.2}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 30.2,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 4.0,
+            "temperature_c": 30.2
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     },
     {
       "id": "ciudad_del_este",
@@ -124,10 +313,37 @@
       "longitude": -54.65067,
       "river": {
         "station": "Ciudad del Este",
-        "level": {"value_m": 31.53, "status": "sin_dato", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
-        "trend": {"change_cm": -118.0, "period": "24h", "observed_at": "2026-12-26", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "level": {
+          "value_m": 31.53,
+          "status": "sin_dato",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        },
+        "trend": {
+          "change_cm": -118.0,
+          "period": "24h",
+          "observed_at": "2026-12-26",
+          "source": "DMH",
+          "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+        }
       },
-      "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.5, "condition": "rain", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 6.0, "temperature_c": 31.5}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
+      "weather": {
+        "modeled_at": "2026-12-27T17:00:00-03:00",
+        "valid_from": "2026-12-27T17:00:00-03:00",
+        "valid_until": "2026-12-28T17:00:00-03:00",
+        "temperature_c": 31.5,
+        "condition": "rain",
+        "hourly": [
+          {
+            "time": "2026-12-27T17:00:00-03:00",
+            "precipitation_mm": 6.0,
+            "temperature_c": 31.5
+          }
+        ],
+        "source": "Open-Meteo",
+        "source_url": "https://open-meteo.com/"
+      }
     }
   ],
   "news": {
@@ -150,5 +366,993 @@
         "snippet": "Se esperan tormentas durante la tarde."
       }
     ]
+  },
+  "crisis": {
+    "forecast": {
+      "organismo": "DMH",
+      "titulo": "Pronóstico Hidrológico · Mesa Técnica Hidrometeorológica",
+      "emitido_en": "2026-12-23",
+      "valido_hasta": "2027-01-05",
+      "fuente_url": "https://meteorologia.gov.py/2026/12/mesa-tecnica-hidrometeorologica",
+      "verified_at": "2026-12-28",
+      "nota": "Pronóstico oficial de DMH difundido por la Mesa Técnica Hidrometeorológica. No es una alerta ni un pronóstico propio. Puede actualizarse; consultá el boletín vigente.",
+      "estaciones": [
+        {
+          "location_id": "asuncion",
+          "min_m": 9.5,
+          "max_m": 9.7,
+          "pico_desde": "2026-12-26",
+          "pico_hasta": "2027-01-05",
+          "incertidumbre_m": 0.2
+        },
+        {
+          "location_id": "concepcion",
+          "min_m": 9.8,
+          "max_m": 9.8,
+          "pico_desde": "2026-12-26",
+          "pico_hasta": "2027-01-05",
+          "incertidumbre_m": 0.2
+        },
+        {
+          "location_id": "pilar",
+          "min_m": 9.7,
+          "max_m": 9.7,
+          "pico_desde": "2026-12-26",
+          "pico_hasta": "2027-01-05",
+          "incertidumbre_m": 0.2
+        }
+      ]
+    },
+    "emergency_contacts": {
+      "generated_at": "2026-12-27T17:30:00-03:00",
+      "verified_at": "2026-12-27",
+      "source_note": "Verificación documental en fuentes oficiales; no se realizaron llamadas de prueba.",
+      "items": [
+        {
+          "id": "911",
+          "label": "Policía Nacional · Sistema 911",
+          "number": "911",
+          "dial": "911",
+          "kind": "short_code",
+          "scope": "national",
+          "city_id": null,
+          "cost": "free",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://www.pj.gov.py/contenido/164-direccion-de-seguridad-y-asuntos-internos/259",
+          "note": "Emergencias con riesgo de vida. Gratuito por ley."
+        },
+        {
+          "id": "132",
+          "label": "Bomberos Voluntarios del Paraguay",
+          "number": "132",
+          "dial": "132",
+          "kind": "short_code",
+          "scope": "national",
+          "city_id": null,
+          "cost": "free",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://www.bomberoscbvp.org.py/132-central-de-comunicaciones-y-alarmas",
+          "note": "Central de comunicaciones y alarmas, 24 horas. Gratuito."
+        },
+        {
+          "id": "141",
+          "label": "SEME · Ambulancias",
+          "number": "141",
+          "dial": "141",
+          "kind": "short_code",
+          "scope": "national",
+          "city_id": null,
+          "cost": "free",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://www.mspbs.gov.py/portal/20093/caacupe-iquestque-numero-marcar-en-caso-de-emergencia.html",
+          "note": "Servicio de Emergencias Médicas Extrahospitalarias. Gratuito."
+        },
+        {
+          "id": "sen_contacto_1",
+          "label": "SEN · Contacto institucional (no despacho 24 h)",
+          "number": "0986 111 001",
+          "dial": "0986111001",
+          "kind": "phone",
+          "scope": "national",
+          "city_id": null,
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://sen.gov.py/satsen",
+          "note": "Contacto institucional de la SEN; no es línea de emergencias 24 h."
+        },
+        {
+          "id": "sen_contacto_2",
+          "label": "SEN · Contacto institucional (no despacho 24 h)",
+          "number": "0983 235 331",
+          "dial": "0983235331",
+          "kind": "phone",
+          "scope": "national",
+          "city_id": null,
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://sen.gov.py/satsen",
+          "note": "Contacto institucional de la SEN; no es línea de emergencias 24 h."
+        },
+        {
+          "id": "encarnacion_coe",
+          "label": "Emergencias / rescate municipal (COE)",
+          "number": "0981 778 178",
+          "dial": "0981778178",
+          "kind": "phone",
+          "scope": "city",
+          "city_id": "encarnacion",
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://encarnacion.gov.py/noticias/comunicado-urgente-alerta-por-lluvias-intensas-en-encarnacion/",
+          "note": "Publicado por la Municipalidad de Encarnación el 14/12/2026."
+        },
+        {
+          "id": "pilar_whatsapp",
+          "label": "WhatsApp Ciudadano · COE Municipal",
+          "number": "0975 635 041",
+          "dial": "595975635041",
+          "kind": "whatsapp",
+          "scope": "city",
+          "city_id": "pilar",
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://pilar.gov.py/plan-de-contingencia-municipal/",
+          "note": "Canal de emergencias del plan 2026. Requiere Internet; si hay riesgo de vida llamá al 911/132."
+        },
+        {
+          "id": "asuncion_dggrrd",
+          "label": "Asunción · DGGRRD (gestión de riesgo)",
+          "number": "021 326 9566",
+          "dial": "0213269566",
+          "kind": "phone",
+          "scope": "city",
+          "city_id": "asuncion",
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://www.asuncion.gov.py/directorio-telefonico",
+          "note": "Contacto institucional; no se declara línea de emergencias 24 h."
+        },
+        {
+          "id": "concepcion_central",
+          "label": "Concepción · Central municipal",
+          "number": "0331 242 212",
+          "dial": "0331242212",
+          "kind": "phone",
+          "scope": "city",
+          "city_id": "concepcion",
+          "cost": "not_verified",
+          "confidence": "partial",
+          "verified_at": "2026-12-27",
+          "source_url": "https://www.municipios.gov.py/concepcion/contactos",
+          "note": "Central municipal; no hay línea de emergencias confirmada."
+        },
+        {
+          "id": "villeta_central",
+          "label": "Villeta · Central municipal",
+          "number": "0225 952 225",
+          "dial": "0225952225",
+          "kind": "phone",
+          "scope": "city",
+          "city_id": "villeta",
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://municipalidadvilleta.gov.py/contacto/",
+          "note": "Central municipal; no hay línea de emergencias confirmada."
+        },
+        {
+          "id": "cde_central",
+          "label": "Ciudad del Este · Central municipal",
+          "number": "0800 111 123",
+          "dial": "0800111123",
+          "kind": "phone",
+          "scope": "city",
+          "city_id": "ciudad_del_este",
+          "cost": "not_verified",
+          "confidence": "verified",
+          "verified_at": "2026-12-27",
+          "source_url": "https://mcde.gov.py/post/directorio-telefonico",
+          "note": "Central municipal; no hay línea de emergencias confirmada."
+        }
+      ]
+    },
+    "shelters": {
+      "generated_at": "2026-12-28T14:19:24-03:00",
+      "source_cutoff": "2026-12-28",
+      "verified_at": "2026-12-28",
+      "valid_until": "2026-12-30T23:59:59-03:00",
+      "national_context": {
+        "count": 230,
+        "label": "Albergues activos informados por Cecam",
+        "source": "La Nación",
+        "source_url": "https://www.lanacion.com.py/pais/2026/12/27/la-sen-intensifica-asistencia-ante-inundaciones-que-afectan-a-casi-46000-familias",
+        "date": "2026-12-27",
+        "note": "Cifra agregada de contexto; no es un directorio ni informa ocupación."
+      },
+      "asuncion": {
+        "source_name": "Municipalidad de Asunción · Portal Municipal de Emergencia",
+        "source_url": "https://emergencia.asuncion.gov.py/",
+        "source_cutoff": "2026-12-28",
+        "tipo": "oficial_municipal",
+        "nota": "Capacidad prevista (no ocupación). Celdas vacías = sin dato. Validar ubicaciones antes de uso operativo.",
+        "items": [
+          {
+            "id": "REF-002",
+            "nombre": "Cañadon Chaqueño",
+            "zona": "NORTE - Tablada",
+            "grupo": "NORTE",
+            "maps_url": "https://maps.app.goo.gl/V9tNjCaBsv221bUS7",
+            "capacidad_familias": 93,
+            "familias_reportadas": 100,
+            "familias_fecha": "2026-12-28",
+            "lat": -25.248881,
+            "lon": -57.591643,
+            "ocupacion_actual": null,
+            "estado_operativo": null
+          },
+          {
+            "id": "REF-005",
+            "nombre": "EX COPACO",
+            "zona": "NORTE - Macropredio",
+            "grupo": "NORTE",
+            "maps_url": "https://maps.app.goo.gl/k79y2C7JfjjQ8J4c6",
+            "capacidad_familias": 1100,
+            "familias_reportadas": 1500,
+            "familias_fecha": "2026-12-28",
+            "lat": -25.244959,
+            "lon": -57.580473,
+            "ocupacion_actual": null,
+            "estado_operativo": null
+          },
+          {
+            "id": "REF-006",
+            "nombre": "Autocine",
+            "zona": "CHACARITA - Macropredio",
+            "grupo": "CHACARITA",
+            "maps_url": "https://maps.app.goo.gl/7nKNM97S17cRcDEu9",
+            "capacidad_familias": 200,
+            "familias_reportadas": 180,
+            "familias_fecha": "2026-12-28",
+            "lat": null,
+            "lon": null,
+            "ocupacion_actual": null,
+            "estado_operativo": null
+          }
+        ]
+      },
+      "references": [
+        {
+          "city_id": "pilar",
+          "city_name": "Pilar",
+          "title": "Plan de Contingencia Municipal 2026 · albergues previstos",
+          "description": "El plan oficial detalla el Polideportivo Roberto Cabañas (Villa Paso) y la Cruz Roja Filial Pilar. Es un plan de contingencia, no un reporte de apertura u ocupación actual.",
+          "tipo": "plan_oficial",
+          "source_name": "Municipalidad de Pilar",
+          "source_url": "https://pilar.gov.py/plan-de-contingencia-municipal/",
+          "date": "2026",
+          "nota": "Estado operativo y ocupación: sin dato oficial."
+        },
+        {
+          "city_id": "encarnacion",
+          "city_name": "Encarnación",
+          "title": "Albergue Ex DIBEN habilitado",
+          "description": "Comunicado municipal del 14/12/2026 informa el albergue del Ex DIBEN como punto de resguardo. No publica dirección, capacidad ni ocupación.",
+          "tipo": "comunicado_oficial",
+          "source_name": "Municipalidad de Encarnación",
+          "source_url": "https://encarnacion.gov.py/noticias/comunicado-urgente-alerta-por-lluvias-intensas-en-encarnacion/",
+          "date": "2026-12-14",
+          "nota": "Estado operativo y ocupación: sin dato oficial."
+        },
+        {
+          "city_id": "concepcion",
+          "city_name": "Concepción",
+          "title": "Refugios en barrios y COE municipal",
+          "description": "Reportes oficiales mencionan el COE en la Casa de la Cultura y refugios en San Luis, General Díaz, Pa'i Pintos y Aquino Cué, sin listado nominal público. OPS/OMS informó 16 refugios al 17/12/2026.",
+          "tipo": "referencia_oficial",
+          "source_name": "OPS/OMS · Reporte de Situación #3",
+          "source_url": "https://paho.org/sites/default/files/2026/12/sitrep3el-ninodic201226.pdf",
+          "date": "2026-12-20",
+          "nota": "Sin listado nominal, direcciones ni ocupación oficial verificada."
+        },
+        {
+          "city_id": "villeta",
+          "city_name": "Villeta",
+          "title": "Sin listado oficial nominal verificado",
+          "description": "No se encontró un directorio oficial publicado por la Municipalidad de Villeta. Consultá al COE municipal o a la Municipalidad antes de trasladarte.",
+          "tipo": "sin_dato_oficial",
+          "source_name": "Modo Alerta · verificación 27/12/2026",
+          "source_url": "https://municipalidadvilleta.gov.py/contacto/",
+          "date": "2026-12-27",
+          "nota": "Sin listado, direcciones, capacidad ni ocupación oficial verificada."
+        },
+        {
+          "city_id": "ciudad_del_este",
+          "city_name": "Ciudad del Este",
+          "title": "Sin listado oficial nominal verificado",
+          "description": "No se encontró un directorio oficial publicado en el sitio municipal. Consultá al COE de Ciudad del Este o a la Municipalidad antes de trasladarte.",
+          "tipo": "sin_dato_oficial",
+          "source_name": "Modo Alerta · verificación 27/12/2026",
+          "source_url": "https://mcde.gov.py/",
+          "date": "2026-12-27",
+          "nota": "Sin listado, direcciones, capacidad ni ocupación oficial verificada."
+        }
+      ]
+    },
+    "roads_services": {
+      "updated_at": "2026-12-27T17:30:00-03:00",
+      "links": [
+        {
+          "id": "mopc_rutas",
+          "label": "MOPC · Estado de las Rutas",
+          "url": "https://mopc.gov.py/servicios/estado-de-las-rutas/",
+          "kind": "rutas_nacionales",
+          "note": "Informes en PDF; pueden tener días de atraso. Verificá la fecha del último informe."
+        },
+        {
+          "id": "ande",
+          "label": "ANDE · Trabajos programados",
+          "url": "https://www.ande.gov.py/noticias.php?tipo_nota=trabajo_programado",
+          "kind": "energia",
+          "note": "No cubre cortes por temporal ni es un mapa de cortes en vivo. Seguí también @ANDEOficial."
+        },
+        {
+          "id": "essap",
+          "label": "ESSAP · Noticias y avisos",
+          "url": "https://www.essap.com.py/",
+          "kind": "agua",
+          "note": "El mapa de emergencia de ESSAP es ciudadano y no oficial; no lo uses para asumir que hay o no agua."
+        },
+        {
+          "id": "asu_emergencia",
+          "label": "Asunción · Portal Municipal de Emergencia",
+          "url": "https://emergencia.asuncion.gov.py/",
+          "kind": "municipal",
+          "note": "Refugios, nivel del río y zonas afectadas."
+        },
+        {
+          "id": "encarnacion_coe",
+          "label": "Encarnación · Reportes COE (ciudadanos)",
+          "url": "https://encarnacionnosune.com/emergencias",
+          "kind": "municipal",
+          "note": "Reportes ciudadanos sin verificar; no es un estado oficial."
+        }
+      ],
+      "events": []
+    },
+    "official_alerts": {
+      "fetched_at": "2026-12-27T17:30:00-03:00",
+      "dmh_aviso": {
+        "fenomeno": "Lluvias con tormentas",
+        "fecha": "2026-12-27",
+        "hora": "10:00:00",
+        "emitido_en": "2026-12-27T10:00:00-03:00",
+        "zona": "Norte y este de la Regi?n Oriental",
+        "departamentos": "Sur de Concepci?n, San Pedro",
+        "fuente_url": "https://www.meteorologia.gov.py/avisos"
+      },
+      "links": [
+        {
+          "id": "dmh_avisos",
+          "label": "DMH · Avisos meteorológicos vigentes",
+          "url": "https://www.meteorologia.gov.py/avisos"
+        },
+        {
+          "id": "dmh_boletin",
+          "label": "DMH · Boletín meteorológico especial",
+          "url": "https://www.meteorologia.gov.py/boletin-especial/"
+        },
+        {
+          "id": "sen_lluvias",
+          "label": "SEN · Lluvias y ríos",
+          "url": "https://sen.gov.py/lluvias-y-rios/"
+        },
+        {
+          "id": "satsen",
+          "label": "SEN · SATSEN (app oficial de alertas tempranas)",
+          "url": "https://sen.gov.py/satsen"
+        }
+      ]
+    },
+    "guidance": {
+      "version": "2026-12-28",
+      "attribution": "Basado en recomendaciones oficiales de MSPBS/DGVS (10/06/2026 y 20/10/2026), OPS/OMS y AFE (Argentina).",
+      "disclaimer": "No reemplaza instrucciones de SEN, DMH ni MSPBS. Si hay riesgo de vida, llamá al 911.",
+      "sections": {
+        "antes": [
+          {
+            "title": "Informate y prepará tu kit",
+            "text": "Seguí los avisos de DMH, SEN y MSPBS. Prepará documentos en bolsa impermeable, medicamentos crónicos, agua, alimentos no perecederos, linterna, radio, batería portátil, ropa seca, calzado cerrado y efectivo."
+          },
+          {
+            "title": "Rutas y refugio",
+            "text": "Identificá rutas de evacuación y el refugio o COE de tu ciudad. Confirmá siempre con la municipalidad o el COE: estar en una lista no confirma cupo ni apertura."
+          },
+          {
+            "title": "Casa y desagües",
+            "text": "Limpiá canaletas, rejillas y cunetas; asegurá el techo y los objetos sueltos."
+          }
+        ],
+        "durante": [
+          {
+            "title": "Cables caídos",
+            "text": "No toques cables, postes ni estructuras metálicas caídas. Alejate y llamá al 911."
+          },
+          {
+            "title": "Luz, agua y gas",
+            "text": "Cortá la electricidad desde la llave general solo si es seguro y sin tocar agua. Si el agua empieza a entrar, no uses ascensores ni vehículos en zonas anegadas."
+          },
+          {
+            "title": "No cruces",
+            "text": "No camines ni manejes por calles inundadas o correntadas. Suspendé actividades al aire libre y resguardá a las mascotas."
+          }
+        ],
+        "despues": [
+          {
+            "title": "Agua segura",
+            "text": "Herví el agua 5 minutos o desinfectala con lavandina apta para agua y alimentos (2 gotas por litro, reposar 30 minutos). No consumas alimentos contaminados."
+          },
+          {
+            "title": "Botas y guantes (leptospirosis)",
+            "text": "No camines descalzo en zonas inundadas; usá botas y guantes para limpiar y lavate las manos."
+          },
+          {
+            "title": "Dengue",
+            "text": "Eliminá criaderos, usá repelente y mosquiteros. Ante sospecha de dengue no tomes aspirina ni ibuprofeno; consultá al médico."
+          },
+          {
+            "title": "Reconexión y salud",
+            "text": "Volvé solo cuando las autoridades habiliten la zona; revisá que la instalación eléctrica esté seca antes de reconectar. Ante fiebre, diarrea o dolores, acudí al servicio de salud y no te automediques."
+          }
+        ]
+      }
+    },
+    "basin_rain": {
+      "modeled_at": "2026-12-27T17:00:00-03:00",
+      "provider": "Open-Meteo",
+      "source_url": "https://open-meteo.com/",
+      "label": "Lluvia modelada en cuencas aguas arriba (no es observación oficial ni alerta)",
+      "basins": [
+        {
+          "id": "alto_paraguay",
+          "name": "Cuenca alta del Río Paraguay (Pantanal)",
+          "points": [
+            {
+              "name": "C?ceres",
+              "lat": -16.07,
+              "lon": -57.68,
+              "daily": [
+                {
+                  "date": "2026-11-27",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-28",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-29",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-30",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-01",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-02",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-03",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-04",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-05",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-06",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-07",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-08",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-09",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-10",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-11",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-12",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-13",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-14",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-15",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-16",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-17",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-18",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-19",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-20",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-21",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-22",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-23",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-24",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-25",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-26",
+                  "mm": 1.5
+                }
+              ]
+            },
+            {
+              "name": "Corumbá",
+              "lat": -19.01,
+              "lon": -57.65,
+              "daily": [
+                {
+                  "date": "2026-11-27",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-28",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-29",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-30",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-01",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-02",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-03",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-04",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-05",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-06",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-07",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-08",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-09",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-10",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-11",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-12",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-13",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-14",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-15",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-16",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-17",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-18",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-19",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-20",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-21",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-22",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-23",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-24",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-25",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-26",
+                  "mm": 1.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "alto_parana",
+          "name": "Cuenca alta del Río Paraná (Brasil/Itaipú)",
+          "points": [
+            {
+              "name": "Foz do Igua?u",
+              "lat": -25.55,
+              "lon": -54.58,
+              "daily": [
+                {
+                  "date": "2026-11-27",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-28",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-29",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-30",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-01",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-02",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-03",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-04",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-05",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-06",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-07",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-08",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-09",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-10",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-11",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-12",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-13",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-14",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-15",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-16",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-17",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-18",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-19",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-20",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-21",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-22",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-23",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-24",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-25",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-26",
+                  "mm": 1.5
+                }
+              ]
+            },
+            {
+              "name": "Guairá",
+              "lat": -24.08,
+              "lon": -54.25,
+              "daily": [
+                {
+                  "date": "2026-11-27",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-28",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-29",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-11-30",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-01",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-02",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-03",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-04",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-05",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-06",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-07",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-08",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-09",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-10",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-11",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-12",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-13",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-14",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-15",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-16",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-17",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-18",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-19",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-20",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-21",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-22",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-23",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-24",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-25",
+                  "mm": 1.5
+                },
+                {
+                  "date": "2026-12-26",
+                  "mm": 1.5
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "official_links": [
+        {
+          "id": "dmh_publicaciones",
+          "label": "DMH · Publicaciones (precipitación diaria, monitoreo de cuencas, pronóstico hidrológico)",
+          "url": "https://www.meteorologia.gov.py/publicaciones/"
+        },
+        {
+          "id": "itaipu_hidrologia",
+          "label": "Itaipú · Hidrología y Boletín Hidrológico",
+          "url": "https://www.itaipu.gov.py/energia/embalse/hidrologia"
+        }
+      ]
+    }
   }
 }
