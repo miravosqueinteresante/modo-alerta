@@ -135,7 +135,7 @@ describe('BasinRainPanel', () => {
 describe('NewsPanel y NewsScreen', () => {
   it('news panel shows empty state and three headlines limit', () => {
     const empty = render(<NewsPanel items={[]} nowMs={FIXTURE_NOW_MS} onOpenFeed={() => {}} />)
-    expect(within(empty.container).getByText('SIN TITULARES')).toBeInTheDocument()
+    expect(within(empty.container as HTMLElement).getByText('SIN TITULARES')).toBeInTheDocument()
     empty.unmount()
 
     const onOpen = vi.fn()
