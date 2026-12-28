@@ -42,3 +42,29 @@ jobs:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+      - name: Run web unit tests
+        run: npm run test
+      - name: Build web app
+        run: npm run build
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit firefox
+      - name: Run web E2E tests
+        run: npm run test:e2e
+      - name: Verify committed web/dist matches build
+        working-directory: .
+        run: git diff --exit-code -- web/dist
