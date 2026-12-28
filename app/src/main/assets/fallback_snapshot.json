@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-27T20:15:42-03:00",
+  "generated_at": "2026-12-27T21:34:06-03:00",
   "timezone": "America/Asuncion",
   "locations": [
     {
       "id": "asuncion",
       "name": "Asunción",
       "department": "Capital",
+      "river_name": "Río Paraguay",
       "latitude": -25.28646,
       "longitude": -57.647,
       "river": {
@@ -49,136 +50,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 25.9,
-        "condition": "rain",
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 24.8,
+        "apparent_temperature_c": 29.6,
+        "relative_humidity_pct": 93.0,
+        "cloud_cover_pct": 100.0,
+        "precipitation_mm": 0.0,
+        "weather_code": 3,
+        "wind_speed_kmh": 6.7,
+        "condition": "cloudy",
         "hourly": [
-          {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 0.1,
-            "temperature_c": 26.3
-          },
           {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 55.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 57.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 59.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 63.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 24.7
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 66.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 0.3,
-            "temperature_c": 24.6
+            "temperature_c": 24.6,
+            "precipitation_probability_pct": 67.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 24.4
+            "temperature_c": 24.4,
+            "precipitation_probability_pct": 62.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.4
+            "temperature_c": 24.4,
+            "precipitation_probability_pct": 54.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 0.3,
-            "temperature_c": 24.4
+            "temperature_c": 24.4,
+            "precipitation_probability_pct": 47.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 2.0,
-            "temperature_c": 24.2
+            "temperature_c": 24.2,
+            "precipitation_probability_pct": 40.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 1.7,
-            "temperature_c": 24.4
+            "temperature_c": 24.4,
+            "precipitation_probability_pct": 34.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 1.4,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 33.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 0.5,
-            "temperature_c": 27.1
+            "temperature_c": 27.1,
+            "precipitation_probability_pct": 39.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 0.4,
-            "temperature_c": 28.6
+            "temperature_c": 28.6,
+            "precipitation_probability_pct": 50.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 30.8
+            "temperature_c": 30.8,
+            "precipitation_probability_pct": 59.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 31.7
+            "temperature_c": 31.7,
+            "precipitation_probability_pct": 65.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 31.0
+            "temperature_c": 31.0,
+            "precipitation_probability_pct": 70.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 0.6,
-            "temperature_c": 29.6
+            "temperature_c": 29.6,
+            "precipitation_probability_pct": 76.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 0.3,
-            "temperature_c": 28.0
+            "temperature_c": 28.0,
+            "precipitation_probability_pct": 85.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 3.8,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 94.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 2.2,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 98.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 93.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 82.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.6,
+            "precipitation_probability_pct": 71.0
           }
         ],
         "source": "Open-Meteo",
@@ -189,6 +221,7 @@
       "id": "concepcion",
       "name": "Concepción",
       "department": "Concepción",
+      "river_name": "Río Paraguay",
       "latitude": -23.39985,
       "longitude": -57.43236,
       "river": {
@@ -236,136 +269,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 25.2,
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 25.0,
+        "apparent_temperature_c": 30.8,
+        "relative_humidity_pct": 99.0,
+        "cloud_cover_pct": 99.0,
+        "precipitation_mm": 0.18,
+        "weather_code": 53,
+        "wind_speed_kmh": 5.5,
         "condition": "rain",
         "hourly": [
           {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 3.8,
-            "temperature_c": 25.3
-          },
-          {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 1.8,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 84.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 0.7,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 79.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 25.0
+            "temperature_c": 25.0,
+            "precipitation_probability_pct": 72.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 63.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 36.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 25.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 20.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 18.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 16.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.7
+            "temperature_c": 25.7,
+            "precipitation_probability_pct": 14.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 12.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 27.9
+            "temperature_c": 27.9,
+            "precipitation_probability_pct": 12.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 29.1
+            "temperature_c": 29.1,
+            "precipitation_probability_pct": 15.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 31.0
+            "temperature_c": 31.0,
+            "precipitation_probability_pct": 20.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 32.1
+            "temperature_c": 32.1,
+            "precipitation_probability_pct": 24.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 33.4
+            "temperature_c": 33.4,
+            "precipitation_probability_pct": 26.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 33.9
+            "temperature_c": 33.9,
+            "precipitation_probability_pct": 27.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 34.2
+            "temperature_c": 34.2,
+            "precipitation_probability_pct": 29.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 34.3
+            "temperature_c": 34.3,
+            "precipitation_probability_pct": 33.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 34.1
+            "temperature_c": 34.1,
+            "precipitation_probability_pct": 39.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 33.3
+            "temperature_c": 33.3,
+            "precipitation_probability_pct": 41.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 31.9
+            "temperature_c": 31.9,
+            "precipitation_probability_pct": 38.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 30.4
+            "temperature_c": 30.4,
+            "precipitation_probability_pct": 31.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 28.7,
+            "precipitation_probability_pct": 27.0
           }
         ],
         "source": "Open-Meteo",
@@ -376,6 +440,7 @@
       "id": "villeta",
       "name": "Villeta",
       "department": "Central",
+      "river_name": "Río Paraguay",
       "latitude": -25.50691,
       "longitude": -57.56633,
       "river": {
@@ -418,136 +483,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 27.0,
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 25.3,
+        "apparent_temperature_c": 29.6,
+        "relative_humidity_pct": 90.0,
+        "cloud_cover_pct": 100.0,
+        "precipitation_mm": 0.0,
+        "weather_code": 3,
+        "wind_speed_kmh": 9.7,
         "condition": "cloudy",
         "hourly": [
           {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 27.4
-          },
-          {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.8
+            "temperature_c": 25.8,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.0
+            "temperature_c": 25.0,
+            "precipitation_probability_pct": 54.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 56.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.0
+            "temperature_c": 25.0,
+            "precipitation_probability_pct": 57.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 57.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 56.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 55.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 0.8,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 53.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 24.7
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 0.5,
-            "temperature_c": 24.6
+            "temperature_c": 24.6,
+            "precipitation_probability_pct": 49.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 2.2,
-            "temperature_c": 24.6
+            "temperature_c": 24.6,
+            "precipitation_probability_pct": 46.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 1.2,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 44.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 0.6,
-            "temperature_c": 25.8
+            "temperature_c": 25.8,
+            "precipitation_probability_pct": 43.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 0.4,
-            "temperature_c": 27.4
+            "temperature_c": 27.4,
+            "precipitation_probability_pct": 46.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 0.4,
-            "temperature_c": 29.2
+            "temperature_c": 29.2,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 30.9
+            "temperature_c": 30.9,
+            "precipitation_probability_pct": 57.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 31.9
+            "temperature_c": 31.9,
+            "precipitation_probability_pct": 66.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 1.7,
-            "temperature_c": 28.5
+            "temperature_c": 28.5,
+            "precipitation_probability_pct": 76.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 2.8,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 84.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 1.0,
-            "temperature_c": 27.8
+            "temperature_c": 27.8,
+            "precipitation_probability_pct": 91.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 2.0,
-            "temperature_c": 26.1
+            "temperature_c": 26.1,
+            "precipitation_probability_pct": 95.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 1.6,
-            "temperature_c": 25.6
+            "temperature_c": 25.6,
+            "precipitation_probability_pct": 96.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.5,
-            "temperature_c": 25.7
+            "temperature_c": 25.7,
+            "precipitation_probability_pct": 90.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 80.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 69.0
           }
         ],
         "source": "Open-Meteo",
@@ -558,6 +654,7 @@
       "id": "pilar",
       "name": "Pilar",
       "department": "Ñeembucú",
+      "river_name": "Río Paraguay",
       "latitude": -26.85874,
       "longitude": -58.30639,
       "river": {
@@ -605,136 +702,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 27.5,
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 27.3,
+        "apparent_temperature_c": 30.4,
+        "relative_humidity_pct": 72.0,
+        "cloud_cover_pct": 96.0,
+        "precipitation_mm": 0.0,
+        "weather_code": 3,
+        "wind_speed_kmh": 11.4,
         "condition": "cloudy",
         "hourly": [
           {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 27.6
-          },
-          {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 27.4
+            "temperature_c": 27.4,
+            "precipitation_probability_pct": 14.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 27.1
+            "temperature_c": 27.1,
+            "precipitation_probability_pct": 17.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.7
+            "temperature_c": 26.7,
+            "precipitation_probability_pct": 24.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.5
+            "temperature_c": 26.5,
+            "precipitation_probability_pct": 33.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 1.0,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 41.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 4.5,
-            "temperature_c": 24.7
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 51.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 2.8,
-            "temperature_c": 24.1
+            "temperature_c": 24.1,
+            "precipitation_probability_pct": 59.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 3.1,
-            "temperature_c": 23.8
+            "temperature_c": 23.8,
+            "precipitation_probability_pct": 66.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 1.8,
-            "temperature_c": 23.6
+            "temperature_c": 23.6,
+            "precipitation_probability_pct": 73.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 7.0,
-            "temperature_c": 23.5
+            "temperature_c": 23.5,
+            "precipitation_probability_pct": 78.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 4.5,
-            "temperature_c": 23.7
+            "temperature_c": 23.7,
+            "precipitation_probability_pct": 82.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 3.4,
-            "temperature_c": 23.9
+            "temperature_c": 23.9,
+            "precipitation_probability_pct": 84.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 3.9,
-            "temperature_c": 24.7
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 86.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 1.2,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 87.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 1.2,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 88.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 88.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 28.5
+            "temperature_c": 28.5,
+            "precipitation_probability_pct": 88.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 29.8
+            "temperature_c": 29.8,
+            "precipitation_probability_pct": 87.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 30.2
+            "temperature_c": 30.2,
+            "precipitation_probability_pct": 88.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 7.4,
-            "temperature_c": 25.9
+            "temperature_c": 25.9,
+            "precipitation_probability_pct": 92.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 3.3,
-            "temperature_c": 25.9
+            "temperature_c": 25.9,
+            "precipitation_probability_pct": 97.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 2.4,
-            "temperature_c": 25.6
+            "temperature_c": 25.6,
+            "precipitation_probability_pct": 98.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 25.5
+            "temperature_c": 25.5,
+            "precipitation_probability_pct": 93.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 85.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.0,
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 76.0
           }
         ],
         "source": "Open-Meteo",
@@ -745,6 +873,7 @@
       "id": "encarnacion",
       "name": "Encarnación",
       "department": "Itapúa",
+      "river_name": "Río Paraná",
       "latitude": -27.33176,
       "longitude": -55.86662,
       "river": {
@@ -792,136 +921,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 27.6,
-        "condition": "cloudy",
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 27.0,
+        "apparent_temperature_c": 30.2,
+        "relative_humidity_pct": 74.0,
+        "cloud_cover_pct": 26.0,
+        "precipitation_mm": 0.0,
+        "weather_code": 1,
+        "wind_speed_kmh": 12.2,
+        "condition": "clear",
         "hourly": [
-          {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 0.0,
-            "temperature_c": 27.8
-          },
           {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 27.3
+            "temperature_c": 27.3,
+            "precipitation_probability_pct": 0.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.7
+            "temperature_c": 26.7,
+            "precipitation_probability_pct": 0.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.2
+            "temperature_c": 26.2,
+            "precipitation_probability_pct": 7.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.7
+            "temperature_c": 25.7,
+            "precipitation_probability_pct": 14.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 15.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.0
+            "temperature_c": 25.0,
+            "precipitation_probability_pct": 15.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 16.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.7
+            "temperature_c": 24.7,
+            "precipitation_probability_pct": 17.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 20.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 24.9
+            "temperature_c": 24.9,
+            "precipitation_probability_pct": 25.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 36.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 50.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 26.8
+            "temperature_c": 26.8,
+            "precipitation_probability_pct": 63.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 28.2
+            "temperature_c": 28.2,
+            "precipitation_probability_pct": 74.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 27.6
+            "temperature_c": 27.6,
+            "precipitation_probability_pct": 83.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.9,
-            "temperature_c": 26.9
+            "temperature_c": 26.9,
+            "precipitation_probability_pct": 90.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 2.2,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 94.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 1.9,
-            "temperature_c": 26.2
+            "temperature_c": 26.2,
+            "precipitation_probability_pct": 96.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 0.5,
-            "temperature_c": 27.2
+            "temperature_c": 27.2,
+            "precipitation_probability_pct": 98.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 5.6,
-            "temperature_c": 26.5
+            "temperature_c": 26.5,
+            "precipitation_probability_pct": 99.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 4.5,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 100.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 1.1,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 100.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.4,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 99.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 0.3,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 97.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.1,
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 92.0
           }
         ],
         "source": "Open-Meteo",
@@ -932,6 +1092,7 @@
       "id": "ciudad_del_este",
       "name": "Ciudad del Este",
       "department": "Alto Paraná",
+      "river_name": "Río Paraná",
       "latitude": -25.5036,
       "longitude": -54.65067,
       "river": {
@@ -979,136 +1140,167 @@
         ]
       },
       "weather": {
-        "modeled_at": "2026-12-27T20:15:00-03:00",
-        "valid_from": "2026-12-27T20:00:00-03:00",
-        "valid_until": "2026-12-28T20:00:00-03:00",
-        "temperature_c": 24.4,
-        "condition": "storm",
+        "modeled_at": "2026-12-27T21:30:00-03:00",
+        "valid_from": "2026-12-27T21:00:00-03:00",
+        "valid_until": "2026-12-28T21:00:00-03:00",
+        "temperature_c": 24.5,
+        "apparent_temperature_c": 30.3,
+        "relative_humidity_pct": 96.0,
+        "cloud_cover_pct": 100.0,
+        "precipitation_mm": 0.28,
+        "weather_code": 55,
+        "wind_speed_kmh": 1.2,
+        "condition": "rain",
         "hourly": [
-          {
-            "time": "2026-12-27T20:00:00-03:00",
-            "precipitation_mm": 2.7,
-            "temperature_c": 24.6
-          },
           {
             "time": "2026-12-27T21:00:00-03:00",
             "precipitation_mm": 3.3,
-            "temperature_c": 24.3
+            "temperature_c": 24.3,
+            "precipitation_probability_pct": 92.0
           },
           {
             "time": "2026-12-27T22:00:00-03:00",
             "precipitation_mm": 1.1,
-            "temperature_c": 24.8
+            "temperature_c": 24.8,
+            "precipitation_probability_pct": 90.0
           },
           {
             "time": "2026-12-27T23:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 86.0
           },
           {
             "time": "2026-12-28T00:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 25.0
+            "temperature_c": 25.0,
+            "precipitation_probability_pct": 78.0
           },
           {
             "time": "2026-12-28T01:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 25.1
+            "temperature_c": 25.1,
+            "precipitation_probability_pct": 65.0
           },
           {
             "time": "2026-12-28T02:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 25.2
+            "temperature_c": 25.2,
+            "precipitation_probability_pct": 48.0
           },
           {
             "time": "2026-12-28T03:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.3
+            "temperature_c": 25.3,
+            "precipitation_probability_pct": 35.0
           },
           {
             "time": "2026-12-28T04:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.5
+            "temperature_c": 25.5,
+            "precipitation_probability_pct": 26.0
           },
           {
             "time": "2026-12-28T05:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.5
+            "temperature_c": 25.5,
+            "precipitation_probability_pct": 20.0
           },
           {
             "time": "2026-12-28T06:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.4
+            "temperature_c": 25.4,
+            "precipitation_probability_pct": 18.0
           },
           {
             "time": "2026-12-28T07:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 25.7
+            "temperature_c": 25.7,
+            "precipitation_probability_pct": 22.0
           },
           {
             "time": "2026-12-28T08:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.3
+            "temperature_c": 26.3,
+            "precipitation_probability_pct": 30.0
           },
           {
             "time": "2026-12-28T09:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 37.0
           },
           {
             "time": "2026-12-28T10:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 27.5
+            "temperature_c": 27.5,
+            "precipitation_probability_pct": 40.0
           },
           {
             "time": "2026-12-28T11:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 29.2
+            "temperature_c": 29.2,
+            "precipitation_probability_pct": 42.0
           },
           {
             "time": "2026-12-28T12:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 29.3
+            "temperature_c": 29.3,
+            "precipitation_probability_pct": 45.0
           },
           {
             "time": "2026-12-28T13:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 29.7
+            "temperature_c": 29.7,
+            "precipitation_probability_pct": 52.0
           },
           {
             "time": "2026-12-28T14:00:00-03:00",
             "precipitation_mm": 0.1,
-            "temperature_c": 30.3
+            "temperature_c": 30.3,
+            "precipitation_probability_pct": 61.0
           },
           {
             "time": "2026-12-28T15:00:00-03:00",
             "precipitation_mm": 0.0,
-            "temperature_c": 31.2
+            "temperature_c": 31.2,
+            "precipitation_probability_pct": 69.0
           },
           {
             "time": "2026-12-28T16:00:00-03:00",
             "precipitation_mm": 0.8,
-            "temperature_c": 28.8
+            "temperature_c": 28.8,
+            "precipitation_probability_pct": 76.0
           },
           {
             "time": "2026-12-28T17:00:00-03:00",
             "precipitation_mm": 0.2,
-            "temperature_c": 29.0
+            "temperature_c": 29.0,
+            "precipitation_probability_pct": 82.0
           },
           {
             "time": "2026-12-28T18:00:00-03:00",
             "precipitation_mm": 0.8,
-            "temperature_c": 28.2
+            "temperature_c": 28.2,
+            "precipitation_probability_pct": 84.0
           },
           {
             "time": "2026-12-28T19:00:00-03:00",
             "precipitation_mm": 0.3,
-            "temperature_c": 26.6
+            "temperature_c": 26.6,
+            "precipitation_probability_pct": 79.0
           },
           {
             "time": "2026-12-28T20:00:00-03:00",
             "precipitation_mm": 4.2,
-            "temperature_c": 23.3
+            "temperature_c": 23.3,
+            "precipitation_probability_pct": 69.0
+          },
+          {
+            "time": "2026-12-28T21:00:00-03:00",
+            "precipitation_mm": 0.3,
+            "temperature_c": 23.6,
+            "precipitation_probability_pct": 61.0
           }
         ],
         "source": "Open-Meteo",
@@ -1117,7 +1309,7 @@
     }
   ],
   "news": {
-    "generated_at": "2026-12-27T20:15:42-03:00",
+    "generated_at": "2026-12-27T21:34:06-03:00",
     "items": [
       {
         "id": "51fcb644ab95",

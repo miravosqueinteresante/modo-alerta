@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -316,28 +317,20 @@ private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
         accent = ModoAlertaColors.Orange,
         warningStripe = warning,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = riverDisplayName(location).uppercase(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ModoAlertaColors.InkMuted,
-                )
-                Text(
-                    text = (river?.station ?: location.name).uppercase(),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = ModoAlertaColors.Ink,
-                )
-            }
-            StatusChip(
-                status = level?.status,
-                label = if (withoutOfficialStatus) "Sin estado oficial" else null,
-            )
-        }
+        Text(
+            text = riverDisplayName(location).uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.InkMuted,
+        )
+        Text(
+            text = (river?.station ?: location.name).uppercase(),
+            style = MaterialTheme.typography.titleLarge,
+            color = ModoAlertaColors.Ink,
+        )
+        StatusChip(
+            status = level?.status,
+            label = if (withoutOfficialStatus) "Sin estado oficial" else null,
+        )
         if (river == null) {
             Text(
                 text = "SIN DATO",
@@ -392,45 +385,33 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
             )
             return@HudPanel
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = formatTemp(weather.temperatureC),
-                style = MaterialTheme.typography.displayMedium,
-                color = ModoAlertaColors.Ink,
-            )
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+        val stacked = LocalDensity.current.fontScale > 1.3f
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = formatTemp(weather.temperatureC),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = ModoAlertaColors.Ink,
+                )
+                WeatherConditionBlock(weather)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Text(
-                    text = weatherConditionLabel(weather).uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ModoAlertaColors.InkMuted,
+                    text = formatTemp(weather.temperatureC),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = ModoAlertaColors.Ink,
                 )
-                rainNowLabel(weather)?.let { label ->
-                    val raining = (weather.precipitationMm ?: 0.0) > 0.05
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(if (raining) ModoAlertaColors.Cyan else ModoAlertaColors.InkMuted),
-                        )
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = ModoAlertaColors.Ink,
-                        )
-                    }
-                }
+                WeatherConditionBlock(
+                    weather = weather,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = 6.dp),
+                )
             }
         }
         if (isForecastExpired(weather, nowMillis)) {
@@ -444,79 +425,141 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
         val cloudCover = weather.cloudCoverPct
         val probability3h = rainProbabilityNext3h(weather, nowMillis)
         val probability24h = rainProbabilityNext24h(weather, nowMillis)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            BarMetric(
-                label = "HUMEDAD",
-                value = formatPercent(humidity),
-                fraction = (humidity ?: 0.0) / 100.0,
-                modifier = Modifier.weight(1f),
-            )
-            BarMetric(
-                label = "NUBOSIDAD",
-                value = formatPercent(cloudCover),
-                fraction = (cloudCover ?: 0.0) / 100.0,
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            BarMetric(
-                label = "PROB. LLUVIA 3 H",
-                value = formatPercent(probability3h),
-                fraction = (probability3h ?: 0.0) / 100.0,
-                modifier = Modifier.weight(1f),
-            )
-            BarMetric(
-                label = "PROB. LLUVIA 24 H",
-                value = formatPercent(probability24h),
-                fraction = (probability24h ?: 0.0) / 100.0,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                BarMetric(
+                    label = "HUMEDAD",
+                    value = formatPercent(humidity),
+                    fraction = (humidity ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                BarMetric(
+                    label = "NUBOSIDAD",
+                    value = formatPercent(cloudCover),
+                    fraction = (cloudCover ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+        )
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                BarMetric(
+                    label = "PROB. LLUVIA 3 H",
+                    value = formatPercent(probability3h),
+                    fraction = (probability3h ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                BarMetric(
+                    label = "PROB. LLUVIA 24 H",
+                    value = formatPercent(probability24h),
+                    fraction = (probability24h ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+        )
         val rain3 = rainNext3h(weather, nowMillis)
         val rain24 = rainNext24h(weather, nowMillis)
         BarMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
         BarMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MetricCell(
-                label = "MÁX",
-                value = formatTemp(tempMax24h(weather, nowMillis)),
-                modifier = Modifier.weight(1f),
-            )
-            MetricCell(
-                label = "MÍN",
-                value = formatTemp(tempMin24h(weather, nowMillis)),
-                modifier = Modifier.weight(1f),
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MetricCell(
-                label = "SENSACIÓN",
-                value = formatTemp(weather.apparentTemperatureC),
-                modifier = Modifier.weight(1f),
-            )
-            MetricCell(
-                label = "VIENTO",
-                value = formatWind(weather.windSpeedKmh),
-                modifier = Modifier.weight(1f),
-            )
-        }
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                MetricCell(
+                    label = "MÁX",
+                    value = formatTemp(tempMax24h(weather, nowMillis)),
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                MetricCell(
+                    label = "MÍN",
+                    value = formatTemp(tempMin24h(weather, nowMillis)),
+                    modifier = modifier,
+                )
+            },
+        )
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                MetricCell(
+                    label = "SENSACIÓN",
+                    value = formatTemp(weather.apparentTemperatureC),
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                MetricCell(
+                    label = "VIENTO",
+                    value = formatWind(weather.windSpeedKmh),
+                    modifier = modifier,
+                )
+            },
+        )
         Text(
             text = "MODELADO ${formatDateTime(weather.modeledAt)} · OPEN-METEO",
             style = MaterialTheme.typography.labelSmall,
             color = ModoAlertaColors.InkMuted,
         )
+    }
+}
+
+@Composable
+private fun WeatherConditionBlock(weather: WeatherInfo, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+            text = weatherConditionLabel(weather).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = ModoAlertaColors.InkMuted,
+        )
+        rainNowLabel(weather)?.let { label ->
+            val raining = (weather.precipitationMm ?: 0.0) > 0.05
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(if (raining) ModoAlertaColors.Cyan else ModoAlertaColors.InkMuted),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.Ink,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResponsivePair(
+    stacked: Boolean,
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit,
+) {
+    if (stacked) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            first(Modifier.fillMaxWidth())
+            second(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            first(Modifier.weight(1f))
+            second(Modifier.weight(1f))
+        }
     }
 }
 

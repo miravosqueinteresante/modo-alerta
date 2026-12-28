@@ -116,17 +116,20 @@ fun HudPanel(
                 text = label.uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = accent,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             if (warningStripe) {
-                HazardStripe(color = accent)
                 Spacer(Modifier.width(8.dp))
+                HazardStripe(color = accent)
             }
             if (index != null) {
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = index,
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

@@ -82,7 +82,6 @@ fun RiverMilestoneChart(
 
     val station = river?.station ?: "la estación"
     val description = buildDescription(station, data)
-    val summary = buildSummary(data)
     val context = LocalContext.current
     val animationsEnabled = remember(context) {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
@@ -104,6 +103,8 @@ fun RiverMilestoneChart(
 
     val textMeasurer = rememberTextMeasurer()
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 2f)
+    val compactLabels = fontScale > 1.3f
+    val summary = buildSummary(data, multiline = fontScale > 1.4f)
     val valueStyle = MaterialTheme.typography.labelSmall.copy(
         color = ModoAlertaColors.Ink,
         fontWeight = FontWeight.Medium,
@@ -114,11 +115,11 @@ fun RiverMilestoneChart(
     val ringColor = statusColor(river?.level?.status)
 
     // Keep the plot area stable (138 dp) while making room for larger labels at 200 % font scale.
-    val chartHeight = (210f + 102f * (fontScale - 1f)).dp
-    val leftPad = (46f + 26f * (fontScale - 1f)).dp
+    // At large scales the dates move to the multiline summary, so less bottom padding is needed.
+    val chartHeight = (210f + (if (compactLabels) 68f else 102f) * (fontScale - 1f)).dp
     val rightPad = (18f + 10f * (fontScale - 1f)).dp
     val topPad = (34f + 56f * (fontScale - 1f)).dp
-    val bottomPad = (38f + 46f * (fontScale - 1f)).dp
+    val bottomPad = (38f + (if (compactLabels) 12f else 46f) * (fontScale - 1f)).dp
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -126,7 +127,7 @@ fun RiverMilestoneChart(
     ) {
         val overview = data.overview
         if (overview != null) {
-            HistoricalRangeRail(overview = overview, station = station)
+            HistoricalRangeRail(overview = overview, station = station, stackedLabels = compactLabels)
         }
 
         Canvas(
@@ -135,13 +136,22 @@ fun RiverMilestoneChart(
                 .height(chartHeight)
                 .semantics { contentDescription = description },
         ) {
-            val left = leftPad.toPx()
             val right = rightPad.toPx()
             val top = topPad.toPx()
             val bottom = bottomPad.toPx()
+            val detail = data.detailPoints
+
+            val axisLabels = (0..3).map { lineIndex ->
+                val value = data.yMax - data.rangeM * lineIndex / 3.0
+                String.format(Locale.US, "%.1f", value).replace('.', ',') + " m"
+            }
+            // Reserve exactly the space needed by the widest Y-axis tick so plot labels never collide with it.
+            val widestAxis = axisLabels.maxOf { label ->
+                textMeasurer.measure(label, style = axisStyle).size.width
+            }
+            val left = widestAxis + 10.dp.toPx()
             val chartWidth = size.width - left - right
             val chartHeightPx = size.height - top - bottom
-            val detail = data.detailPoints
 
             fun yFor(value: Double): Float =
                 top + ((data.yMax - value) / data.rangeM).toFloat() * chartHeightPx
@@ -161,8 +171,7 @@ fun RiverMilestoneChart(
                     end = Offset(size.width - right, y),
                     strokeWidth = 1.dp.toPx(),
                 )
-                val axisLabel = String.format(Locale.US, "%.1f", value).replace('.', ',') + " m"
-                val measured = textMeasurer.measure(axisLabel, style = axisStyle)
+                val measured = textMeasurer.measure(axisLabels[lineIndex], style = axisStyle)
                 drawText(
                     textLayoutResult = measured,
                     topLeft = Offset(
@@ -241,26 +250,29 @@ fun RiverMilestoneChart(
                     style = if (point.isCurrent) currentValueStyle else valueStyle,
                 )
             }
-            val dateLayouts = detail.map { point -> textMeasurer.measure(point.dateLabel, style = dateStyle) }
-
             drawCollisionAwareLabels(
                 coordinates = coordinates,
                 layouts = valueLayouts,
                 above = true,
-                width = size.width,
+                minX = left,
+                maxX = size.width - right,
                 height = size.height,
                 labelGap = labelGap,
                 verticalOffset = 12.dp.toPx(),
             )
-            drawCollisionAwareLabels(
-                coordinates = coordinates,
-                layouts = dateLayouts,
-                above = false,
-                width = size.width,
-                height = size.height,
-                labelGap = labelGap,
-                verticalOffset = 10.dp.toPx(),
-            )
+            if (!compactLabels) {
+                val dateLayouts = detail.map { point -> textMeasurer.measure(point.dateLabel, style = dateStyle) }
+                drawCollisionAwareLabels(
+                    coordinates = coordinates,
+                    layouts = dateLayouts,
+                    above = false,
+                    minX = left,
+                    maxX = size.width - right,
+                    height = size.height,
+                    labelGap = labelGap,
+                    verticalOffset = 10.dp.toPx(),
+                )
+            }
         }
 
         Text(
@@ -273,7 +285,11 @@ fun RiverMilestoneChart(
 }
 
 @Composable
-private fun HistoricalRangeRail(overview: RiverChartOverview, station: String) {
+private fun HistoricalRangeRail(
+    overview: RiverChartOverview,
+    station: String,
+    stackedLabels: Boolean,
+) {
     val fractionPct = (overview.currentFraction * 100.0).roundToInt().coerceIn(0, 100)
     val description =
         "Rango histórico de $station: ${rangePointLabel(overview.minPoint)}; " +
@@ -322,23 +338,38 @@ private fun HistoricalRangeRail(overview: RiverChartOverview, station: String) {
             drawCircle(color = ModoAlertaColors.BgPanel, radius = 5.dp.toPx(), center = marker)
             drawCircle(color = ModoAlertaColors.Orange, radius = 4.5.dp.toPx(), center = marker)
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = rangePointLabel(overview.minPoint),
-                style = MaterialTheme.typography.labelSmall,
-                color = ModoAlertaColors.InkMuted,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = rangePointLabel(overview.maxPoint),
-                style = MaterialTheme.typography.labelSmall,
-                color = ModoAlertaColors.InkMuted,
-                modifier = Modifier.weight(1f),
-                textAlign = TextAlign.End,
-            )
+        if (stackedLabels) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = rangePointLabel(overview.minPoint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+                Text(
+                    text = rangePointLabel(overview.maxPoint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = rangePointLabel(overview.minPoint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = rangePointLabel(overview.maxPoint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.End,
+                )
+            }
         }
     }
 }
@@ -347,7 +378,8 @@ private fun DrawScope.drawCollisionAwareLabels(
     coordinates: List<Offset>,
     layouts: List<TextLayoutResult>,
     above: Boolean,
-    width: Float,
+    minX: Float,
+    maxX: Float,
     height: Float,
     labelGap: Float,
     verticalOffset: Float,
@@ -355,7 +387,9 @@ private fun DrawScope.drawCollisionAwareLabels(
     val rowRight = floatArrayOf(Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY)
     coordinates.forEachIndexed { index, center ->
         val layout = layouts[index]
-        val xLeft = (center.x - layout.size.width / 2f).coerceIn(0f, (width - layout.size.width).coerceAtLeast(0f))
+        // Keep labels inside the plot area so they never overlap the Y-axis ticks.
+        val maxLeft = (maxX - layout.size.width).coerceAtLeast(minX)
+        val xLeft = (center.x - layout.size.width / 2f).coerceIn(minX, maxLeft)
         val row = when {
             xLeft >= rowRight[0] + labelGap -> 0
             xLeft >= rowRight[1] + labelGap -> 1
@@ -369,6 +403,16 @@ private fun DrawScope.drawCollisionAwareLabels(
             center.y + verticalOffset + rowOffset
         }
         val top = rawTop.coerceIn(0f, (height - layout.size.height).coerceAtLeast(0f))
+        // Subtle plate keeps labels readable when the line passes behind them.
+        val platePad = 1.5.dp.toPx()
+        drawRect(
+            color = ModoAlertaColors.BgPanel.copy(alpha = 0.86f),
+            topLeft = Offset(xLeft - platePad, top - platePad),
+            size = androidx.compose.ui.geometry.Size(
+                width = layout.size.width + platePad * 2f,
+                height = layout.size.height + platePad * 2f,
+            ),
+        )
         drawText(textLayoutResult = layout, topLeft = Offset(xLeft, top))
     }
 }
@@ -392,7 +436,7 @@ private fun buildDescription(station: String, data: RiverChartData): String {
     return "Perfil de altura de $station: $points"
 }
 
-private fun buildSummary(data: RiverChartData): String =
-    data.points.joinToString("  ·  ") { point ->
+private fun buildSummary(data: RiverChartData, multiline: Boolean = false): String =
+    data.points.joinToString(if (multiline) "\n" else "  ·  ") { point ->
         "${point.label} ${formatChartValue(point.valueM)} (${point.dateLabel})"
     }
