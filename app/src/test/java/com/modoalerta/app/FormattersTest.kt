@@ -1,8 +1,22 @@
 package com.modoalerta.app
 
+import com.modoalerta.app.data.DailyRain
+import com.modoalerta.app.data.ForecastInfo
 import com.modoalerta.app.data.HourlyWeather
+import com.modoalerta.app.data.RainBasin
+import com.modoalerta.app.data.RainPoint
+import com.modoalerta.app.data.SheltersInfo
 import com.modoalerta.app.data.WeatherInfo
+import com.modoalerta.app.ui.basinAverageLastDays
 import com.modoalerta.app.ui.conditionLabel
+import com.modoalerta.app.ui.formatCount
+import com.modoalerta.app.ui.formatMeterRange
+import com.modoalerta.app.ui.formatPeakWindow
+import com.modoalerta.app.ui.formatUncertainty
+import com.modoalerta.app.ui.isForecastExpired
+import com.modoalerta.app.ui.isOfficialForecastExpired
+import com.modoalerta.app.ui.isShelterDirectoryExpired
+import com.modoalerta.app.ui.thresholdRelation
 import com.modoalerta.app.ui.formatAge
 import com.modoalerta.app.ui.formatDate
 import com.modoalerta.app.ui.formatLevel
@@ -210,6 +224,64 @@ class FormattersTest {
         )
         val now = millis("2026-12-27T17:30:00-03:00")
         assertNull(rainProbabilityNext3h(weather(entries), now))
+    }
+
+    @Test
+    fun `threshold relation formats meters above or missing`() {
+        assertEquals("1,17 m sobre", thresholdRelation(9.17, 8.0))
+        assertEquals("faltan 0,13 m", thresholdRelation(9.37, 9.5))
+        assertEquals("en el umbral", thresholdRelation(9.0, 9.0))
+        assertEquals("Sin dato", thresholdRelation(null, 8.0))
+        assertEquals("Sin dato", thresholdRelation(9.0, null))
+    }
+
+    @Test
+    fun `forecast and meter helper formatters`() {
+        assertEquals("9,50–9,70 m", formatMeterRange(9.5, 9.7))
+        assertEquals("9,80 m", formatMeterRange(9.8, 9.8))
+        assertEquals("Sin dato", formatMeterRange(null, 9.8))
+        assertEquals("26/12–05/01", formatPeakWindow("2026-12-26", "2027-01-05"))
+        assertEquals("28/12", formatPeakWindow("2026-12-28", "2026-12-28"))
+        assertNull(formatPeakWindow(null, null))
+        assertEquals("±0,20 m", formatUncertainty(0.2))
+        assertNull(formatUncertainty(null))
+        assertEquals("1.100", formatCount(1100))
+        assertEquals("Sin dato", formatCount(null))
+    }
+
+    @Test
+    fun `forecast and shelter directory expire by date`() {
+        val forecast = ForecastInfo(validoHasta = "2027-01-05")
+        val now = millis("2026-12-28T14:00:00-03:00")
+        assertFalse(isOfficialForecastExpired(forecast, now))
+        assertTrue(isOfficialForecastExpired(forecast, millis("2027-01-06T00:01:00-03:00")))
+        assertTrue(isOfficialForecastExpired(null, now))
+        val shelters = SheltersInfo(validUntil = "2026-12-30T23:59:59-03:00")
+        assertFalse(isShelterDirectoryExpired(shelters, now))
+        assertTrue(isShelterDirectoryExpired(shelters, millis("2026-12-31T00:00:01-03:00")))
+        assertTrue(isShelterDirectoryExpired(null, now))
+    }
+
+    @Test
+    fun `basin average last days computes simple average across proxy points`() {
+        fun point(name: String, values: List<Double>) = RainPoint(
+            name = name,
+            daily = values.mapIndexed { index, mm ->
+                DailyRain(date = "2026-11-" + "%02d".format(1 + index), mm = mm)
+            },
+        )
+        val basin = RainBasin(
+            id = "alto_paraguay",
+            name = "Cuenca alta",
+            points = listOf(
+                point("A", listOf(1.0, 2.0, 3.0, 4.0)),
+                point("B", listOf(2.0, 2.0, 2.0, 2.0)),
+            ),
+        )
+        assertEquals(5.5, basinAverageLastDays(basin, 2)!!, 0.001)
+        assertEquals(9.0, basinAverageLastDays(basin, 4)!!, 0.001)
+        assertNull(basinAverageLastDays(basin, 5))
+        assertNull(basinAverageLastDays(RainBasin(points = emptyList()), 2))
     }
 
     @Test

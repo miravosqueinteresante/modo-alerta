@@ -1,0 +1,35 @@
+{
+  "organismo": "DMH",
+  "titulo": "Pronóstico Hidrológico · Mesa Técnica Hidrometeorológica",
+  "emitido_en": "2026-12-23",
+  "valido_hasta": "2027-01-05",
+  "fuente_url": "https://meteorologia.gov.py/2026/12/mesa-tecnica-hidrometeorologica",
+  "verified_at": "2026-12-28",
+  "nota": "Pronóstico oficial de DMH difundido por la Mesa Técnica Hidrometeorológica. No es una alerta ni un pronóstico propio. Puede actualizarse; consultá el boletín vigente.",
+  "estaciones": [
+    {
+      "location_id": "asuncion",
+      "min_m": 9.50,
+      "max_m": 9.70,
+      "pico_desde": "2026-12-26",
+      "pico_hasta": "2027-01-05",
+      "incertidumbre_m": 0.20
+    },
+    {
+      "location_id": "concepcion",
+      "min_m": 9.80,
+      "max_m": 9.80,
+      "pico_desde": "2026-12-26",
+      "pico_hasta": "2027-01-05",
+      "incertidumbre_m": 0.20
+    },
+    {
+      "location_id": "pilar",
+      "min_m": 9.70,
+      "max_m": 9.70,
+      "pico_desde": "2026-12-26",
+      "pico_hasta": "2027-01-05",
+      "incertidumbre_m": 0.20
+    }
+  ]
+}

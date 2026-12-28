@@ -80,6 +80,10 @@ class HomeViewModel(
         updateContent { it.copy(showSources = show) }
     }
 
+    fun setShowCrisis(show: Boolean) {
+        updateContent { it.copy(showCrisis = show) }
+    }
+
     private fun updateContent(transform: (HomeUiState.Content) -> HomeUiState.Content) {
         val current = _state.value as? HomeUiState.Content ?: return
         _state.value = transform(current)

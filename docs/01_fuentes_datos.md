@@ -201,3 +201,19 @@ Nunca se calcula tendencia restando niveles de SIAGUAPY ni de dos snapshots.
 - Feeds RSS: ver tabla en §2.8
 
 > Verificación directa realizada el 27/12/2026. Las páginas y formatos pueden cambiar; el pipeline falla de forma visible (fail-closed) y conserva el último snapshot válido. Los selectores exactos quedan congelados en `scripts/tests/fixtures/` al implementar M2.
+
+---
+
+## 7. Fuentes del Centro de Crisis (v1.3.0, verificado 27–28/12/2026)
+
+| Dato | Fuente | Formato / extracción | Frecuencia / vigencia | Notas |
+|---|---|---|---|---|
+| **Pronóstico oficial del río** | DMH · Mesa Técnica Hidrometeorológica (23/12/2026) · PDF “Informe Hidrometeorológico Conjunto” (21/12/2026, actualización semanal) | Curado en `scripts/data/forecast_dmh.json`; sin API | Documento fechado; `valido_hasta` 05/01/2027 | Se muestra un solo documento oficial con fuente/fecha. El PDF del 21/12 trae otra tabla (Asunción 9,84–9,97 ±20 cm); no se mezclan cifras. |
+| **Umbrales por estación** | SIAGUAPY `historico-datos/<id>/<slug>` (fuente ANNP/DMH-DINAC) | HTML parseado en `scripts/sources/siaguapy_thresholds.py` | Se consulta en cada snapshot | Asunción 4,5/5,5/8,0; Concepción 6,0/7,0/8,0; Villeta 5,5/7,5/8,0; Pilar 8,0/9,0/9,5 m. Encarnación/CdE no tienen. |
+| **Teléfonos de emergencia** | Poder Judicial/MSPBS, CBVP, MSPBS, SEN, municipalidades | Lista estática curada `scripts/data/emergency_contacts.json` | Verificada 27/12/2026; revisar periódicamente | 911/132/141 gratuitos y verificados; 131 no se muestra (ambiguo). SEN institucional; Encarnación COE; Pilar WhatsApp; centrales municipales parciales. |
+| **Refugios** | Municipalidad de Asunción · Portal Municipal de Emergencia `/api/refugios`; referencias Pilar/Encarnación/OPS; prensa para contexto | `scripts/curate_shelters.py` → `scripts/data/shelters.json` sin PII; no se ejecuta en runtime | Corte 28/12/2026; `valid_until` +48 h | 173 refugios, 3 con coordenadas, 89 con capacidad prevista, 166 con familias reportadas al 28/12, 120 con enlace Maps. Ocupación/estado: sin dato oficial. |
+| **Rutas y servicios** | MOPC Estado de las Rutas; ANDE; ESSAP; Asunción; Encarnación | Enlaces curados `scripts/data/crisis_links.json`; eventos manuales opcionales con vigencia | Sin feed confiable en tiempo real | MOPC: PDFs irregulares en Drive (último 24/12 al 27/12); ANDE bloqueado por Radware; ESSAP mapa ciudadano no oficial; Encarnación API ciudadana sin verificar. |
+| **Alertas oficiales** | DMH `/avisos` (HTML dinámico), Boletín Especial, SEN Lluvias y ríos, SATSEN | Parser aislado `scripts/sources/dmh_aviso.py` (activo / sin aviso); enlaces fijos | Se consulta en cada snapshot; si falla no se publica aviso | SATSEN no tiene API pública (app/SMS); no se scrapea. |
+| **Guía de acción** | MSPBS/DGVS (10/06/2026 y 20/10/2026), OPS/OMS, AFE | `scripts/data/guidance.json` (snapshot + respaldo) | Estática | Cortar luz solo sin tocar agua; hervir 5 min/clorar; botas y guantes; dengue; cables caídos. |
+| **Lluvia en cuencas** | Open-Meteo `daily=precipitation_sum`, `past_days=31` en 6 puntos proxy (Cáceres, Corumbá, Porto Murtinho; Foz do Iguaçu, Guaíra, Porto Primavera) | `scripts/sources/basin_rain.py`; la app calcula 7/14/30 días (promedio de puntos) | Cada snapshot | Modelado, no observación oficial. Enlaces a DMH Publicaciones e Itaipú. Yrato/INMET/ANA/SENAMHI quedan para fase posterior. |
+| **Medio HOY** | Portada `https://www.hoy.com.py/` + metadatos de nota | `scripts/sources/hoy_news.py` (máx. 6 candidatos); RSS y sitemap están congelados en 2023 | Cada snapshot | `robots.txt` permite `/`; allowlist `www.hoy.com.py`; se mantiene tope 8 titulares y 2 por fuente. |

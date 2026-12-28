@@ -127,9 +127,21 @@ def item_id(source_name: str, url: str) -> str:
     return hashlib.sha1(f"{source_name}|{url}".encode("utf-8")).hexdigest()[:12]
 
 
+def strip_trailing_xml_junk(xml_text: str) -> str:
+    """Drop trailing HTML/comments some WordPress caches append after </rss>."""
+    if not isinstance(xml_text, str):
+        return xml_text
+    for closing in ("</rss>", "</feed>"):
+        index = xml_text.rfind(closing)
+        if index != -1:
+            return xml_text[: index + len(closing)]
+    return xml_text
+
+
 def parse_feed(xml_text: str, source: dict) -> list[dict]:
     if not isinstance(xml_text, str) or not xml_text.strip():
         raise FeedParseError("Feed vacío")
+    xml_text = strip_trailing_xml_junk(xml_text)
     try:
         root = DefusedET.fromstring(
             xml_text, forbid_dtd=True, forbid_entities=True, forbid_external=True

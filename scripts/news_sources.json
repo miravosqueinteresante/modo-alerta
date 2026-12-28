@@ -21,6 +21,13 @@
       "allowed_hosts": ["www.latribuna.com.py"]
     }
   ],
+  "hoy": {
+    "enabled": true,
+    "name": "HOY",
+    "homepage": "https://www.hoy.com.py/",
+    "allowed_hosts": ["www.hoy.com.py"],
+    "note": "El RSS y el sitemap de HOY están congelados en 2023; se usa la portada HTML y metadatos de notas recientes (máx. 6 candidatos)."
+  },
   "keywords": [
     "crecida",
     "inundacion",

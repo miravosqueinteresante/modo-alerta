@@ -11,6 +11,7 @@ object NewsUrl {
         "www.lanacion.com.py",
         "www.npy.com.py",
         "www.latribuna.com.py",
+        "www.hoy.com.py",
     )
 
     fun isSafeNewsUrl(url: String?): Boolean {

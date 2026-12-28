@@ -17,6 +17,8 @@ import com.modoalerta.app.data.SnapshotRepository
 import com.modoalerta.app.ui.HomeScreen
 import com.modoalerta.app.ui.HomeViewModel
 import com.modoalerta.app.ui.theme.ModoAlertaTheme
+import com.modoalerta.app.util.Dialer
+import com.modoalerta.app.util.ExternalLinks
 import com.modoalerta.app.util.NewsUrl
 
 class MainActivity : ComponentActivity() {
@@ -50,8 +52,11 @@ class MainActivity : ComponentActivity() {
                     onRefresh = viewModel::refresh,
                     onShowNews = viewModel::setShowNews,
                     onShowSources = viewModel::setShowSources,
+                    onShowCrisis = viewModel::setShowCrisis,
                     onRetry = viewModel::load,
                     onOpenUrl = { url -> NewsUrl.openNewsUrl(this, url) },
+                    onDial = { number -> Dialer.dial(this, number) },
+                    onOpenExternalUrl = { url -> ExternalLinks.openHttps(this, url) },
                 )
             }
         }

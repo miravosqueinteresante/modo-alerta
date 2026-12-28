@@ -39,6 +39,56 @@ class SnapshotParserTest {
         assertEquals(65.0, asuncion.weather?.hourly?.get(1)?.precipitationProbabilityPct)
         assertEquals("https://www.abc.com.py/x", snapshot.news?.items?.first()?.url)
         assertEquals("ABC Color", snapshot.news?.items?.first()?.source)
+
+        // Thresholds and crisis hub sections.
+        assertEquals(4.5, asuncion.river?.thresholds?.alertaM)
+        assertEquals(5.5, asuncion.river?.thresholds?.criticoM)
+        assertEquals(8.0, asuncion.river?.thresholds?.desastreM)
+        assertEquals("SIAGUAPY", asuncion.river?.thresholds?.source)
+        assertNull(snapshot.locations[4].river?.thresholds)
+        val crisis = snapshot.crisis!!
+        assertEquals("DMH", crisis.forecast?.organismo)
+        assertEquals("2026-12-23", crisis.forecast?.emitidoEn)
+        assertEquals(3, crisis.forecast?.estaciones?.size)
+        assertEquals(9.5, crisis.forecast?.estaciones?.first()?.minM)
+        assertEquals(9.7, crisis.forecast?.estaciones?.first()?.maxM)
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().any { it.id == "911" && it.dial == "911" })
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().any { it.id == "132" })
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().any { it.id == "141" })
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().any { it.id == "pilar_whatsapp" && it.kind == "whatsapp" })
+        assertEquals(3, crisis.shelters?.asuncion?.items?.size)
+        assertEquals("REF-002", crisis.shelters?.asuncion?.items?.first()?.id)
+        assertEquals("Cañadon Chaqueño", crisis.shelters?.asuncion?.items?.first()?.nombre)
+        assertEquals(5, crisis.shelters?.references?.size)
+        assertEquals(230, crisis.shelters?.nationalContext?.count)
+        assertEquals(3, crisis.guidance?.sections?.antes?.size)
+        assertEquals(3, crisis.guidance?.sections?.durante?.size)
+        assertEquals(4, crisis.guidance?.sections?.despues?.size)
+        assertEquals(2, crisis.basinRain?.basins?.size)
+        assertEquals(30, crisis.basinRain?.basins?.first()?.points?.first()?.daily?.size)
+        assertEquals(2, crisis.basinRain?.officialLinks?.size)
+        assertEquals("Lluvias con tormentas", crisis.officialAlerts?.dmhAviso?.fenomeno)
+        assertTrue(crisis.roadsServices?.links.orEmpty().any { it.id == "mopc_rutas" })
+        assertTrue(crisis.officialAlerts?.links.orEmpty().any { it.id == "satsen" })
+    }
+
+    @Test
+    fun `crisis sections are optional and sanitize invalid thresholds contacts shelters and links`() {
+        val raw = readResource("snapshot_valid.json")
+            .replace("\"desastre_m\": 8.0", "\"desastre_m\": 1.0")
+            .replace("\"dial\": \"132\"", "\"dial\": \"132 bad\"")
+            .replace("\"https://mopc.gov.py/servicios/estado-de-las-rutas/\"", "\"http://mopc.gov.py/rutas\"")
+            .replace("\"valid_until\": \"2026-12-30T23:59:59-03:00\"", "\"valid_until\": \"no-es-fecha\"")
+        val snapshot = SnapshotParser.parse(raw)
+        val asuncion = snapshot.locations.first()
+        assertNull(asuncion.river?.thresholds)
+        val crisis = snapshot.crisis!!
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().none { it.id == "132" })
+        assertTrue(crisis.emergencyContacts?.items.orEmpty().any { it.id == "911" })
+        assertNull(crisis.shelters?.validUntil)
+        assertTrue(crisis.roadsServices?.links.orEmpty().none { it.id == "mopc_rutas" })
+        assertTrue(crisis.officialAlerts?.links.orEmpty().any { it.id == "satsen" })
+        assertNull(SnapshotParser.parse(readResource("snapshot_partial.json")).crisis)
     }
 
     @Test

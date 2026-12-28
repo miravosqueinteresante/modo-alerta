@@ -138,3 +138,16 @@
 - Texto en colores de estado o mayúsculas en párrafos largos.
 - Pixel art, mascotas, barcos o fuentes ilegibles.
 - Animaciones constantes que distraigan o gasten batería.
+
+---
+
+## 11. Centro de crisis (v1.3.0)
+
+- **Franja fija de emergencia:** tres botones biselados (`911 POLICÍA`, `132 BOMBEROS`, `141 AMBULANCIA`) bajo el header, fuera del scroll, 56 dp de alto, borde naranja, código en Rajdhani Bold `ink` y rol en mono `ink_muted`; `contentDescription` “Llamar al 911, Policía Nacional”, etc.; a 200 % los roles se abrevian (`POL.`, `BOMB.`, `AMB.`) para que los tres sigan visibles en una fila.
+- **Pronóstico DMH:** panel anidado `PRONÓSTICO//DMH` (cian) con rango en `titleMedium` `ink`, pico/incertidumbre, “Emitido … · Pronóstico oficial de DMH.”, nota y enlace subrayado `Ver pronóstico oficial` (48 dp). Vencido: “Sin pronóstico oficial vigente — consultá DMH”.
+- **Umbrales:** bloque `UMBRALES OFICIALES (SIAGUAPY)` con tres filas (nombre + valor en `ink`, “Nivel actual: X m sobre / faltan X m” en `ink_muted`); la banda actual se marca con fondo `bg_panel_raised` y texto `· BANDA ACTUAL` (no solo color). Sin umbrales en Paraná: texto explícito.
+- **Centro de crisis:** pantalla con scroll y `HudPanel`s numerados (`TELÉFONOS` 05, `ALERTAS//OFICIALES` 06, `ALBERGUES` 07, `RUTAS Y SERVICIOS` 08, `QUÉ HACER` 09) más `PRONÓSTICO//DMH` y `LLUVIA//CUENCAS`; tarjetas internas con borde `outline`, forma biselada, texto `ink`/`ink_muted`; enlaces con subrayado y altura ≥48 dp.
+- **Albergues:** contexto nacional, cabecera de fuente/corte/verificación, aviso fijo “Ocupación actual y estado operativo: sin dato oficial”, listado colapsable (8 visibles + “Ver los N refugios”), enlaces “Abrir ubicación en Maps (requiere conexión)” y tarjetas de referencia por ciudad. Vencido: aviso “Listado vencido — no usar para decidir a dónde ir…” y listado oculto.
+- **Guía `QUÉ HACER`:** bloques `ANTES`, `DURANTE`, `DESPUÉS` con títulos `titleSmall` `ink`, texto `bodyMedium` `ink_muted`, atribución y disclaimer.
+- **Lluvia en cuencas:** `LLUVIA//CUENCAS` (cian) con etiqueta de modelado, fecha, dos cuencas y “7 días · 14 días · 30 días” en `ink`, más enlaces oficiales en el hub.
+- **Regla de confianza:** los estados de confianza y frescura son siempre texto explícito; nunca se usan colores de estado como texto ni se muestran datos vencidos como vigentes.

@@ -39,8 +39,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.modoalerta.app.data.CrisisInfo
 import com.modoalerta.app.data.LocationSnapshot
 import com.modoalerta.app.data.NewsItem
+import com.modoalerta.app.data.RiverThresholds
 import com.modoalerta.app.data.SnapshotOrigin
 import com.modoalerta.app.data.WeatherInfo
 import com.modoalerta.app.ui.components.HudBackground
@@ -68,12 +70,16 @@ fun HomeScreen(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
     nowMillis: Long = System.currentTimeMillis(),
+    onShowCrisis: (Boolean) -> Unit = {},
+    onDial: (String) -> Unit = {},
+    onOpenExternalUrl: (String) -> Unit = {},
 ) {
     val content = state as? HomeUiState.Content
-    BackHandler(enabled = content != null && (content.showNews || content.showSources)) {
+    BackHandler(enabled = content != null && (content.showNews || content.showSources || content.showCrisis)) {
         if (content == null) return@BackHandler
         when {
             content.showSources -> onShowSources(false)
+            content.showCrisis -> onShowCrisis(false)
             content.showNews -> onShowNews(false)
         }
     }
@@ -97,23 +103,40 @@ fun HomeScreen(
                 when (state) {
                     HomeUiState.Loading -> LoadingContent()
                     is HomeUiState.Error -> ErrorContent(state.message, onRetry)
-                    is HomeUiState.Content -> if (state.showNews) {
-                        NewsScreen(
-                            items = state.snapshot.news?.items.orEmpty(),
-                            onBack = { onShowNews(false) },
-                            onOpenUrl = onOpenUrl,
-                            nowMillis = nowMillis,
+                    is HomeUiState.Content -> Column(modifier = Modifier.fillMaxSize()) {
+                        // Fixed emergency strip: always visible without scrolling.
+                        EmergencyStrip(
+                            onDial = onDial,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
-                    } else {
-                        MainContent(
-                            state = state,
-                            onSelectLocation = onSelectLocation,
-                            onRefresh = onRefresh,
-                            onShowNews = onShowNews,
-                            onShowSources = onShowSources,
-                            onOpenUrl = onOpenUrl,
-                            nowMillis = nowMillis,
-                        )
+                        Box(modifier = Modifier.weight(1f)) {
+                            when {
+                                state.showCrisis -> CrisisHubScreen(
+                                    state = state,
+                                    nowMillis = nowMillis,
+                                    onBack = { onShowCrisis(false) },
+                                    onDial = onDial,
+                                    onOpenUrl = onOpenExternalUrl,
+                                )
+                                state.showNews -> NewsScreen(
+                                    items = state.snapshot.news?.items.orEmpty(),
+                                    onBack = { onShowNews(false) },
+                                    onOpenUrl = onOpenUrl,
+                                    nowMillis = nowMillis,
+                                )
+                                else -> MainContent(
+                                    state = state,
+                                    onSelectLocation = onSelectLocation,
+                                    onRefresh = onRefresh,
+                                    onShowNews = onShowNews,
+                                    onShowSources = onShowSources,
+                                    onShowCrisis = onShowCrisis,
+                                    onOpenUrl = onOpenUrl,
+                                    onOpenExternalUrl = onOpenExternalUrl,
+                                    nowMillis = nowMillis,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -132,7 +155,9 @@ private fun MainContent(
     onRefresh: () -> Unit,
     onShowNews: (Boolean) -> Unit,
     onShowSources: (Boolean) -> Unit,
+    onShowCrisis: (Boolean) -> Unit,
     onOpenUrl: (String) -> Unit,
+    onOpenExternalUrl: (String) -> Unit,
     nowMillis: Long,
 ) {
     PullToRefreshBox(
@@ -160,9 +185,20 @@ private fun MainContent(
                     Text("SIN DATO", style = MaterialTheme.typography.titleLarge, color = ModoAlertaColors.InkMuted)
                 }
             } else {
-                RiverHeroPanel(location, state.snapshot.generatedAt)
+                RiverHeroPanel(
+                    location = location,
+                    generatedAt = state.snapshot.generatedAt,
+                    crisis = state.snapshot.crisis,
+                    nowMillis = nowMillis,
+                    onOpenExternalUrl = onOpenExternalUrl,
+                )
                 WeatherPanel(location.weather, nowMillis)
             }
+            BasinRainPanel(
+                info = state.snapshot.crisis?.basinRain,
+                detailed = false,
+            )
+            CrisisAccessPanel(onShowCrisis = { onShowCrisis(true) })
             NewsPanel(
                 items = state.snapshot.news?.items.orEmpty(),
                 nowMillis = nowMillis,
@@ -305,7 +341,13 @@ private fun lagSuffix(observedAt: String?, generatedAt: String?): String {
 }
 
 @Composable
-private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
+private fun RiverHeroPanel(
+    location: LocationSnapshot,
+    generatedAt: String?,
+    crisis: CrisisInfo?,
+    nowMillis: Long,
+    onOpenExternalUrl: (String) -> Unit,
+) {
     val river = location.river
     val level = river?.level
     val trend = river?.trend
@@ -348,6 +390,17 @@ private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
                 style = MaterialTheme.typography.titleLarge,
                 color = ModoAlertaColors.Ink,
             )
+            OfficialForecastPanel(
+                forecast = crisis?.forecast,
+                locationId = location.id,
+                nowMillis = nowMillis,
+                onOpenUrl = onOpenExternalUrl,
+            )
+            ThresholdsBlock(
+                levelM = level?.valueM,
+                thresholds = river.thresholds,
+                officialStation = location.id in setOf("asuncion", "concepcion", "villeta", "pilar"),
+            )
             RiverMilestoneChart(river = river)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
@@ -376,6 +429,93 @@ private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ThresholdsBlock(
+    levelM: Double?,
+    thresholds: RiverThresholds?,
+    officialStation: Boolean,
+) {
+    if (thresholds == null) {
+        Text(
+            text = if (officialStation) {
+                "Sin dato de umbrales oficiales (SIAGUAPY)."
+            } else {
+                "Sin umbrales oficiales publicados para esta estación."
+            },
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.InkMuted,
+        )
+        return
+    }
+    val rows = listOf(
+        "ALERTA" to thresholds.alertaM,
+        "CRÍTICO" to thresholds.criticoM,
+        "DESASTRE" to thresholds.desastreM,
+    )
+    val currentBand = when {
+        levelM == null -> null
+        thresholds.desastreM != null && levelM >= thresholds.desastreM -> "DESASTRE"
+        thresholds.criticoM != null && levelM >= thresholds.criticoM -> "CRÍTICO"
+        thresholds.alertaM != null && levelM >= thresholds.alertaM -> "ALERTA"
+        else -> "NORMAL"
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = "UMBRALES OFICIALES (SIAGUAPY)",
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.InkMuted,
+        )
+        rows.forEach { (name, value) ->
+            val active = name == currentBand
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(HudButtonShape)
+                    .background(if (active) ModoAlertaColors.BgPanelRaised else Color.Transparent)
+                    .padding(horizontal = if (active) 8.dp else 0.dp, vertical = if (active) 4.dp else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = if (active) "$name · BANDA ACTUAL" else name,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ModoAlertaColors.Ink,
+                    )
+                    Text(
+                        text = formatLevel(value),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ModoAlertaColors.Ink,
+                    )
+                }
+                Text(
+                    text = "Nivel actual: ${thresholdRelation(levelM, value)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CrisisAccessPanel(onShowCrisis: () -> Unit) {
+    HudPanel(label = "CRISIS//AYUDA", index = "04", accent = ModoAlertaColors.Yellow) {
+        Text(
+            text = "Teléfonos de emergencia, albergues, qué hacer, rutas y cortes.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = ModoAlertaColors.InkMuted,
+        )
+        HudButton(
+            text = "Abrir centro de crisis",
+            onClick = onShowCrisis,
+            accent = ModoAlertaColors.Yellow,
+        )
     }
 }
 

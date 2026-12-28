@@ -19,6 +19,7 @@ class NewsUrlTest {
         assertTrue(NewsUrl.isSafeNewsUrl("https://www.lanacion.com.py/nota"))
         assertTrue(NewsUrl.isSafeNewsUrl("https://www.npy.com.py/nota"))
         assertTrue(NewsUrl.isSafeNewsUrl("https://www.latribuna.com.py/nota"))
+        assertTrue(NewsUrl.isSafeNewsUrl("https://www.hoy.com.py/nacionales/2026/12/28/nota"))
     }
 
     @Test
