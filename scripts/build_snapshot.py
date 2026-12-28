@@ -48,6 +48,7 @@ def build(
                 "id": location["id"],
                 "name": location["name"],
                 "department": location["department"],
+                "river_name": location.get("river_name"),
                 "latitude": location["latitude"],
                 "longitude": location["longitude"],
                 "river": rivers.get(location["id"]),

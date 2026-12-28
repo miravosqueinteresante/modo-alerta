@@ -244,6 +244,22 @@ def _validate_weather(location: dict, reference: datetime, errors: list[str]) ->
         errors.append(f"{loc_id}: weather.temperature_c inválido")
     if weather.get("condition") not in ALLOWED_CONDITIONS:
         errors.append(f"{loc_id}: weather.condition inválido")
+    optional_ranges = {
+        "apparent_temperature_c": (-10, 50),
+        "relative_humidity_pct": (0, 100),
+        "cloud_cover_pct": (0, 100),
+        "precipitation_mm": (0, 500),
+        "wind_speed_kmh": (0, 300),
+    }
+    for field, (low, high) in optional_ranges.items():
+        if field in weather:
+            value = weather[field]
+            if not _is_finite_number(value) or not (low <= value <= high):
+                errors.append(f"{loc_id}: weather.{field} inválido")
+    if "weather_code" in weather:
+        code = weather["weather_code"]
+        if not isinstance(code, int) or isinstance(code, bool) or not (0 <= code <= 99):
+            errors.append(f"{loc_id}: weather.weather_code inválido")
     if weather.get("source") != "Open-Meteo":
         errors.append(f"{loc_id}: weather.source inválido")
     if not _is_https_url(weather.get("source_url")):
@@ -273,6 +289,12 @@ def _validate_weather(location: dict, reference: datetime, errors: list[str]) ->
             -10 <= entry["temperature_c"] <= 50
         ):
             errors.append(f"{loc_id}: hourly[{index}].temperature_c inválido")
+        if "precipitation_probability_pct" in entry:
+            probability = entry["precipitation_probability_pct"]
+            if not _is_finite_number(probability) or not (0 <= probability <= 100):
+                errors.append(
+                    f"{loc_id}: hourly[{index}].precipitation_probability_pct inválido"
+                )
     if future_count < 12:
         errors.append(f"{loc_id}: hourly con menos de 12 horas futuras ({future_count})")
 
@@ -365,6 +387,13 @@ def validate_snapshot(snapshot: dict, reference_time: datetime) -> list[str]:
         loc_id = location.get("id", "?")
         if not isinstance(location.get("name"), str) or not location["name"].strip():
             errors.append(f"{loc_id}: name faltante")
+        river_name = location.get("river_name")
+        if river_name is not None and (
+            not isinstance(river_name, str)
+            or not river_name.strip()
+            or len(river_name) > 80
+        ):
+            errors.append(f"{loc_id}: river_name inválido")
         lat = location.get("latitude")
         lon = location.get("longitude")
         if not _is_finite_number(lat) or not (-90 <= lat <= 90):

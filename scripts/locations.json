@@ -6,7 +6,8 @@
     "latitude": -25.28646,
     "longitude": -57.647,
     "station": "Asunción",
-    "siaguapy_station": "Asunción"
+    "siaguapy_station": "Asunción",
+    "river_name": "Río Paraguay"
   },
   {
     "id": "concepcion",
@@ -15,7 +16,8 @@
     "latitude": -23.39985,
     "longitude": -57.43236,
     "station": "Concepción",
-    "siaguapy_station": "Concepción"
+    "siaguapy_station": "Concepción",
+    "river_name": "Río Paraguay"
   },
   {
     "id": "villeta",
@@ -24,7 +26,8 @@
     "latitude": -25.50691,
     "longitude": -57.56633,
     "station": "Villeta",
-    "siaguapy_station": "Villeta"
+    "siaguapy_station": "Villeta",
+    "river_name": "Río Paraguay"
   },
   {
     "id": "pilar",
@@ -33,7 +36,8 @@
     "latitude": -26.85874,
     "longitude": -58.30639,
     "station": "Pilar",
-    "siaguapy_station": "Pilar"
+    "siaguapy_station": "Pilar",
+    "river_name": "Río Paraguay"
   },
   {
     "id": "encarnacion",
@@ -42,7 +46,8 @@
     "latitude": -27.33176,
     "longitude": -55.86662,
     "station": "Encarnación",
-    "siaguapy_station": null
+    "siaguapy_station": null,
+    "river_name": "Río Paraná"
   },
   {
     "id": "ciudad_del_este",
@@ -51,6 +56,7 @@
     "latitude": -25.5036,
     "longitude": -54.65067,
     "station": "Ciudad del Este",
-    "siaguapy_station": null
+    "siaguapy_station": null,
+    "river_name": "Río Paraná"
   }
 ]

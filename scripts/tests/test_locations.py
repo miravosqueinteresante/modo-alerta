@@ -32,3 +32,15 @@ def test_siaguapy_coverage_is_four_stations_and_two_nulls(locations):
 def test_ids_are_unique(locations):
     ids = [loc["id"] for loc in locations]
     assert len(ids) == len(set(ids)) == 6
+
+
+def test_river_names_match_station_geography(locations):
+    by_id = {loc["id"]: loc["river_name"] for loc in locations}
+    assert by_id == {
+        "asuncion": "Río Paraguay",
+        "concepcion": "Río Paraguay",
+        "villeta": "Río Paraguay",
+        "pilar": "Río Paraguay",
+        "encarnacion": "Río Paraná",
+        "ciudad_del_este": "Río Paraná",
+    }

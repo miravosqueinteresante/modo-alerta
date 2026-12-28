@@ -17,6 +17,7 @@ def make_valid_snapshot(locations):
             "time": (start + timedelta(hours=index)).isoformat(timespec="seconds"),
             "precipitation_mm": 0.5,
             "temperature_c": 28.0,
+            "precipitation_probability_pct": 40.0,
         }
         for index in range(25)
     ]
@@ -36,6 +37,7 @@ def make_valid_snapshot(locations):
                 "id": loc["id"],
                 "name": loc["name"],
                 "department": loc["department"],
+                "river_name": loc["river_name"],
                 "latitude": loc["latitude"],
                 "longitude": loc["longitude"],
                 "river": {
@@ -60,6 +62,12 @@ def make_valid_snapshot(locations):
                     "valid_from": "2026-12-27T17:00:00-03:00",
                     "valid_until": "2026-12-28T17:00:00-03:00",
                     "temperature_c": 29.8,
+                    "apparent_temperature_c": 33.1,
+                    "relative_humidity_pct": 74.0,
+                    "cloud_cover_pct": 88.0,
+                    "precipitation_mm": 0.0,
+                    "weather_code": 3,
+                    "wind_speed_kmh": 11.4,
                     "condition": "cloudy",
                     "hourly": copy.deepcopy(hourly),
                     "source": "Open-Meteo",
@@ -215,3 +223,41 @@ def test_assert_valid_raises_gate_error(locations):
     snapshot["news"] = None
     with pytest.raises(GateError):
         assert_valid(snapshot, GEN)
+
+
+def test_new_weather_fields_are_optional_for_old_snapshots(locations):
+    snapshot = make_valid_snapshot(locations)
+    weather = snapshot["locations"][0]["weather"]
+    for field in (
+        "apparent_temperature_c",
+        "relative_humidity_pct",
+        "cloud_cover_pct",
+        "precipitation_mm",
+        "weather_code",
+        "wind_speed_kmh",
+    ):
+        weather.pop(field)
+    for entry in weather["hourly"]:
+        entry.pop("precipitation_probability_pct")
+    snapshot["locations"][0].pop("river_name")
+    assert validate_snapshot(snapshot, GEN) == []
+
+
+def test_new_weather_fields_reject_out_of_range_values(locations):
+    snapshot = make_valid_snapshot(locations)
+    weather = snapshot["locations"][0]["weather"]
+    weather["relative_humidity_pct"] = 101.0
+    weather["cloud_cover_pct"] = -1.0
+    weather["precipitation_mm"] = -0.1
+    weather["wind_speed_kmh"] = 301.0
+    weather["weather_code"] = 3.5
+    weather["hourly"][0]["precipitation_probability_pct"] = 100.1
+    snapshot["locations"][1]["river_name"] = " "
+    errors = validate_snapshot(snapshot, GEN)
+    assert any("relative_humidity_pct" in error for error in errors)
+    assert any("cloud_cover_pct" in error for error in errors)
+    assert any("precipitation_mm" in error for error in errors)
+    assert any("wind_speed_kmh" in error for error in errors)
+    assert any("weather_code" in error for error in errors)
+    assert any("precipitation_probability_pct" in error for error in errors)
+    assert any("river_name" in error for error in errors)

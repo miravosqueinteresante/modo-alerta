@@ -72,6 +72,9 @@ def test_build_creates_schema_one_with_six_locations(locations):
         "ciudad_del_este",
     ]
     assert snapshot["locations"][0]["weather"] == {"temperature_c": 30.0}
+    assert snapshot["locations"][0]["river_name"] == "Río Paraguay"
+    assert snapshot["locations"][4]["river_name"] == "Río Paraná"
+    assert snapshot["locations"][5]["river_name"] == "Río Paraná"
     assert snapshot["news"] == {"generated_at": "x", "items": []}
 
 
@@ -93,6 +96,13 @@ def test_main_success_writes_out_and_fallback_atomically(
     assert written["news"]["items"] == []
     for location in written["locations"]:
         assert location["river"]["milestones"], location["id"]
+        weather = location["weather"]
+        assert weather["weather_code"] == 3
+        assert weather["relative_humidity_pct"] == 74.0
+        assert weather["cloud_cover_pct"] == 88.0
+        assert all(
+            "precipitation_probability_pct" in entry for entry in weather["hourly"]
+        )
     assert json.loads(fallback.read_text(encoding="utf-8")) == written
     assert not list(tmp_path.rglob("*.tmp"))
 
