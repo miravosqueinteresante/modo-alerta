@@ -1,6 +1,6 @@
 # Modo Alerta Web/PWA — diseño de publicación en GitHub Pages
 
-**Fecha:** 28/12/2026 · **Estado:** propuesta para aprobación (sin implementar)  
+**Fecha:** 28/12/2026 · **Estado:** implementado en web v1.0.0 (28/12/2026)  
 **Base:** repositorio `miravosqueinteresante/modo-alerta`, app Android v1.3.1, snapshot `schema_version = 1`.
 
 ---
@@ -103,7 +103,7 @@ web/
 - **Red:** timeout de conexión/lectura 10 s con `AbortController`, máximo 2 MB (rechazar `Content-Length` o cuerpo mayor), solo same-origin HTTPS en producción, sin redirecciones a otro origen para el snapshot; `?v=` cache-busting.
 - **Almacenamiento:** `localStorage` con clave versionada para el último snapshot válido (JSON + metadatos de origen/hora) y la ubicación seleccionada; escritura atómica lógica (solo se guarda si pasó validación). Fallback embebido si no hay caché válida. No se guardan datos personales.
 - **Render seguro:** nunca `innerHTML`/`dangerouslySetInnerHTML` con texto del snapshot; solo nodos/atributos de Preact. Enlaces externos: `target="_blank" rel="noopener noreferrer"`; `https:` obligatorio (sin `http:`, `javascript:`, `data:`), noticias solo con hosts allowlist (ABC Color, La Nación, NPY, La Tribuna, HOY); crisis/alertas solo `https:`; teléfonos solo dígitos (`tel:`); WhatsApp solo por `Dialer`/`wa.me` con número saneado.
-- **CSP y privacidad:** meta CSP en producción (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'`), Referrer-Policy `strict-origin-when-cross-origin` o `no-referrer`, sin cookies/analytics/secretos. Si el dev server de Vite necesita websocket/estilos, la CSP estricta se emite solo en el build de producción.
+- **CSP y privacidad:** meta CSP en producción (`default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'`), sin cookies/analytics/secretos. Si el dev server de Vite necesita websocket/estilos, la CSP estricta se emite solo en el build de producción. **Nota de implementación:** `frame-ancestors` se quitó de la meta porque los navegadores ignoran esa directiva en `<meta>` y registraban error de consola; GitHub Pages no permite cabeceras HTTP propias, por lo que no hay protección de clickjacking por header (app estática sin autenticación; riesgo bajo).
 - **Mensajes y estados:** mismos textos que Android en español (`LIVE`, `CACHÉ`, `RESPALDO`, `SYNC…`, `SIN ENLACE`, `SIN TITULARES`, `Sin dato`, avisos de pronóstico/refugios vencidos, `NO ES ALERTA OFICIAL · DMH/SEN`).
 
 ## 8. Alcance funcional (paridad con Android v1.3.1)

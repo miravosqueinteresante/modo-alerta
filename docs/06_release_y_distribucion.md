@@ -1,7 +1,7 @@
 # Release y distribución — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Alcance:** cómo firmar, verificar, publicar e instalar el APK privado de la v1. Sin Play Store.
+**Alcance:** cómo firmar, verificar, publicar e instalar el APK privado de la v1 y cómo publicar la web/PWA en GitHub Pages. Sin Play Store.
 
 ---
 
@@ -118,12 +118,29 @@ Verificar: la app actualiza sin desinstalar, conserva la ubicación seleccionada
 ## 7. Rollback
 
 - **App:** el APK de la release anterior permanece en GitHub Releases. Si una versión nueva falla, indicar desinstalar y reinstalar la anterior (Android no permite downgrade normal; no hay cuentas ni datos personales que se pierdan, solo caché y ubicación seleccionada).
-- **Snapshot:** usar `.github/workflows/rollback.yml` con el `run_id` de la última corrida buena (ver [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md) §3.3).
+- **Snapshot:** usar `.github/workflows/rollback.yml` con el `run_id` de la última corrida buena (ver [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md) §3.3). El workflow conserva la web actual (`web/dist` de `main`) y verifica snapshot + web.
+- **Web/PWA:** revertir el commit que modificó `web/` + `web/dist/` en `main` y pushear (dispara `snapshot.yml` y republica la web anterior con snapshot fresco); no hay APK ni Release involucrado. Ver [`release_notes_web_v1.0.0.md`](release_notes_web_v1.0.0.md).
 - **Clave:** si se sospecha filtración, rotar keystore y publicar nueva app con nuevo `applicationId` o pedir desinstalación; documentar el incidente.
 
 ---
 
-## 8. Checklist de release v1.0.0
+## 8. Publicación web/PWA (web v1.0.0, sin GitHub Release)
+
+La web se publica en **GitHub Pages** (`https://miravosqueinteresante.github.io/modo-alerta/`) junto con el snapshot; **no** se crea tag ni GitHub Release para la web (el último Release debe seguir siendo Android `v1.3.1` para que `releases/latest/download/app-release.apk` funcione).
+
+Checklist web:
+
+- [ ] `cd web && npm ci && npm audit` sin vulnerabilidades.
+- [ ] `npm run test` (Vitest) y `npm run test:e2e` (Chromium + WebKit + smoke Firefox, offline y 200 %) verdes.
+- [ ] `npm run build` y `git diff --exit-code -- web/dist` sin cambios (el build versionado coincide).
+- [ ] `pytest scripts/tests -q` y `python scripts/check_docs_links.py` verdes; workflows `ci.yml`/`snapshot.yml`/`rollback.yml` con los invariantes de `test_workflows_web.py`.
+- [ ] Merge local `--no-ff` a `main` con CI verde; push; `snapshot.yml` se dispara por `web/dist/**` (o `workflow_dispatch`); deploy y verify verdes.
+- [ ] Verificar en vivo: `/` 200 con la PWA, `manifest.webmanifest` 200, `sw.js` 200, `snapshot.json` 200 JSON; botón `DESCARGAR APK` resuelve al último `app-release.apk`; offline tras primera carga; `docs/07` §14 actualizado.
+- [ ] No crear GitHub Release nuevo para la web; no bumpear `versionCode`/`versionName` de Android por cambios web.
+
+---
+
+## 9. Checklist de release v1.0.0
 
 - [ ] `main` con CI verde (pytest, tests Android, lint, assembleDebug, links).
 - [ ] Snapshot publicado y verificado en Pages (`generated_at` coincide, 6 ubicaciones).

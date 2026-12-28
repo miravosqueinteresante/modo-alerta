@@ -301,3 +301,40 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
 > La validación con amigos es no bloqueante para el tag técnico `v1.3.1`.
+
+## 14. Verificación web/PWA v1.0.0 (28/12/2026)
+
+**Objetivo:** que Modo Alerta se use directo en el navegador desde `https://miravosqueinteresante.github.io/modo-alerta/`, con paridad v1.3.1 (salvo notificaciones), offline y botón `DESCARGAR APK` al último Release, sin cambiar el snapshot ni la app Android (ver ADR-013).
+
+**Cambios verificados:**
+
+- [x] Raíz de Pages sirve la PWA (sin landing intermedia); `/snapshot.json` sigue respondiendo JSON con `schema_version = 1` para Android.
+- [x] Botón `DESCARGAR APK` en header con `href` a `releases/latest/download/app-release.apk`, `target="_blank"` y `rel="noopener noreferrer"`; enlace `Notas y SHA-256` a `releases/latest` en `FUENTES`.
+- [x] Paridad funcional: 6 ubicaciones, río (nivel/tendencia/rezago/pronóstico DMH/umbrales/gráfica SVG con referencias), clima, cuencas, titulares, Centro de Crisis completo (pestañas, albergues con búsqueda sin acentos, guía plegable, rutas/eventos, alertas, lluvia, teléfonos con `tel:`/WhatsApp) y franja fija 911/132/141 (`tel:`).
+- [x] Offline real (Chromium): primera carga online instala el service worker y guarda snapshot; recarga offline sirve app shell + `CACHÉ` + nivel; `snapshot.json` ausente del precache (20 entradas) y `navigateFallbackDenylist` configurado.
+- [x] Búsqueda móvil: viewport 360×740; tras abrir el hub se ven título y pestañas; “norte” → “2 resultados” (fixture) y resultados visibles; guía abre `Luz, agua y gas` y muestra el texto completo; franja fija visible.
+- [x] Navegador: botón Back cierra el Centro de Crisis y vuelve al inicio; `Escape` cierra overlays; CSP sin errores de consola en Chromium/WebKit/Firefox.
+- [x] 200 %: `POL./BOMB./AMB.`, botón APK visible, búsqueda visible, `documentElement.scrollWidth <= innerWidth + 1` sin desborde horizontal.
+- [x] Snapshots sin `crisis`/umbrales, fechas vencidas y datos corruptos se manejan fail-closed; `localStorage` bloqueado o lleno degrada a respaldo sin romper.
+- [x] CI con job `web` (Vitest, build, verificación de `web/dist`, Playwright) y workflows con snapshot independiente de Node; `rollback.yml` conserva `web/dist` actual + snapshot viejo y verifica ambos.
+- [x] Capturas actualizadas `docs/screenshots/web-home.png` (390×844 @2x) y `docs/screenshots/web-crisis.png`.
+
+**Automatizado / local:**
+
+- [x] Vitest + Testing Library: **80 tests** verdes (12 archivos).
+- [x] Playwright: **10 passed, 1 skipped** (offline WebKit) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades.
+- [x] Build: JS 172 KB (~41,7 KB gzip), CSS 24,8 KB (~4,4 KB gzip); precache de 20 entradas (~2,36 MB, incluye fuentes TTF); `web/dist` determinista (`git diff --exit-code -- web/dist` limpio).
+- [x] Python: **109 tests** verdes (incluye `verify_web_deployed.py`, workflow tests); `check_docs_links.py` OK.
+- [x] Android: **115 tests**, `lintDebug`, `assembleDebug` OK sin cambios en la app.
+
+**Publicación en vivo:**
+
+- Pendiente de ejecutar el merge a `main` y el deploy de Pages; completar aquí el run ID de `snapshot.yml`, la fecha/hora y el resultado de `verify_web_deployed.py` más la comprobación manual de la URL real.
+
+**Pendiente / complementario (no bloquea):**
+
+- [ ] Safari/iOS físico y TalkBack; prueba en Android 8–15.
+- [ ] Primera visita offline no puede cargar el app shell (limitación de PWA; documentada).
+- [ ] Notificaciones locales (v1.4), mapa offline de refugios y parser automático del PDF DMH.
+
+> La validación con amigos es no bloqueante para la web v1.0.0 y para el tag Android `v1.3.1`.
