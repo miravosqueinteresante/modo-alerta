@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/preact'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact'
 import { describe, expect, it } from 'vitest'
 import { App } from './app'
 import { APK_URL, RELEASES_URL } from './ui/constants'
@@ -31,7 +31,7 @@ describe('App shell', () => {
 
     fireEvent.click(updateButton)
     expect(await screen.findByText('LIVE')).toBeInTheDocument()
-    expect(screen.getByText('9,17 m')).toBeInTheDocument()
+    expect(screen.getAllByText('9,17 m').length).toBeGreaterThan(0)
     expect(screen.queryByText(/No se pudo actualizar/)).not.toBeInTheDocument()
   })
 
@@ -85,7 +85,7 @@ describe('App shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'FUENTES' }))
     const dialog = await screen.findByRole('dialog', { name: 'FUENTES Y AVISOS' })
     expect(dialog).toBeInTheDocument()
-    expect(screen.getByText(/HOY/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/HOY/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Notas y SHA-256/ })).toHaveAttribute(
       'href',
       RELEASES_URL,

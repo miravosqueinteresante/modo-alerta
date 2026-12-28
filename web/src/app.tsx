@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks'
-import { formatLevel } from './data/formatters'
 import {
   SnapshotRepository,
   createBrowserRepository,
@@ -9,6 +8,7 @@ import { dataChipState } from './data/status'
 import { EmergencyStrip } from './ui/EmergencyStrip'
 import { Header } from './ui/Header'
 import { LocationTabs } from './ui/LocationTabs'
+import { RiverHeroPanel } from './ui/RiverHeroPanel'
 import { SourcesDialog } from './ui/SourcesDialog'
 import { SourceFooter } from './ui/SourceFooter'
 import { StatusBanner } from './ui/StatusBanner'
@@ -209,12 +209,12 @@ export function App({ repository, now = Date.now }: AppProps) {
                 selectedId={selectedLocation.id}
                 onSelect={selectLocation}
               />
-              <section className="placeholder-summary" aria-label="Ubicación seleccionada">
-                <p className="placeholder-location">{selectedLocation.name}</p>
-                <p className="placeholder-level">
-                  {formatLevel(selectedLocation.river?.level?.valueM ?? null)}
-                </p>
-              </section>
+              <RiverHeroPanel
+                location={selectedLocation}
+                generatedAt={loaded.snapshot.generatedAt}
+                crisis={loaded.snapshot.crisis}
+                nowMs={nowRef.current()}
+              />
               <StatusBanner
                 origin={loaded.origin}
                 ageMillis={ageMillis}

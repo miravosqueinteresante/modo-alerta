@@ -261,25 +261,382 @@ button:disabled {
   background: var(--orange);
 }
 
-/* Placeholder de Task 5 (se reemplaza por paneles reales en Tasks 6–7) */
-.placeholder-summary {
-  padding: 14px;
+/* Paneles HUD */
+.hud-panel {
+  --panel-accent: var(--orange);
   background: var(--bg-panel);
   border: 1px solid var(--outline);
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
 
-.placeholder-location {
+.hud-panel.accent-cyan {
+  --panel-accent: var(--cyan);
+}
+
+.hud-panel.accent-yellow {
+  --panel-accent: var(--yellow);
+}
+
+.hud-panel.is-warning {
+  border-color: var(--red);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+
+.hud-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(39, 66, 87, 0.75);
+}
+
+.hud-panel-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  background: var(--panel-accent);
+}
+
+.hud-panel-label {
+  flex: 1 1 auto;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--panel-accent);
+}
+
+.hud-panel-index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   color: var(--ink-muted);
 }
 
-.placeholder-level {
-  margin-top: 4px;
+.hud-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.section-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.text-link {
+  align-self: flex-start;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Río */
+.river-name {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.station-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.65rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+}
+
+.status-chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--outline);
+  background: var(--bg-raised);
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 3rem;
-  line-height: 1;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+}
+
+.status-chip-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--ink-muted);
+}
+
+.status-normal {
+  border-color: var(--mint);
+}
+
+.status-normal .status-chip-dot {
+  background: var(--mint);
+}
+
+.status-alerta {
+  border-color: var(--yellow);
+}
+
+.status-alerta .status-chip-dot {
+  background: var(--yellow);
+}
+
+.status-critico {
+  border-color: var(--orange-critical);
+}
+
+.status-critico .status-chip-dot {
+  background: var(--orange-critical);
+}
+
+.status-desastre {
+  border-color: var(--red);
+}
+
+.status-desastre .status-chip-dot {
+  background: var(--red);
+}
+
+.status-chip.is-unknown {
+  border-color: var(--outline);
+}
+
+.river-level {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 14vw, 4.2rem);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.river-trend {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.river-empty {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  color: var(--ink-muted);
+}
+
+.forecast-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.forecast-detail {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.forecast-note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.thresholds-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.thresholds-band {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink);
+}
+
+.threshold-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.threshold-grid.is-stacked {
+  grid-template-columns: 1fr;
+}
+
+.thresholds-block.is-stacked .threshold-grid {
+  grid-template-columns: 1fr;
+}
+
+.threshold-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 7px;
+  border: 1px solid rgba(39, 66, 87, 0.6);
+  background: transparent;
+}
+
+.threshold-tile.is-active {
+  border-color: var(--orange);
+  background: var(--bg-raised);
+}
+
+.threshold-name {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.threshold-tile.is-active .threshold-name {
+  color: var(--ink);
+}
+
+.threshold-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.1;
+}
+
+.threshold-relation {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+
+.thresholds-note {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+/* Gráfica del río */
+.river-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chart-svg {
+  width: 100%;
+  height: 150px;
+  overflow: visible;
+}
+
+.chart-grid-line {
+  stroke: var(--outline);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.chart-axis-label {
+  fill: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+}
+
+.chart-line {
+  stroke: var(--cyan);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart-point {
+  fill: var(--cyan);
+  stroke: var(--bg-panel);
+  stroke-width: 2;
+}
+
+.chart-point.is-current {
+  fill: var(--orange);
+  stroke: var(--ink);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.chart-footnote {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.chart-refs-title {
+  margin-top: 2px;
+}
+
+.chart-refs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.chart-ref-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px;
+  border: 1px solid var(--outline);
+  background: var(--bg-raised);
+}
+
+.chart-ref-card.is-highlight {
+  border-color: var(--orange);
+}
+
+.ref-title {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.ref-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.ref-date {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.chart-empty {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.river-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
 }
 
 /* Banda de estado */
