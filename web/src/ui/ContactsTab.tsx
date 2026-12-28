@@ -15,7 +15,12 @@ const PRIMARY_IDS = new Set(['911', '132', '141'])
 function ContactCard({ contact }: { contact: EmergencyContact }) {
   const tel = telHref(contact.dial)
   const wa = contact.kind === 'whatsapp' ? whatsAppUrl(contact.dial) : null
-  const confidence = contact.confidence === 'partial' ? 'Parcial' : 'Verificado'
+  const confidence =
+    contact.confidence === 'verified'
+      ? 'Verificado'
+      : contact.confidence === 'partial'
+        ? 'Parcial'
+        : 'Verificación sin dato'
   const cost = contact.cost === 'free' ? 'Gratuito' : 'Costo no verificado'
   return (
     <article className="contact-card">

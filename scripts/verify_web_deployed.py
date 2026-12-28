@@ -15,10 +15,21 @@ def verify_web_html(html: str) -> list[str]:
     errors: list[str] = []
     if not re.search(r'id=["\']app["\']', html):
         errors.append('HTML sin elemento id="app"')
-    if not re.search(
+    csp = re.search(
         r'<meta[^>]+http-equiv=["\']Content-Security-Policy["\']', html, re.IGNORECASE
-    ):
+    )
+    if not csp:
         errors.append("HTML sin meta CSP")
+    else:
+        before = [
+            ("script", r"<script\b"),
+            ("stylesheet", r'<link[^>]+rel=["\']stylesheet["\']'),
+            ("manifest", r'<link[^>]+rel=["\']manifest["\']'),
+        ]
+        for label, pattern in before:
+            match = re.search(pattern, html, re.IGNORECASE)
+            if match and match.start() < csp.start():
+                errors.append(f"CSP debe aparecer antes de {label} en <head>")
     if not re.search(r'<script[^>]+type=["\']module["\']', html, re.IGNORECASE):
         errors.append("HTML sin script type=module")
     if not re.search(r'<link[^>]+rel=["\']manifest["\']', html, re.IGNORECASE):

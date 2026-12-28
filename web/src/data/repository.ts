@@ -64,7 +64,9 @@ function meetsQuality(snapshot: Snapshot): boolean {
   const ids = new Set(snapshot.locations.map((location) => location.id))
   if (EXPECTED_IDS.some((id) => !ids.has(id))) return false
   const withRiver = snapshot.locations.filter((location) => location.river?.level != null).length
-  const withWeather = snapshot.locations.filter((location) => location.weather != null).length
+  const withWeather = snapshot.locations.filter(
+    (location) => (location.weather?.hourly.length ?? 0) > 0,
+  ).length
   return withRiver >= 4 && withWeather >= 4
 }
 
@@ -103,17 +105,23 @@ export class SnapshotRepository {
       try {
         const snapshot = parseSnapshot(JSON.parse(cachedRaw))
         const generatedAtMs = generatedAtMillis(snapshot)
-        if (generatedAtMs != null) {
+        if (
+          generatedAtMs != null &&
+          meetsQuality(snapshot) &&
+          generatedAtMs <= nowMs + FUTURE_TOLERANCE_MS
+        ) {
           return { snapshot, origin: 'cache', loadedAt: nowMs, generatedAtMs }
         }
       } catch {
-        // Caché corrupta o de otro esquema: se ignora y se usa el respaldo embebido.
+        // Caché corrupta, de otro esquema, incompleta o futura: se ignora y se usa el respaldo.
       }
     }
     try {
       const snapshot = parseSnapshot(this.fallbackRaw)
       const generatedAtMs = generatedAtMillis(snapshot)
-      if (generatedAtMs == null) throw new Error('generated_at inválido')
+      if (generatedAtMs == null || !meetsQuality(snapshot)) {
+        throw new Error('Respaldo embebido inválido')
+      }
       return { snapshot, origin: 'bundled', loadedAt: nowMs, generatedAtMs }
     } catch {
       throw new SnapshotUnavailableError('No hay snapshot disponible')

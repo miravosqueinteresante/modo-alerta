@@ -23,8 +23,8 @@ function cspPlugin(): Plugin {
     apply: 'build',
     transformIndexHtml(html) {
       return html.replace(
-        '</head>',
-        `    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n  </head>`,
+        /<head(\s[^>]*)?>/i,
+        (head) => `${head}\n    <meta http-equiv="Content-Security-Policy" content="${CSP}" />`,
       )
     },
   }

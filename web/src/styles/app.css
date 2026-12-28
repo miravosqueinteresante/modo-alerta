@@ -286,6 +286,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   padding: 10px 14px;
   border-bottom: 1px solid rgba(39, 66, 87, 0.75);
 }
@@ -299,6 +300,8 @@ button:disabled {
 
 .hud-panel-label {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-weight: 500;
   font-size: 0.82rem;
@@ -642,6 +645,7 @@ button:disabled {
 /* Banda de estado */
 .status-banner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   padding: 12px;
@@ -662,11 +666,16 @@ button:disabled {
 }
 
 .status-text {
-  flex: 1 1 auto;
+  flex: 1 1 140px;
+  min-width: 0;
   font-size: 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.status-text > span {
+  overflow-wrap: anywhere;
 }
 
 .status-error {
@@ -1014,6 +1023,7 @@ a.news-item:focus-visible .news-title {
 
 .screen-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -1027,13 +1037,15 @@ a.news-item:focus-visible .news-title {
 
 .screen-title {
   margin-top: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.6rem;
   letter-spacing: 0.03em;
 }
 
-/* Acceso rápido al Centro de Crisis */
+/* Acceso rÃ¡pido al Centro de Crisis */
 .crisis-quick-row {
   width: 100%;
   min-height: 52px;
@@ -1137,6 +1149,12 @@ a.news-item:focus-visible .news-title {
   background: var(--yellow);
 }
 
+.home-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .crisis-panel {
   display: flex;
   flex-direction: column;
@@ -1223,6 +1241,7 @@ a.news-item:focus-visible .news-title {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .shelter-count-title {
@@ -1230,6 +1249,7 @@ a.news-item:focus-visible .news-title {
   font-weight: 500;
   font-size: 0.8rem;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .shelter-count-date,
@@ -1261,6 +1281,7 @@ a.news-item:focus-visible .news-title {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  scroll-margin-top: 112px;
 }
 
 .shelter-search {
@@ -1400,7 +1421,7 @@ a.news-item:focus-visible .news-title {
   border-color: var(--cyan);
 }
 
-/* Pestañas del hub de crisis */
+/* PestaÃ±as del hub de crisis */
 .tab-lead {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -1424,7 +1445,7 @@ a.news-item:focus-visible .news-title {
   color: var(--ink-muted);
 }
 
-/* Guía */
+/* GuÃ­a */
 .guide-tab,
 .routes-tab,
 .alerts-tab,
@@ -1631,7 +1652,7 @@ a.news-item:focus-visible .news-title {
   line-height: 1.1;
 }
 
-/* Teléfonos */
+/* TelÃ©fonos */
 .contact-label {
   font-family: var(--font-display);
   font-weight: 600;
@@ -1678,6 +1699,31 @@ a.news-item:focus-visible .news-title {
   text-underline-offset: 2px;
 }
 
-.crisis-panel {
-  scroll-margin-top: 92px;
+@media (min-width: 1000px) {
+  .home-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  .home-grid > :nth-child(1) {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+  }
+
+  .home-grid > :nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .home-grid > :nth-child(3) {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .home-grid > :nth-child(4) {
+    grid-column: 2;
+    grid-row: 3;
+  }
 }

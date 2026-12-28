@@ -26,9 +26,9 @@
 
 ## Pruebas
 
-- **Vitest/Testing Library:** 80 tests verdes (12 archivos): parser/sanitizador, formatters, URLs, repositorio/caché/fallback, shell, río/gráfica, clima/cuencas/noticias, centro de crisis completo, estados y 200 % lógico.
-- **Playwright:** 10 E2E verdes + 1 skipped (verificación offline Chromium-only) en Chromium, WebKit y smoke Firefox: raíz, APK, manifest/iconos, CSP, búsqueda móvil, guía, back del navegador, offline reload con caché y 200 % sin desborde.
-- **Python:** 109 tests verdes (incluye `verify_web_deployed.py` y tests de invariantes de workflows); `npm audit`: 0 vulnerabilidades.
+- **Vitest/Testing Library:** 82 tests verdes (12 archivos): parser/sanitizador, formatters, URLs, repositorio/caché/fallback (incluye caché futura/baja calidad), shell, río/gráfica, clima/cuencas/noticias, centro de crisis completo, estados y confianza de contactos.
+- **Playwright:** 12 E2E verdes + 1 skipped (verificación offline Chromium-only) en Chromium, WebKit y smoke Firefox: raíz, APK, manifest/iconos, CSP (antes de scripts), búsqueda móvil, guía, back del navegador, offline reload con caché, 360×740 al 200 %, 320×640 y dos columnas en escritorio.
+- **Python:** 110 tests verdes (incluye `verify_web_deployed.py` y tests de invariantes de workflows); `npm audit`: 0 vulnerabilidades.
 - **Android:** 115 tests verdes, lint y `assembleDebug` OK; sin cambios en la app ni en el pipeline de datos.
 
 ## Limitaciones conocidas
