@@ -57,7 +57,7 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 
 - **6 ubicaciones:** Asunción, Concepción, Villeta, Pilar, Encarnación y Ciudad del Este.
   - Las 4 primeras tienen **nivel + estado oficial de 4 niveles** desde SIAGUAPY.
-  - Encarnación y Ciudad del Este tienen **nivel y tendencia** desde DMH (tabla Río Paraná; respaldo SEN), verificados y consistentes en ambas fuentes; **no** tienen estado oficial de 4 niveles (SIAGUAPY no las cubre): el chip dice `SIN ESTADO OFICIAL` y no se infiere. Se rotula `Río Paraná` y se indica el rezago si el dato es del día anterior.
+  - Encarnación y Ciudad del Este tienen **nivel, tendencia e hitos históricos** desde DMH (tabla Río Paraná; respaldo SEN), verificados y consistentes en ambas fuentes; **no** tienen clasificación oficial de alerta de 4 niveles (SIAGUAPY no las cubre): el chip dice `SIN CLASIFICACIÓN DE ALERTA`, la nota aclara “Nivel y tendencia oficiales: DMH/SEN. SIAGUAPY no publica clasificación de alerta para el Río Paraná.” y no se infiere. Se rotula `Río Paraná` y se indica el rezago si el dato es del día anterior.
 - **Identidad visual cyberpunk NERV-9** (reemplaza la estética 16 bits desde v1.1.0): HUD táctico legible, paneles biselados, Rajdhani + IBM Plex, gráfica de hitos de altura del río (ver `docs/03_identidad_visual_cyberpunk.md` y ADR-008).
 - **Selector simple de ubicación** (tabs/nodos HUD).
 - **Pantalla principal** con:

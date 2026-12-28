@@ -2,12 +2,12 @@
 
 **Nombre:** Modo Alerta  
 **Tagline:** *No es una alarma. Es tu modo de estar atento.*  
-**Versión:** `v1.2.1` (27/12/2026) — datos verificados, gráfica de evolución 24 h + referencias históricas y clima orientado a lluvia  
+**Versión:** `v1.2.2` (27/12/2026) — datos verificados, gráfica de evolución 24 h + referencias históricas, clima orientado a lluvia y etiqueta clara de clasificación de alerta  
 **Estado:** release técnico publicado; validación con 3–5 amigos en curso (no bloqueante).  
 **Usuario inicial:** autor + 3–5 amigos cercanos (validación privada, sin contacto con desconocidos).  
 **Presupuesto:** cero. **Distribución:** APK directo, sin Play Store.  
 **GitHub:** https://github.com/miravosqueinteresante/modo-alerta  
-**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.2.1  
+**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.2.2  
 **Snapshot en vivo:** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
 **CI:** GitHub Actions (`ci`, `snapshot`, `rollback`).
 
@@ -17,7 +17,7 @@
 
 Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD táctico legible, paneles biselados, tipografía Rajdhani + IBM Plex), que muestra de un vistazo, para seis ubicaciones de Paraguay:
 
-- altura del río y estado oficial de 4 niveles (SIAGUAPY) donde existe; en las demás, `SIN ESTADO OFICIAL` sin inferir,
+- altura del río y clasificación oficial de alerta de 4 niveles (SIAGUAPY) donde existe; en las demás, `SIN CLASIFICACIÓN DE ALERTA` sin inferir,
 - **gráfica de evolución 24 h**: línea cronológica `AYER → HOY` (hoy siempre a la derecha, la pendiente coincide con la tendencia), escala auto-escalada, fechas bajo la gráfica y énfasis en el nivel actual; el mínimo y el máximo histórico se muestran como **tarjetas de referencia** con valor y fecha (`MÍN HISTÓRICO` / `MÁX HISTÓRICO`, o `HOY = MÁX HISTÓRICO` cuando corresponde), sin mezclarlos en la línea,
 - tendencia diaria del río con su propia fuente y fecha (DMH; respaldo SEN), con aviso de rezago si la observación es del día anterior,
 - **clima orientado a lluvia** (Open-Meteo): temperatura, condición detallada del cielo (`Despejado`, `Parcialmente nublado`, `Cubierto`, `Llovizna`, `Lluvia`, `Tormenta`, etc.), si está lloviendo ahora, **humedad**, **nubosidad**, **probabilidad de lluvia 3 h y 24 h** (pico horario), lluvia acumulada 3 h/24 h, sensación térmica, viento y máx/mín calculados en la app desde la serie horaria,
@@ -25,7 +25,7 @@ Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD tácti
 - fuente y hora de cada dato por bloque, y enlace a los avisos oficiales de DMH/SEN,
 - últimos datos disponibles sin conexión (caché + respaldo embebido).
 
-**Procedencia del río:** las 4 estaciones del Río Paraguay tienen nivel + estado oficial de SIAGUAPY. Encarnación y Ciudad del Este están sobre el **Río Paraná** y tienen nivel y tendencia oficiales de DMH/SEN (verificados y coincidentes), pero SIAGUAPY no publica estado de 4 niveles para ellas; la app lo aclara y muestra `SIN ESTADO OFICIAL`. Las alturas no son comparables entre estaciones por diferencias de datum.
+**Procedencia del río:** las 4 estaciones del Río Paraguay tienen nivel + clasificación oficial de alerta de SIAGUAPY. Encarnación y Ciudad del Este están sobre el **Río Paraná** y tienen nivel, tendencia e hitos históricos oficiales de DMH/SEN (verificados y coincidentes), pero SIAGUAPY no publica clasificación de alerta de 4 niveles para ellas; la app lo aclara con el chip `SIN CLASIFICACIÓN DE ALERTA` y la nota “Nivel y tendencia oficiales: DMH/SEN. SIAGUAPY no publica clasificación de alerta para el Río Paraná.”. Las alturas no son comparables entre estaciones por diferencias de datum.
 
 No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no envía notificaciones.
 
@@ -76,6 +76,7 @@ Instalación, firma, checksum, actualización y rollback: [`docs/06_release_y_di
 | [`docs/06_release_y_distribucion.md`](docs/06_release_y_distribucion.md) | Firma release, instalación con amigos, actualización, checksum y rollback |
 | [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md) | Instrumento de validación privada: 3 preguntas, checklist y go/no-go |
 | [`docs/08_referencias_diseno_cyberpunk.md`](docs/08_referencias_diseno_cyberpunk.md) | Investigación y referencias de diseño (Evangelion, Ghost in the Shell, Cyberpunk 2077) |
+| [`docs/release_notes_v1.2.2.md`](docs/release_notes_v1.2.2.md) | Notas del release v1.2.2 (chip `SIN CLASIFICACIÓN DE ALERTA` y nota para el Río Paraná) |
 | [`docs/release_notes_v1.2.1.md`](docs/release_notes_v1.2.1.md) | Notas del release v1.2.1 (gráfica de evolución 24 h y referencias históricas) |
 | [`docs/release_notes_v1.2.0.md`](docs/release_notes_v1.2.0.md) | Notas del release v1.2.0 (datos verificados, clima y primera gráfica) |
 | [`docs/release_notes_v1.1.0.md`](docs/release_notes_v1.1.0.md) | Notas del rediseño NERV-9 (v1.1.0) |
@@ -121,8 +122,8 @@ modo-alerta/
 - Pipeline Python: **79 tests** verdes (hitos históricos DMH, reglas `record`/`ayer`, `river_name`, campos nuevos de clima y su validación, compuerta fail-closed compatible con snapshots viejos, privacidad); `pip-audit` sin vulnerabilidades conocidas.
 - App Android: **89 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución cronológica ayer→hoy, referencias históricas, caso Concepción, chip de estado, parser, formatters de lluvia, pantalla, 200 % lógico, repositorio, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Snapshot publicado en GitHub Pages con `river_name` y clima ampliado en las 6 ubicaciones; rollback real probado.
-- Release `v1.2.1` firmado (`versionCode 4`, `versionName 1.2.1`), mismo keystore local; SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo Android 16: actualización sobre v1.2.0 conservando ubicación; Encarnación/Ciudad del Este (`RÍO PARANÁ`, `SIN ESTADO OFICIAL`, `1 DÍA DE REZAGO`), gráfica de Concepción (ayer 9,69 → hoy 9,62, con tarjetas `MÁX HISTÓRICO 9,70` y `MÍN HISTÓRICO 0,34`), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Release `v1.2.2` firmado (`versionCode 5`, `versionName 1.2.2`), mismo keystore local; SHA-256 en el GitHub Release.
+- Verificación manual en dispositivo Android 16 (v1.2.1): actualización sobre v1.2.0 conservando ubicación; Encarnación/Ciudad del Este (`RÍO PARANÁ`, `1 DÍA DE REZAGO`), gráfica de Concepción (ayer 9,69 → hoy 9,62, con tarjetas `MÁX HISTÓRICO 9,70` y `MÍN HISTÓRICO 0,34`), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo. v1.2.2 cambia el chip a `SIN CLASIFICACIÓN DE ALERTA` y la nota del Río Paraná (cubierto por tests Compose; verificación manual pendiente de autorización de `adb`); detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 

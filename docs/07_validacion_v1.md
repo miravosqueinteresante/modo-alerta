@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1`; sirve para decidir mejoras de v1.3.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1` / `v1.2.2`; sirve para decidir mejoras de v1.3.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -206,3 +206,25 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
 > La validación con amigos es no bloqueante para el tag técnico `v1.2.1`.
+
+## 11. Verificación v1.2.2 — chip `SIN CLASIFICACIÓN DE ALERTA` y nota del Río Paraná (27/12/2026)
+
+**Cambio:**
+
+- [x] Encarnación y Ciudad del Este muestran el chip `SIN CLASIFICACIÓN DE ALERTA` (antes `SIN ESTADO OFICIAL`) y la nota “Nivel y tendencia oficiales: DMH/SEN. SIAGUAPY no publica clasificación de alerta para el Río Paraná.”.
+- [x] Sin cambios en datos, snapshot, pipeline, gráfica ni clima.
+
+**Automatizado / ejecutado:**
+
+- [x] Pipeline Python: **79 tests** verdes; `check_docs_links.py` OK.
+- [x] App Android: **89 tests** unitarios/Robolectric verdes (incluye chip, `contentDescription` y nota para Encarnación y Ciudad del Este); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 5`, `versionName 1.2.2`.
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Verificación manual en dispositivo Android 16: `adb` estaba sin autorizar al momento de publicar (el cambio de texto está cubierto por tests Compose/Robolectric).
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Pull-to-refresh por gesto en dispositivo.
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> La validación con amigos es no bloqueante para el tag técnico `v1.2.2`.

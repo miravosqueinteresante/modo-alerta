@@ -329,7 +329,7 @@ private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
         )
         StatusChip(
             status = level?.status,
-            label = if (withoutOfficialStatus) "Sin estado oficial" else null,
+            label = if (withoutOfficialStatus) "Sin clasificación de alerta" else null,
         )
         if (river == null) {
             Text(
@@ -364,7 +364,12 @@ private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
                 )
                 if (withoutOfficialStatus) {
                     Text(
-                        text = "SIN ESTADO OFICIAL DE 4 NIVELES PARA ESTA ESTACIÓN",
+                        text = "Nivel y tendencia oficiales: DMH/SEN.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ModoAlertaColors.InkMuted,
+                    )
+                    Text(
+                        text = "SIAGUAPY no publica clasificación de alerta para el ${riverDisplayName(location)}.",
                         style = MaterialTheme.typography.labelSmall,
                         color = ModoAlertaColors.InkMuted,
                     )

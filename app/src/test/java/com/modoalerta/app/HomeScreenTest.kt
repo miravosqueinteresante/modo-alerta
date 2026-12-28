@@ -194,21 +194,26 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `encarnacion shows parana river official-status caveat and one day lag`() {
+    fun `encarnacion shows parana river alert-classification caveat and one day lag`() {
         setScreen(content(selectedId = "encarnacion"))
         composeRule.onNodeWithText("RÍO PARANÁ").assertExists()
-        composeRule.onNodeWithText("SIN ESTADO OFICIAL").assertExists()
-        composeRule.onNodeWithText("SIN ESTADO OFICIAL DE 4 NIVELES PARA ESTA ESTACIÓN").assertExists()
+        composeRule.onNodeWithText("SIN CLASIFICACIÓN DE ALERTA").assertExists()
+        composeRule.onNodeWithContentDescription("Indicador de estado Sin clasificación de alerta").assertExists()
+        composeRule.onNodeWithText("SIN ESTADO OFICIAL").assertDoesNotExist()
+        composeRule.onNodeWithText("Nivel y tendencia oficiales: DMH/SEN.").assertExists()
+        composeRule.onNodeWithText("SIAGUAPY no publica clasificación de alerta para el Río Paraná.").assertExists()
         composeRule.onNodeWithText("NIVEL: DMH · 26/12 · 1 DÍA DE REZAGO").assertExists()
         composeRule.onNodeWithText("TENDENCIA: DMH · 26/12 · 1 DÍA DE REZAGO").assertExists()
     }
 
     @Test
-    fun `ciudad del este is labeled parana and also keeps official-status caveat`() {
+    fun `ciudad del este is labeled parana and also keeps alert-classification caveat`() {
         setScreen(content(selectedId = "ciudad_del_este"))
         composeRule.onNodeWithText("RÍO PARANÁ").assertExists()
         composeRule.onNodeWithText("CIUDAD DEL ESTE").assertExists()
-        composeRule.onNodeWithText("SIN ESTADO OFICIAL").assertExists()
+        composeRule.onNodeWithText("SIN CLASIFICACIÓN DE ALERTA").assertExists()
+        composeRule.onNodeWithText("Nivel y tendencia oficiales: DMH/SEN.").assertExists()
+        composeRule.onNodeWithText("SIAGUAPY no publica clasificación de alerta para el Río Paraná.").assertExists()
     }
 
     @Test
