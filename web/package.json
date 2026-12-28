@@ -1,0 +1,33 @@
+{
+  "name": "modo-alerta-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --strictPort",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "icons": "python scripts/generate_icons.py"
+  },
+  "dependencies": {
+    "preact": "^10.27.2"
+  },
+  "overrides": {
+    "glob": "^15.0.17",
+    "minimatch": "^11.0.29"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/preact": "^3.2.4",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^24.10.0",
+    "jsdom": "^27.1.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.1.12",
+    "vite-plugin-pwa": "^1.1.0",
+    "vitest": "^4.0.8"
+  }
+}

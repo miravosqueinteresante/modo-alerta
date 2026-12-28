@@ -1,0 +1,82 @@
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/modo-alerta/fonts/rajdhani_medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/modo-alerta/fonts/rajdhani_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Rajdhani';
+  src: url('/modo-alerta/fonts/rajdhani_bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/modo-alerta/fonts/ibm_plex_sans_regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/modo-alerta/fonts/ibm_plex_sans_medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/modo-alerta/fonts/ibm_plex_sans_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/modo-alerta/fonts/ibm_plex_mono_regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/modo-alerta/fonts/ibm_plex_mono_medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/modo-alerta/fonts/ibm_plex_mono_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  --bg-deep: #05080d;
+  --bg-panel: #0b121b;
+  --bg-raised: #111d2a;
+  --outline: #274257;
+  --grid: #173247;
+  --ink: #e9f2f4;
+  --ink-muted: #93a8b8;
+  --orange: #ff6b1a;
+  --cyan: #45e6ff;
+  --yellow: #ffd43b;
+  --mint: #2ee6a6;
+  --orange-critical: #ff8a1f;
+  --red: #ff3b5c;
+  --font-display: 'Rajdhani', 'Segoe UI', sans-serif;
+  --font-body: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
