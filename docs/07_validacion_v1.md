@@ -327,9 +327,12 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Python: **109 tests** verdes (incluye `verify_web_deployed.py`, workflow tests); `check_docs_links.py` OK.
 - [x] Android: **115 tests**, `lintDebug`, `assembleDebug` OK sin cambios en la app.
 
-**Publicación en vivo:**
+**Publicación en vivo (28/12/2026):**
 
-- Pendiente de ejecutar el merge a `main` y el deploy de Pages; completar aquí el run ID de `snapshot.yml`, la fecha/hora y el resultado de `verify_web_deployed.py` más la comprobación manual de la URL real.
+- [x] Merge local `--no-ff` a `main` (`3cac8a0`); push disparó CI **#52401415541** (jobs Python, Android y web con Vitest/build/verificación de `web/dist`/Playwright) y `snapshot.yml` **#52401415506**, ambos **success**.
+- [x] Pages verificado: `https://miravosqueinteresante.github.io/modo-alerta/` responde 200 con HTML+CSP; `manifest.webmanifest` 200; `sw.js` 200; `snapshot.json` 200 `application/json`; `scripts/verify_web_deployed.py --version 52401415506` → `OK: web desplegada verificada`.
+- [x] Verificación en vivo con Playwright (Chromium móvil 390×844): carga `LIVE`, nivel `9,23 m`, cabecera del Centro de Crisis visible al abrir, búsqueda “norte” → **41 resultados** con `EX COPACO`, guía `Luz, agua y gas` expandida con “no uses ascensores”, botón `DESCARGAR APK` con href correcto; service worker controlando la página y recarga offline → chip `CACHÉ` + nivel `9,23 m` (único error de consola esperado: `ERR_INTERNET_DISCONNECTED` al simular offline).
+- [x] `releases/latest` sigue siendo **v1.3.1**; `releases/latest/download/app-release.apk` responde 200 con 11 548 997 bytes (mismo APK firmado). No se creó ningún GitHub Release nuevo.
 
 **Pendiente / complementario (no bloquea):**
 
