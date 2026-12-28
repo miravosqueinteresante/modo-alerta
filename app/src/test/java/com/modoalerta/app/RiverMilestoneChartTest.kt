@@ -68,7 +68,7 @@ class RiverMilestoneChartTest {
     }
 
     @Test
-    fun `draws four milestones with dates and current emphasis`() {
+    fun `draws chronological evolution line, dated legend and historical reference cards`() {
         setChart(
             river(
                 listOf(
@@ -79,17 +79,27 @@ class RiverMilestoneChartTest {
                 ),
             ),
         )
-        composeRule.onNodeWithContentDescription("Perfil de altura", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("HOY 9,37 m", substring = true).assertExists()
-        composeRule.onNodeWithText("HOY 9,37 (27/12/26)", substring = true).assertExists()
-        composeRule.onNodeWithText("AYER*", substring = true).assertExists()
-        // The 1944 minimum and 1983 maximum appear both in the historical rail and the summary.
-        composeRule.onAllNodesWithText("06/10/44", substring = true).assertCountEquals(2)
-        composeRule.onAllNodesWithText("29/05/83", substring = true).assertCountEquals(2)
+        composeRule.onNodeWithText("EVOLUCIÓN 24 H").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Evolución de Pilar: AYER* 9,25 m (26/12/26), derivado de variación 24 h; " +
+                "HOY 9,37 m (27/12/26). Referencias: MÁX histórico 10,05 m (29/05/83); " +
+                "MÍN histórico -0,49 m (06/10/44)",
+        ).assertExists()
+        composeRule.onNodeWithText("AYER* · 26/12/26").assertExists()
+        composeRule.onNodeWithText("HOY · 27/12/26").assertExists()
+        composeRule.onNodeWithText("REFERENCIAS HISTÓRICAS").assertExists()
+        composeRule.onNodeWithText("MÍN HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("-0,49 m").assertExists()
+        composeRule.onNodeWithText("06/10/1944").assertExists()
+        composeRule.onNodeWithText("MÁX HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("10,05 m").assertExists()
+        composeRule.onNodeWithText("29/05/1983").assertExists()
+        composeRule.onNodeWithText("* AYER derivado de la variación de 24 h (DMH).").assertExists()
+        composeRule.onNodeWithText("RANGO HISTÓRICO").assertDoesNotExist()
     }
 
     @Test
-    fun `compressed concepcion chart shows historical range rail and full summary`() {
+    fun `concepcion evolution is chronological yesterday left today right with max and min cards`() {
         setChart(
             river(
                 listOf(
@@ -102,17 +112,27 @@ class RiverMilestoneChartTest {
                 status = "desastre",
             ),
         )
-        composeRule.onNodeWithContentDescription("Rango histórico de Pilar", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("MÍN 0,34 (07/01/68)", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("HOY al 99 % del rango", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("Perfil de altura de Pilar", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("AYER* 9,69 m (26/12/26)", substring = true).assertExists()
-        composeRule.onNodeWithText("RANGO HISTÓRICO").assertExists()
-        composeRule.onAllNodesWithText("MÁX 9,70 (25/12/26)", substring = true).assertCountEquals(2)
+        // AYER (26/12) comes before HOY (27/12) in the accessible description and legend.
+        composeRule.onNodeWithContentDescription(
+            "Evolución de Pilar: AYER* 9,69 m (26/12/26), derivado de variación 24 h; " +
+                "HOY 9,62 m (27/12/26). Referencias: MÁX histórico 9,70 m (25/12/26); " +
+                "MÍN histórico 0,34 m (07/01/68)",
+        ).assertExists()
+        composeRule.onNodeWithText("AYER* · 26/12/26").assertExists()
+        composeRule.onNodeWithText("HOY · 27/12/26").assertExists()
+        composeRule.onNodeWithText("MÁX HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("9,70 m").assertExists()
+        composeRule.onNodeWithText("25/12/2026").assertExists()
+        composeRule.onNodeWithText("MÍN HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("0,34 m").assertExists()
+        composeRule.onNodeWithText("07/01/1968").assertExists()
+        composeRule.onNodeWithText("RANGO HISTÓRICO").assertDoesNotExist()
+        // No redundant summary duplicates the dates inside the cards.
+        composeRule.onAllNodesWithText("25/12/26", substring = true).assertCountEquals(0)
     }
 
     @Test
-    fun `record labels are exposed in description and summary`() {
+    fun `record labels are exposed as highlighted current reference card`() {
         setChart(
             river(
                 listOf(
@@ -123,13 +143,22 @@ class RiverMilestoneChartTest {
             ),
         )
         composeRule.onNodeWithContentDescription("HOY = MÁX HISTÓRICO", substring = true).assertExists()
+        composeRule.onNodeWithText("HOY = MÁX HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("9,17 m").assertExists()
+        composeRule.onNodeWithText("27/12/2026").assertExists()
+        composeRule.onNodeWithText("MÁX HISTÓRICO").assertDoesNotExist()
+        composeRule.onNodeWithText("MÍN HISTÓRICO").assertExists()
     }
 
     @Test
-    fun `fallback without milestones shows single current point`() {
+    fun `fallback without milestones shows single current point and no history section`() {
         setChart(river(emptyList(), levelValue = 9.37, levelDate = "2026-12-27"))
-        composeRule.onNodeWithContentDescription("Perfil de altura de Pilar", substring = true).assertExists()
-        composeRule.onNodeWithContentDescription("HOY 9,37 m", substring = true).assertExists()
+        composeRule.onNodeWithText("NIVEL ACTUAL").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Evolución de Pilar: HOY 9,37 m (27/12/26)",
+        ).assertExists()
+        composeRule.onNodeWithText("HOY · 27/12/26").assertExists()
+        composeRule.onNodeWithText("REFERENCIAS HISTÓRICAS").assertDoesNotExist()
     }
 
     @Test

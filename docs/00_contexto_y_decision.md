@@ -61,7 +61,7 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 - **Identidad visual cyberpunk NERV-9** (reemplaza la estética 16 bits desde v1.1.0): HUD táctico legible, paneles biselados, Rajdhani + IBM Plex, gráfica de hitos de altura del río (ver `docs/03_identidad_visual_cyberpunk.md` y ADR-008).
 - **Selector simple de ubicación** (tabs/nodos HUD).
 - **Pantalla principal** con:
-  - panel héroe `SYS//RÍO` con **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`, con fechas y estado actual destacado) y, desde v1.2.0, **riel de rango histórico + detalle auto-escalado** para que los valores recientes no se amontonen cuando el mínimo histórico está lejos,
+  - panel héroe `SYS//RÍO` con **gráfica de evolución 24 h** (línea cronológica `AYER → HOY`, hoy a la derecha, escala auto-escalada y estado actual destacado) y **referencias históricas** en tarjetas (`MÍN HISTÓRICO` / `MÁX HISTÓRICO` con valor y fecha, o `HOY = MÁX HISTÓRICO` cuando corresponde); desde v1.2.1 reemplaza al riel “rango histórico”,
   - panel de río: nivel, estado (si existe), tendencia con fuente/fecha propias, hora/fuente y aviso de rezago,
   - panel de clima orientado a lluvia (v1.2.0): temperatura, condición WMO detallada, estado “lloviendo ahora”, humedad, nubosidad, probabilidad de lluvia 3 h/24 h (pico horario), lluvia acumulada 3 h/24 h, máx/mín, sensación térmica y viento, con aviso si el pronóstico venció,
   - panel “Titulares de la crisis”: hasta 3 titulares con fuente, hora y link; botón “Abrir feed” si hay más de 3,
