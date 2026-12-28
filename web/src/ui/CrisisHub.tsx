@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import {
   formatDate,
   formatMeterRange,
@@ -87,17 +87,7 @@ function ForecastCompactRow({
 export function CrisisHub({ crisis, location, nowMs, onBack }: CrisisHubProps) {
   const [selected, setSelected] = useState<CrisisTabId>('shelters')
   const largeText = useLargeText()
-  const panelRef = useRef<HTMLDivElement>(null)
-  const didMountRef = useRef(false)
   const hasAviso = crisis?.officialAlerts?.dmhAviso != null
-
-  useEffect(() => {
-    if (!didMountRef.current) {
-      didMountRef.current = true
-      return
-    }
-    panelRef.current?.scrollIntoView?.({ block: 'start' })
-  }, [selected])
 
   const moveTab = (current: CrisisTabId, key: string) => {
     const currentIndex = TABS.findIndex((tab) => tab.id === current)
@@ -160,7 +150,6 @@ export function CrisisHub({ crisis, location, nowMs, onBack }: CrisisHubProps) {
         role="tabpanel"
         id={`crisis-panel-${selected}`}
         aria-labelledby={`crisis-tab-${selected}`}
-        ref={panelRef}
       >
         <ForecastCompactRow
           forecast={crisis?.forecast ?? null}

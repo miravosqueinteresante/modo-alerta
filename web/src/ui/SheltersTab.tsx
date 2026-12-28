@@ -105,7 +105,7 @@ export function SheltersTab({
 
   useEffect(() => {
     if (query.length > 0 || searchFocused) {
-      searchBlockRef.current?.scrollIntoView?.({ block: 'nearest' })
+      searchBlockRef.current?.scrollIntoView?.({ block: 'start' })
     }
   }, [query, searchFocused])
 

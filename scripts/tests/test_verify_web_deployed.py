@@ -12,6 +12,18 @@ def test_good_html_passes():
     assert verify_web_html(GOOD_HTML) == []
 
 
+def test_csp_must_precede_scripts_and_styles():
+    late_csp = (
+        '<div id="app"></div>'
+        '<script type="module" src="/modo-alerta/assets/a.js"></script>'
+        '<link rel="stylesheet" href="/modo-alerta/assets/a.css">'
+        '<link rel="manifest" href="/modo-alerta/manifest.webmanifest">'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'">'
+    )
+    errs = verify_web_html(late_csp)
+    assert any("CSP" in e and "antes" in e for e in errs)
+
+
 def test_missing_app_and_csp_fail():
     errs = verify_web_html("<html></html>")
     assert any("app" in e for e in errs)

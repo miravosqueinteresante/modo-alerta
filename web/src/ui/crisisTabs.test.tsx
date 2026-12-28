@@ -51,6 +51,24 @@ describe('ContactsTab', () => {
       screen.getByText('Sin teléfonos cargados. Usá los botones fijos 911 / 132 / 141.'),
     ).toBeInTheDocument()
   })
+
+  it('contacts never claim Verificado when confidence is missing', () => {
+    const withoutConfidence: EmergencyContactsInfo = {
+      ...contacts,
+      items: contacts.items.map((contact) =>
+        contact.id === 'asuncion_dggrrd' ? { ...contact, confidence: null } : contact,
+      ),
+    }
+    render(
+      <ContactsTab
+        contacts={withoutConfidence}
+        locationId="asuncion"
+        locationName="Asunción"
+      />,
+    )
+    expect(screen.getByText(/Verificación sin dato/)).toBeInTheDocument()
+    expect(screen.getAllByText(/^Verificado 27\/12\/2026/)).toHaveLength(2)
+  })
 })
 
 describe('AlertsTab', () => {

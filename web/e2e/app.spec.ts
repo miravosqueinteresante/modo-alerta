@@ -65,11 +65,41 @@ test('mobile hub search and guide remain usable', async ({ page }) => {
   await expect(page.getByText('2 resultados')).toBeVisible()
   await expect(page.getByText('EX COPACO')).toBeVisible()
   await page.getByRole('tab', { name: /QUÉ HACER/ }).click()
+  await expect(page.getByRole('tab', { name: /QUÉ HACER/ })).toBeInViewport()
+  await expect(page.getByRole('tab', { name: /ALBERGUES/ })).toBeInViewport()
+  expect(
+    await page.evaluate(() => {
+      const strip = document.querySelector('.emergency-strip')?.getBoundingClientRect()
+      const tab = document
+        .querySelector('[role="tab"][aria-selected="true"]')
+        ?.getBoundingClientRect()
+      return Boolean(strip && tab && tab.top >= strip.bottom - 1)
+    }),
+  ).toBe(true)
   await page.getByRole('button', { name: /Luz, agua y gas/ }).click()
   await expect(page.getByText(/no uses ascensores/)).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'Llamar al 911, Policía Nacional' }),
   ).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('desktop uses two-column home layout', async ({ page }) => {
+  const errors = collectConsoleErrors(page)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/modo-alerta/')
+  const river = await page
+    .locator('.home-grid > .hud-panel.accent-orange')
+    .first()
+    .boundingBox()
+  const weather = await page
+    .locator('.home-grid > .hud-panel.accent-cyan')
+    .first()
+    .boundingBox()
+  expect(river).not.toBeNull()
+  expect(weather).not.toBeNull()
+  expect(weather!.x).toBeGreaterThan(river!.x + 100)
+  expect(Math.abs(weather!.y - river!.y)).toBeLessThan(80)
   expect(errors).toEqual([])
 })
 
@@ -111,6 +141,7 @@ test('offline reload serves app shell and cached snapshot', async ({
 
 test('200 percent text keeps strip, APK button and search usable', async ({ page }) => {
   const errors = collectConsoleErrors(page)
+  await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/modo-alerta/')
   await page.evaluate(() => {
     document.documentElement.style.fontSize = '200%'
@@ -119,13 +150,51 @@ test('200 percent text keeps strip, APK button and search usable', async ({ page
   await expect(page.getByText('POL.')).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'Llamar al 911, Policía Nacional' }),
-  ).toBeVisible()
-  await expect(page.getByRole('link', { name: /DESCARGAR APK/ })).toBeVisible()
+  ).toBeInViewport()
+  await expect(page.getByRole('link', { name: /DESCARGAR APK/ })).toBeInViewport()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true)
+
   await page.getByRole('button', { name: 'Abrir centro de crisis' }).click()
-  await expect(page.getByLabel('Buscar refugio o zona')).toBeVisible()
-  const noOverflow = await page.evaluate(
-    () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-  )
-  expect(noOverflow).toBe(true)
+  await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
+  const search = page.getByLabel('Buscar refugio o zona')
+  await search.scrollIntoViewIfNeeded()
+  await expect(search).toBeInViewport()
+  await search.fill('norte')
+  await expect(page.getByText('2 resultados')).toBeInViewport()
+  await expect(page.getByText('EX COPACO')).toBeInViewport()
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true)
+
+  await page.getByRole('tab', { name: /QUÉ HACER/ }).click()
+  await expect(page.getByRole('tab', { name: /QUÉ HACER/ })).toBeInViewport()
+  await expect(page.getByRole('tab', { name: /ALBERGUES/ })).toBeInViewport()
+  expect(
+    await page.evaluate(() => {
+      const strip = document.querySelector('.emergency-strip')?.getBoundingClientRect()
+      const tab = document
+        .querySelector('[role="tab"][aria-selected="true"]')
+        ?.getBoundingClientRect()
+      return Boolean(strip && tab && tab.top >= strip.bottom - 1)
+    }),
+  ).toBe(true)
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true)
+
+  await page.setViewportSize({ width: 320, height: 640 })
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth + 1,
+    ),
+  ).toBe(true)
   expect(errors).toEqual([])
 })

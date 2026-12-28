@@ -44,6 +44,43 @@ describe('SnapshotRepository', () => {
     expect(corrupt.bootstrap(FIXTURE_NOW_MS).origin).toBe('bundled')
   })
 
+  it('bootstrap ignores future or low-quality cache and low-quality bundled fallback', async () => {
+    const future = rawWithGeneratedAt('2030-01-01T00:00:00-03:00')
+    const futureRepo = testRepository({
+      storage: memoryStorage({ 'modo-alerta.snapshot.v1': JSON.stringify(future) }),
+    })
+    expect(futureRepo.bootstrap(FIXTURE_NOW_MS).origin).toBe('bundled')
+
+    const lowQuality = clone(readSnapshotFixtureRaw())
+    lowQuality.locations.forEach((location: any, index: number) => {
+      if (index >= 3) {
+        location.river = { ...location.river, level: null }
+        location.weather = null
+      }
+    })
+    const lowCacheRepo = testRepository({
+      storage: memoryStorage({ 'modo-alerta.snapshot.v1': JSON.stringify(lowQuality) }),
+    })
+    expect(lowCacheRepo.bootstrap(FIXTURE_NOW_MS).origin).toBe('bundled')
+
+    const lowBundleRepo = testRepository({
+      storage: memoryStorage(),
+      fallbackRaw: lowQuality,
+    })
+    expect(() => lowBundleRepo.bootstrap(FIXTURE_NOW_MS)).toThrow()
+
+    const noHourly = clone(readSnapshotFixtureRaw())
+    noHourly.locations.forEach((location: any, index: number) => {
+      if (index >= 3) location.weather = { ...location.weather, hourly: [] }
+    })
+    const noHourlyRepo = testRepository({
+      remote: { fetchSnapshot: async () => JSON.stringify(noHourly) },
+    })
+    await expect(noHourlyRepo.refresh(null, FIXTURE_NOW_MS)).rejects.toBeInstanceOf(
+      SnapshotRefreshError,
+    )
+  })
+
   it('refresh fetches, validates, saves raw and returns remote', async () => {
     const storage = memoryStorage()
     const repo = testRepository({ storage })

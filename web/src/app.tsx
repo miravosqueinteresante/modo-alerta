@@ -241,19 +241,21 @@ export function App({ repository, now = Date.now }: AppProps) {
                     onSelect={selectLocation}
                   />
                   <CrisisQuickRow onOpen={openCrisis} />
-                  <RiverHeroPanel
-                    location={selectedLocation}
-                    generatedAt={loaded.snapshot.generatedAt}
-                    crisis={loaded.snapshot.crisis}
-                    nowMs={nowRef.current()}
-                  />
-                  <WeatherPanel weather={selectedLocation.weather} nowMs={nowRef.current()} />
-                  <BasinRainPanel info={loaded.snapshot.crisis?.basinRain ?? null} />
-                  <NewsPanel
-                    items={loaded.snapshot.news?.items ?? []}
-                    nowMs={nowRef.current()}
-                    onOpenFeed={openNews}
-                  />
+                  <div className="home-grid">
+                    <RiverHeroPanel
+                      location={selectedLocation}
+                      generatedAt={loaded.snapshot.generatedAt}
+                      crisis={loaded.snapshot.crisis}
+                      nowMs={nowRef.current()}
+                    />
+                    <WeatherPanel weather={selectedLocation.weather} nowMs={nowRef.current()} />
+                    <BasinRainPanel info={loaded.snapshot.crisis?.basinRain ?? null} />
+                    <NewsPanel
+                      items={loaded.snapshot.news?.items ?? []}
+                      nowMs={nowRef.current()}
+                      onOpenFeed={openNews}
+                    />
+                  </div>
                   <StatusBanner
                     origin={loaded.origin}
                     ageMillis={ageMillis}
