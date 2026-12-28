@@ -15,7 +15,6 @@ const CSP = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
-  "frame-ancestors 'none'",
 ].join('; ')
 
 function cspPlugin(): Plugin {
@@ -37,7 +36,6 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: null,
-      includeAssets: ['icons/*.png', 'icons/*.svg', 'fonts/*.ttf'],
       manifest: {
         name: 'Modo Alerta',
         short_name: 'Modo Alerta',
@@ -55,7 +53,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,ttf,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ttf,svg}'],
         navigateFallback: '/modo-alerta/index.html',
         navigateFallbackDenylist: [/\/snapshot\.json$/],
       },
@@ -71,6 +69,7 @@ export default defineConfig({
   server: { fs: { allow: ['..'] } },
   build: { target: 'es2020' },
   test: {
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     globals: true,
