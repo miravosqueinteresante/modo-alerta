@@ -788,3 +788,247 @@ button:disabled {
     font-size: 0.66rem;
   }
 }
+
+/* Clima */
+.weather-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weather-temp {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 12vw, 3.4rem);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+.weather-condition {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.weather-condition-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.weather-rain-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+.weather-rain-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--ink-muted);
+}
+
+.weather-rain-dot.is-raining {
+  background: var(--cyan);
+}
+
+.weather-expired {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--yellow);
+}
+
+.weather-source {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+
+.metric-grid.is-stacked {
+  grid-template-columns: 1fr;
+}
+
+.bar-metric,
+.metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.metric-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.metric-cell .metric-value {
+  font-size: 1.2rem;
+}
+
+.bar-track {
+  height: 4px;
+  width: 100%;
+  background: var(--bg-raised);
+}
+
+.bar-fill {
+  height: 4px;
+  background: var(--cyan);
+}
+
+/* Lluvia en cuencas */
+.basin-source {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.basin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.basin-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.08rem;
+  line-height: 1.2;
+}
+
+.basin-values {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.empty-note,
+.empty-value {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.45rem;
+  letter-spacing: 0.03em;
+}
+
+.btn-yellow {
+  border-color: var(--yellow);
+}
+
+/* Noticias */
+.news-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.news-item {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+a.news-item:hover .news-title,
+a.news-item:focus-visible .news-title {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.news-title {
+  font-size: 1rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.news-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.news-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--yellow);
+}
+
+.news-disclaimer {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
+.news-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.screen-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--yellow);
+}
+
+.screen-title {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: 0.03em;
+}

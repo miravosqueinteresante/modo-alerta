@@ -114,6 +114,30 @@ describe('App shell', () => {
     expect(screen.getByText('AMB.')).toBeInTheDocument()
   })
 
+  it('opens news feed overlay and returns to main content', async () => {
+    const raw = JSON.parse(fixtureRawString())
+    raw.news.items = Array.from({ length: 5 }, (_, index) => ({
+      id: `feed${index + 1}`,
+      title: `Titular ${index + 1}`,
+      source: 'ABC Color',
+      url: `https://www.abc.com.py/${index + 1}`,
+      published_at: '2026-12-27T15:30:00-03:00',
+      snippet: 'Extracto',
+    }))
+    const rawString = JSON.stringify(raw)
+    const repo = testRepository({
+      storage: memoryStorage({ 'modo-alerta.snapshot.v1': rawString }),
+      remote: { fetchSnapshot: async () => rawString },
+    })
+    render(<App repository={repo} now={() => FIXTURE_NOW_MS} />)
+    const feedButton = await screen.findByRole('button', { name: 'ABRIR FEED' })
+    fireEvent.click(feedButton)
+    expect(await screen.findByText('Titular 5')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'VOLVER' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'VOLVER' }))
+    expect(await screen.findByRole('button', { name: 'FUENTES' })).toBeInTheDocument()
+  })
+
   it('shows SIN ENLACE with retry when fallback and cache are unavailable', () => {
     const repo = testRepository({
       fallbackRaw: { nope: true },

@@ -5,13 +5,17 @@ import {
   type LoadedSnapshot,
 } from './data/repository'
 import { dataChipState } from './data/status'
+import { BasinRainPanel } from './ui/BasinRainPanel'
 import { EmergencyStrip } from './ui/EmergencyStrip'
 import { Header } from './ui/Header'
 import { LocationTabs } from './ui/LocationTabs'
+import { NewsPanel } from './ui/NewsPanel'
+import { NewsScreen } from './ui/NewsScreen'
 import { RiverHeroPanel } from './ui/RiverHeroPanel'
 import { SourcesDialog } from './ui/SourcesDialog'
 import { SourceFooter } from './ui/SourceFooter'
 import { StatusBanner } from './ui/StatusBanner'
+import { WeatherPanel } from './ui/WeatherPanel'
 
 export interface AppProps {
   repository?: SnapshotRepository
@@ -159,6 +163,11 @@ export function App({ repository, now = Date.now }: AppProps) {
     setShowSources(true)
   }
 
+  const openNews = () => {
+    pushOverlayState()
+    setShowNews(true)
+  }
+
   const retry = () => {
     try {
       const next = repo.bootstrap(nowRef.current())
@@ -201,37 +210,54 @@ export function App({ repository, now = Date.now }: AppProps) {
         </main>
       ) : (
         <main className="page-content">
-          <Header chipState={chipState} onShowSources={openSources} />
-          {loaded && selectedLocation ? (
-            <>
-              <LocationTabs
-                locations={loaded.snapshot.locations}
-                selectedId={selectedLocation.id}
-                onSelect={selectLocation}
-              />
-              <RiverHeroPanel
-                location={selectedLocation}
-                generatedAt={loaded.snapshot.generatedAt}
-                crisis={loaded.snapshot.crisis}
-                nowMs={nowRef.current()}
-              />
-              <StatusBanner
-                origin={loaded.origin}
-                ageMillis={ageMillis}
-                generatedAt={loaded.snapshot.generatedAt}
-                isRefreshing={isRefreshing}
-                refreshError={refreshError}
-                onRefresh={() => void refresh()}
-              />
-              <SourceFooter />
-            </>
+          {showNews && loaded ? (
+            <NewsScreen
+              items={loaded.snapshot.news?.items ?? []}
+              nowMs={nowRef.current()}
+              onBack={() => closeOverlays(true)}
+            />
           ) : (
-            <p>INICIALIZANDO SNAPSHOT…</p>
+            <>
+              <Header chipState={chipState} onShowSources={openSources} />
+              {loaded && selectedLocation ? (
+                <>
+                  <LocationTabs
+                    locations={loaded.snapshot.locations}
+                    selectedId={selectedLocation.id}
+                    onSelect={selectLocation}
+                  />
+                  <RiverHeroPanel
+                    location={selectedLocation}
+                    generatedAt={loaded.snapshot.generatedAt}
+                    crisis={loaded.snapshot.crisis}
+                    nowMs={nowRef.current()}
+                  />
+                  <WeatherPanel weather={selectedLocation.weather} nowMs={nowRef.current()} />
+                  <BasinRainPanel info={loaded.snapshot.crisis?.basinRain ?? null} />
+                  <NewsPanel
+                    items={loaded.snapshot.news?.items ?? []}
+                    nowMs={nowRef.current()}
+                    onOpenFeed={openNews}
+                  />
+                  <StatusBanner
+                    origin={loaded.origin}
+                    ageMillis={ageMillis}
+                    generatedAt={loaded.snapshot.generatedAt}
+                    isRefreshing={isRefreshing}
+                    refreshError={refreshError}
+                    onRefresh={() => void refresh()}
+                  />
+                  <SourceFooter />
+                </>
+              ) : (
+                <p>INICIALIZANDO SNAPSHOT…</p>
+              )}
+            </>
           )}
         </main>
       )}
       {showSources && <SourcesDialog onClose={() => closeOverlays(true)} />}
-      {/* showNews y showCrisis se conectan en Tasks 7 y 8. */}
+      {/* showCrisis se conecta en Task 8. */}
     </div>
   )
 }
