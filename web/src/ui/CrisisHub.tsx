@@ -7,6 +7,11 @@ import {
   isOfficialForecastExpired,
 } from '../data/formatters'
 import type { CrisisInfo, ForecastInfo, LocationSnapshot } from '../data/types'
+import { AlertsTab } from './AlertsTab'
+import { ContactsTab } from './ContactsTab'
+import { GuideTab } from './GuideTab'
+import { RainTab } from './RainTab'
+import { RoutesTab } from './RoutesTab'
 import { SafeLink } from './SafeLink'
 import { SheltersTab } from './SheltersTab'
 import { useLargeText } from './useLargeText'
@@ -157,15 +162,26 @@ export function CrisisHub({ crisis, location, nowMs, onBack }: CrisisHubProps) {
           locationId={location?.id ?? null}
           nowMs={nowMs}
         />
-        {selected === 'shelters' ? (
+        {selected === 'shelters' && (
           <SheltersTab
             shelters={crisis?.shelters ?? null}
             locationId={location?.id ?? null}
             locationName={location?.name ?? null}
             nowMs={nowMs}
           />
-        ) : (
-          <p className="empty-note">Sección en preparación.</p>
+        )}
+        {selected === 'guide' && <GuideTab guidance={crisis?.guidance ?? null} />}
+        {selected === 'routes' && (
+          <RoutesTab section={crisis?.roadsServices ?? null} nowMs={nowMs} />
+        )}
+        {selected === 'alerts' && <AlertsTab alerts={crisis?.officialAlerts ?? null} />}
+        {selected === 'rain' && <RainTab info={crisis?.basinRain ?? null} />}
+        {selected === 'contacts' && (
+          <ContactsTab
+            contacts={crisis?.emergencyContacts ?? null}
+            locationId={location?.id ?? null}
+            locationName={location?.name ?? null}
+          />
         )}
       </div>
     </section>
