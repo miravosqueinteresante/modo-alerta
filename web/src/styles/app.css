@@ -1677,3 +1677,7 @@ a.news-item:focus-visible .news-title {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.crisis-panel {
+  scroll-margin-top: 92px;
+}

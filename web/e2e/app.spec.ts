@@ -59,6 +59,8 @@ test('mobile hub search and guide remain usable', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/modo-alerta/')
   await page.getByRole('button', { name: 'Abrir centro de crisis' }).click()
+  await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
+  await expect(page.getByRole('tab', { name: /ALBERGUES/ })).toBeInViewport()
   await page.getByLabel('Buscar refugio o zona').fill('norte')
   await expect(page.getByText('2 resultados')).toBeVisible()
   await expect(page.getByText('EX COPACO')).toBeVisible()

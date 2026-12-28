@@ -88,9 +88,14 @@ export function CrisisHub({ crisis, location, nowMs, onBack }: CrisisHubProps) {
   const [selected, setSelected] = useState<CrisisTabId>('shelters')
   const largeText = useLargeText()
   const panelRef = useRef<HTMLDivElement>(null)
+  const didMountRef = useRef(false)
   const hasAviso = crisis?.officialAlerts?.dmhAviso != null
 
   useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true
+      return
+    }
     panelRef.current?.scrollIntoView?.({ block: 'start' })
   }, [selected])
 
