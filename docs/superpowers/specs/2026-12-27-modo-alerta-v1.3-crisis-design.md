@@ -1,6 +1,6 @@
 # Modo Alerta v1.3 — Centro de crisis: refugios, emergencias, rutas, alertas, pronóstico y lluvia en cuencas
 
-**Fecha:** 27/12/2026 · **Estado:** implementado en v1.3.0 (28/12/2026); Fase 2 (notificaciones/mapa/parser PDF) pendiente.
+**Fecha:** 27/12/2026 · **Estado:** implementado en v1.3.0 (28/12/2026) y rediseñado en UX en v1.3.1 (pestañas/búsqueda/guía plegable, ver ADR-012); Fase 2 (notificaciones/mapa/parser PDF) pendiente.
 **Base:** v1.2.2 NERV-9 publicada. Este documento planifica la ampliación funcional; no cambia aún la app.
 **Investigación de apoyo:** `research_crisis_features/` (informe y hallazgos con URLs y verificación en vivo del 27/12/2026; copia local de trabajo).
 

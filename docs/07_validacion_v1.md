@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1` / `v1.2.2` / `v1.3.0`; sirve para decidir mejoras de v1.4.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1` / `v1.2.2` / `v1.3.0` / `v1.3.1`; sirve para decidir mejoras de v1.4.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -269,3 +269,35 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
 > La validación con amigos es no bloqueante para el tag técnico `v1.3.0`.
+
+## 13. Verificación v1.3.1 — Rediseño UX del Centro de Crisis (28/12/2026)
+
+**Objetivo:** reducir texto y desplazamientos en el Centro de Crisis sin cambiar datos, fuentes ni reglas fail-closed (ver ADR-012).
+
+**Cambios verificados:**
+
+- [x] Fila compacta `CENTRO DE CRISIS · Albergues · guía · rutas · ABRIR` en inicio; sin panel extenso; franja fija 911/132/141 intacta.
+- [x] Hub con pestañas `ALBERGUES / QUÉ HACER / RUTAS / ALERTAS / LLUVIA / TELÉFONOS` en dos filas (`FlowRow`) visibles; scroll horizontal a >140 %; punto amarillo en `ALERTAS` con aviso vigente.
+- [x] Pronóstico DMH compacto al inicio del contenido desplazable; solo título y pestañas fijos; scroll resetea al cambiar de pestaña.
+- [x] Albergues: cabecera 173 refugios, corte/verificación 28/12/2026, aviso único de ocupación sin dato oficial; búsqueda sin acentos (test “canadon” → “Cañadon Chaqueño”), limpiar y contador; búsqueda “norte” en dispositivo con **41 resultados**; listado de 6 filas + “Ver todos”; teclado abierto con resultados visibles (sin doble IME); vencimiento fail-closed.
+- [x] Guía: `DURANTE` por defecto; acordeón con primera oración visible y `VER MÁS`; texto completo al expandir (cortar luz, hervir 5 min, botas/leptospirosis, dengue, cables caídos); un abierto por etapa.
+- [x] Rutas/alertas/lluvia/teléfonos: filas compactas con notas visibles, estado sin aviso/sin eventos, cuencas con 7/14/30 días, tarjetas de teléfono con `LLAMAR`/`WHATSAPP`/`Fuente`; `LLAMAR` abre el marcador de Google Dialer sin llamar (comprobado `topResumedActivity=com.google.android.dialer`); WhatsApp abre `wa.me`.
+- [x] Inicio: umbrales en tres fichas con `BANDA ACTUAL: …` y relación corta (`X m sobre`/`faltan X m`), apiladas a >130 %; clima con lluvia 3 h/24 h en dos columnas; diálogo de fuentes incluye HOY.
+- [x] Fuente 200 %: franja con `POL./BOMB./AMB.`, umbrales apilados, pestañas con scroll horizontal, pronóstico dentro del scroll; todo legible sin cortes; restaurado a 100 %.
+- [x] Sin crashes en `logcat`; capturas actualizadas `docs/screenshots/home.png`, `concepcion.png`, `crisis.png`.
+
+**Automatizado / build:**
+
+- [x] Python: **102 tests** verdes (sin cambios de pipeline/datos).
+- [x] Android: **115 tests** unitarios/Robolectric verdes (41 en `HomeScreenTest`: pestañas, búsqueda, guía plegable, alertas, rutas, lluvia, teléfonos, albergues vencidos, snapshot sin `crisis`, 200 % lógico); `lintDebug`, `assembleDebug` y `assembleRelease` OK (3 advertencias preexistentes: `DataExtractionRules`, `MissingApplicationIcon`, `UseKtx`).
+- [x] Release firmado `v1.3.1`: `versionCode 7`, `versionName 1.3.1`, tamaño 11 548 997 bytes, SHA-256 `A96FA9C760B3356D7A305F9303C2C074913912C53A3BA9C6EFEC8EAC9C13FA86`; firma `CN=Modo Alerta` (SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`).
+- [x] Instalación `adb install -r` sobre v1.3.0 (misma firma) conservando datos/caché; snapshot en vivo v1.3 consumido correctamente.
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Notificaciones locales (v1.4), mapa esquemático offline de refugios y parser automático del PDF DMH.
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Actualización periódica de pronóstico DMH curado, refugios (48 h) y eventos curados.
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> La validación con amigos es no bloqueante para el tag técnico `v1.3.1`.

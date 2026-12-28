@@ -178,6 +178,7 @@ private fun MainContent(
                 selectedId = state.selectedLocationId,
                 onSelect = onSelectLocation,
             )
+            CrisisQuickRow(onShowCrisis = { onShowCrisis(true) })
             val location = state.snapshot.locations.firstOrNull { it.id == state.selectedLocationId }
                 ?: state.snapshot.locations.firstOrNull()
             if (location == null) {
@@ -198,7 +199,6 @@ private fun MainContent(
                 info = state.snapshot.crisis?.basinRain,
                 detailed = false,
             )
-            CrisisAccessPanel(onShowCrisis = { onShowCrisis(true) })
             NewsPanel(
                 items = state.snapshot.news?.items.orEmpty(),
                 nowMillis = nowMillis,
@@ -462,59 +462,126 @@ private fun ThresholdsBlock(
         thresholds.alertaM != null && levelM >= thresholds.alertaM -> "ALERTA"
         else -> "NORMAL"
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val stacked = LocalDensity.current.fontScale > 1.3f
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
             text = "UMBRALES OFICIALES (SIAGUAPY)",
             style = MaterialTheme.typography.labelSmall,
             color = ModoAlertaColors.InkMuted,
         )
-        rows.forEach { (name, value) ->
-            val active = name == currentBand
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(HudButtonShape)
-                    .background(if (active) ModoAlertaColors.BgPanelRaised else Color.Transparent)
-                    .padding(horizontal = if (active) 8.dp else 0.dp, vertical = if (active) 4.dp else 0.dp),
-                verticalArrangement = Arrangement.spacedBy(1.dp),
-            ) {
-                Row(
+        if (currentBand != null) {
+            Text(
+                text = "BANDA ACTUAL: $currentBand",
+                style = MaterialTheme.typography.labelSmall,
+                color = ModoAlertaColors.Ink,
+            )
+        }
+        if (stacked) {
+            rows.forEach { (name, value) ->
+                ThresholdTile(
+                    name = name,
+                    value = value,
+                    levelM = levelM,
+                    active = name == currentBand,
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = if (active) "$name · BANDA ACTUAL" else name,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = ModoAlertaColors.Ink,
-                    )
-                    Text(
-                        text = formatLevel(value),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = ModoAlertaColors.Ink,
+                )
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                rows.forEach { (name, value) ->
+                    ThresholdTile(
+                        name = name,
+                        value = value,
+                        levelM = levelM,
+                        active = name == currentBand,
+                        modifier = Modifier.weight(1f),
                     )
                 }
-                Text(
-                    text = "Nivel actual: ${thresholdRelation(levelM, value)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ModoAlertaColors.InkMuted,
-                )
             }
         }
     }
 }
 
 @Composable
-private fun CrisisAccessPanel(onShowCrisis: () -> Unit) {
-    HudPanel(label = "CRISIS//AYUDA", index = "04", accent = ModoAlertaColors.Yellow) {
+private fun ThresholdTile(
+    name: String,
+    value: Double?,
+    levelM: Double?,
+    active: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .clip(HudButtonShape)
+            .background(if (active) ModoAlertaColors.BgPanelRaised else Color.Transparent)
+            .border(
+                1.dp,
+                if (active) ModoAlertaColors.Orange else ModoAlertaColors.Outline.copy(alpha = 0.6f),
+                HudButtonShape,
+            )
+            .padding(horizontal = 7.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
         Text(
-            text = "Teléfonos de emergencia, albergues, qué hacer, rutas y cortes.",
-            style = MaterialTheme.typography.bodyMedium,
+            text = name,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (active) ModoAlertaColors.Ink else ModoAlertaColors.InkMuted,
+        )
+        Text(
+            text = formatLevel(value),
+            style = MaterialTheme.typography.titleSmall,
+            color = ModoAlertaColors.Ink,
+        )
+        Text(
+            text = thresholdRelation(levelM, value),
+            style = MaterialTheme.typography.labelSmall,
             color = ModoAlertaColors.InkMuted,
         )
-        HudButton(
-            text = "Abrir centro de crisis",
-            onClick = onShowCrisis,
-            accent = ModoAlertaColors.Yellow,
+    }
+}
+
+@Composable
+private fun CrisisQuickRow(onShowCrisis: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clip(HudButtonShape)
+            .background(ModoAlertaColors.BgPanelRaised.copy(alpha = 0.55f))
+            .border(1.dp, ModoAlertaColors.Yellow, HudButtonShape)
+            .clickable(onClick = onShowCrisis)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .semantics { contentDescription = "Abrir centro de crisis" },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(28.dp)
+                .background(ModoAlertaColors.Yellow),
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = "CENTRO DE CRISIS",
+                style = MaterialTheme.typography.titleSmall,
+                color = ModoAlertaColors.Ink,
+            )
+            Text(
+                text = "Albergues · guía · rutas",
+                style = MaterialTheme.typography.labelSmall,
+                color = ModoAlertaColors.InkMuted,
+            )
+        }
+        Text(
+            text = "ABRIR",
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.Ink,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -610,8 +677,25 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
         )
         val rain3 = rainNext3h(weather, nowMillis)
         val rain24 = rainNext24h(weather, nowMillis)
-        BarMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
-        BarMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                BarMetric(
+                    label = "LLUVIA 3 H",
+                    value = formatMm(rain3),
+                    fraction = (rain3 ?: 0.0) / 50.0,
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                BarMetric(
+                    label = "LLUVIA 24 H",
+                    value = formatMm(rain24),
+                    fraction = (rain24 ?: 0.0) / 80.0,
+                    modifier = modifier,
+                )
+            },
+        )
         ResponsivePair(
             stacked = stacked,
             first = { modifier ->
@@ -884,7 +968,7 @@ private fun SourcesDialog(onDismiss: () -> Unit) {
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Río: SIAGUAPY (MADES), DMH/DINAC y SEN. Clima: Open-Meteo (CC BY 4.0, uso no comercial). Medios: ABC Color, La Nación, NPY y La Tribuna.",
+                    text = "Río: SIAGUAPY (MADES), DMH/DINAC y SEN. Clima: Open-Meteo (CC BY 4.0, uso no comercial). Medios: ABC Color, La Nación, NPY, La Tribuna y HOY.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = ModoAlertaColors.InkMuted,
                 )

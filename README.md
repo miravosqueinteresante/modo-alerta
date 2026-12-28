@@ -2,12 +2,12 @@
 
 **Nombre:** Modo Alerta  
 **Tagline:** *No es una alarma. Es tu modo de estar atento.*  
-**Versión:** `v1.3.0` (28/12/2026) — Centro de crisis: pronóstico DMH, umbrales, teléfonos 911/132/141, albergues offline, alertas, guía, lluvia en cuencas y HOY  
+**Versión:** `v1.3.1` (28/12/2026) — Centro de crisis rediseñado: pestañas, búsqueda de refugios y guía plegable (pronóstico DMH, umbrales, 911/132/141, albergues offline, alertas, lluvia en cuencas y HOY)  
 **Estado:** release técnico publicado; validación con 3–5 amigos en curso (no bloqueante).  
 **Usuario inicial:** autor + 3–5 amigos cercanos (validación privada, sin contacto con desconocidos).  
 **Presupuesto:** cero. **Distribución:** APK directo, sin Play Store.  
 **GitHub:** https://github.com/miravosqueinteresante/modo-alerta  
-**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.0  
+**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.1  
 **Snapshot en vivo:** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
 **CI:** GitHub Actions (`ci`, `snapshot`, `rollback`).
 
@@ -21,7 +21,7 @@ Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD tácti
 - **gráfica de evolución 24 h**: línea cronológica `AYER → HOY` (hoy siempre a la derecha, la pendiente coincide con la tendencia), escala auto-escalada, fechas bajo la gráfica y énfasis en el nivel actual; el mínimo y el máximo histórico se muestran como **tarjetas de referencia** con valor y fecha (`MÍN HISTÓRICO` / `MÁX HISTÓRICO`, o `HOY = MÁX HISTÓRICO` cuando corresponde), sin mezclarlos en la línea,
 - tendencia diaria del río con su propia fuente y fecha (DMH; respaldo SEN), con aviso de rezago si la observación es del día anterior,
 - **clima orientado a lluvia** (Open-Meteo): temperatura, condición detallada del cielo (`Despejado`, `Parcialmente nublado`, `Cubierto`, `Llovizna`, `Lluvia`, `Tormenta`, etc.), si está lloviendo ahora, **humedad**, **nubosidad**, **probabilidad de lluvia 3 h y 24 h** (pico horario), lluvia acumulada 3 h/24 h, sensación térmica, viento y máx/mín calculados en la app desde la serie horaria,
-- **centro de crisis** (`CRISIS//AYUDA`): franja fija **911 / 132 / 141** visible sin desplazarse, teléfonos verificados por ciudad, **pronóstico oficial DMH** (rango y pico con fecha/fuente), **umbrales SIAGUAPY** (cuánto falta o sobra), **albergues de Asunción offline** sin inventar ocupación, aviso DMH vigente + enlaces SATSEN/SEN, **qué hacer** antes/durante/después, enlaces oficiales de rutas/cortes y **lluvia modelada en cuencas aguas arriba** (Open-Meteo, 7/14/30 días),
+- **centro de crisis con pestañas** (`ALBERGUES · QUÉ HACER · RUTAS · ALERTAS · LLUVIA · TELÉFONOS`): acceso directo desde inicio y franja fija **911 / 132 / 141** visible sin desplazarse; **albergues de Asunción offline** con búsqueda sin acentos y sin inventar ocupación; **qué hacer** plegable (antes/durante/después); **pronóstico oficial DMH** (rango, pico y fecha), **umbrales SIAGUAPY** en fichas con “X m sobre / faltan X m”, teléfonos verificados por ciudad, aviso DMH vigente + enlaces SATSEN/SEN, enlaces oficiales de rutas/cortes y **lluvia modelada en cuencas aguas arriba** (Open-Meteo, 7/14/30 días),
 - titulares recientes de la crisis (RSS extractivo de ABC Color, La Nación, NPY, La Tribuna y **HOY** —su RSS está congelado en 2023, por lo que se lee su portada HTML—; sin IA ni resumen generado),
 - fuente y hora de cada dato por bloque, y enlace a los avisos oficiales de DMH/SEN,
 - últimos datos disponibles sin conexión (caché + respaldo embebido).
@@ -38,7 +38,7 @@ No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no e
 |---|---|---|
 | ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Centro de crisis](docs/screenshots/crisis.png) |
 
-Capturas reales de la app `v1.3.0` en un dispositivo Android 16 (720 × 1650).
+Capturas reales de la app `v1.3.1` en un dispositivo Android 16 (720 × 1650).
 
 ---
 
@@ -77,13 +77,14 @@ Instalación, firma, checksum, actualización y rollback: [`docs/06_release_y_di
 | [`docs/06_release_y_distribucion.md`](docs/06_release_y_distribucion.md) | Firma release, instalación con amigos, actualización, checksum y rollback |
 | [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md) | Instrumento de validación privada: 3 preguntas, checklist y go/no-go |
 | [`docs/08_referencias_diseno_cyberpunk.md`](docs/08_referencias_diseno_cyberpunk.md) | Investigación y referencias de diseño (Evangelion, Ghost in the Shell, Cyberpunk 2077) |
+| [`docs/release_notes_v1.3.1.md`](docs/release_notes_v1.3.1.md) | Notas del release v1.3.1 (rediseño UX del Centro de Crisis) |
 | [`docs/release_notes_v1.3.0.md`](docs/release_notes_v1.3.0.md) | Notas del release v1.3.0 (Centro de crisis) |
 | [`docs/release_notes_v1.2.2.md`](docs/release_notes_v1.2.2.md) | Notas del release v1.2.2 (chip `SIN CLASIFICACIÓN DE ALERTA` y nota para el Río Paraná) |
 | [`docs/release_notes_v1.2.1.md`](docs/release_notes_v1.2.1.md) | Notas del release v1.2.1 (gráfica de evolución 24 h y referencias históricas) |
 | [`docs/release_notes_v1.2.0.md`](docs/release_notes_v1.2.0.md) | Notas del release v1.2.0 (datos verificados, clima y primera gráfica) |
 | [`docs/release_notes_v1.1.0.md`](docs/release_notes_v1.1.0.md) | Notas del rediseño NERV-9 (v1.1.0) |
 | [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md) | Notas históricas de v1.0.0 |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9, ADR-009 v1.2.0, ADR-010 v1.2.1 y ADR-011 v1.3.0) |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9, ADR-009 v1.2.0, ADR-010 v1.2.1, ADR-011 v1.3.0 y ADR-012 v1.3.1) |
 | [`docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`](docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md) | Spec base de la v1 (identidad y secciones actualizadas por rediseños posteriores) |
 | [`docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md`](docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md) | Spec del rediseño visual cyberpunk NERV-9 (v1.1.0) |
 | [`docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md`](docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md) | Spec v1.2.0: datos verificados y clima orientado a lluvia (gráfica reemplazada por v1.2.1) |
@@ -113,7 +114,7 @@ modo-alerta/
 ## Restricciones vigentes
 
 - Presupuesto cero; sin servidores pagos ni APIs pagas.
-- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.3.0`.
+- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.3.1`.
 - Android, en español; sin guaraní en v1.
 - Sin cuentas, sin login, sin anuncios, sin analytics, sin notificaciones en v1.
 - Datos oficiales/abiertos con atribución y fecha; nunca inventar datos.
@@ -121,13 +122,13 @@ modo-alerta/
 
 ---
 
-## Verificación al 27/12/2026
+## Verificación al 28/12/2026
 
 - Pipeline Python: **102 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad); `pip-audit` sin vulnerabilidades conocidas.
-- App Android: **107 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub de crisis, albergues offline/vencimiento, guía, lluvia en cuencas, HOY allowlist, 200 % lógico, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- App Android: **115 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Snapshot publicado en GitHub Pages con `river_name`, clima ampliado y sección `crisis`; rollback real probado.
-- Release `v1.3.0` firmado (`versionCode 6`, `versionName 1.3.0`), mismo keystore local; SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo Android 16: actualización sobre v1.2.2, franja fija 911/132/141, pronóstico DMH, umbrales, centro de crisis, albergues offline, guía, lluvia en cuencas, 200 %; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Release `v1.3.1` firmado (`versionCode 7`, `versionName 1.3.1`), mismo keystore local; SHA-256 en el GitHub Release.
+- Verificación manual en dispositivo Android 16: actualización sobre v1.3.0, pestañas y búsqueda de refugios con teclado, guía plegable, umbrales compactos, llamada abre el marcador, 200 % sin cortes; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 
