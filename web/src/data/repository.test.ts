@@ -94,6 +94,17 @@ describe('SnapshotRepository', () => {
     )
   })
 
+  it('refresh accepts remote older than bundled fallback when there is no cache', async () => {
+    const repo = testRepository({
+      storage: memoryStorage(),
+      remote: { fetchSnapshot: async () => JSON.stringify(readSnapshotFixtureRaw()) },
+    })
+    const bundled = repo.bootstrap(FIXTURE_NOW_MS)
+    expect(bundled.origin).toBe('bundled')
+    const loaded = await repo.refresh(bundled, FIXTURE_NOW_MS)
+    expect(loaded.origin).toBe('remote')
+  })
+
   it('refresh maps network and JSON errors to SnapshotRefreshError', async () => {
     const failing = testRepository({
       remote: {

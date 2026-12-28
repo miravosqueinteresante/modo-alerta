@@ -139,7 +139,7 @@ export class SnapshotRepository {
     if (generatedAtMs > nowMs + FUTURE_TOLERANCE_MS) {
       throw new SnapshotRefreshError('Snapshot remoto con fecha futura')
     }
-    if (current && generatedAtMs < current.generatedAtMs) {
+    if (current && current.origin !== 'bundled' && generatedAtMs < current.generatedAtMs) {
       throw new SnapshotRefreshError('Snapshot remoto más antiguo que la caché')
     }
     if (!meetsQuality(snapshot)) {
