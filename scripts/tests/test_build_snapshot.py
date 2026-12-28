@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import build_snapshot
@@ -7,6 +7,56 @@ from sources.open_meteo import parse_open_meteo
 
 TZ = ZoneInfo("America/Asuncion")
 NOW = datetime(2026, 12, 27, 17, 30, tzinfo=TZ)
+
+SAMPLE_THRESHOLDS = {
+    "Asunción": {
+        "alerta_m": 4.5, "critico_m": 5.5, "desastre_m": 8.0,
+        "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/historico-datos/12/asuncion",
+    },
+    "Concepción": {
+        "alerta_m": 6.0, "critico_m": 7.0, "desastre_m": 8.0,
+        "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/historico-datos/8/concepcion",
+    },
+    "Villeta": {
+        "alerta_m": 5.5, "critico_m": 7.5, "desastre_m": 8.0,
+        "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/historico-datos/11/villeta",
+    },
+    "Pilar": {
+        "alerta_m": 8.0, "critico_m": 9.0, "desastre_m": 9.5,
+        "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/historico-datos/16/pilar",
+    },
+}
+
+
+def _sample_basin_rain(generated_at):
+    daily = [
+        {"date": (date(2026, 11, 26) + timedelta(days=index)).isoformat(), "mm": 1.5}
+        for index in range(31)
+    ]
+    return {
+        "modeled_at": generated_at.isoformat(timespec="seconds"),
+        "provider": "Open-Meteo",
+        "source_url": "https://open-meteo.com/",
+        "label": "Lluvia modelada en cuencas aguas arriba (no es observación oficial ni alerta)",
+        "basins": [
+            {
+                "id": "alto_paraguay",
+                "name": "Cuenca alta del Río Paraguay (Pantanal)",
+                "points": [
+                    {"name": "Cáceres", "lat": -16.07, "lon": -57.68, "daily": daily},
+                    {"name": "Corumbá", "lat": -19.01, "lon": -57.65, "daily": daily},
+                ],
+            },
+            {
+                "id": "alto_parana",
+                "name": "Cuenca alta del Río Paraná (Brasil/Itaipú)",
+                "points": [
+                    {"name": "Foz do Iguaçu", "lat": -25.55, "lon": -54.58, "daily": daily},
+                    {"name": "Guairá", "lat": -24.08, "lon": -54.25, "daily": daily},
+                ],
+            },
+        ],
+    }
 
 
 def _fixture(fixtures_dir, name):
@@ -35,6 +85,27 @@ def _patch_success(monkeypatch, fixtures_dir):
     )
     monkeypatch.setattr(
         build_snapshot, "fetch_weather", lambda session, lat, lon: weather
+    )
+    monkeypatch.setattr(
+        build_snapshot, "fetch_thresholds", lambda session: SAMPLE_THRESHOLDS
+    )
+    monkeypatch.setattr(
+        build_snapshot,
+        "fetch_basin_rain",
+        lambda session, generated_at: _sample_basin_rain(generated_at),
+    )
+    monkeypatch.setattr(
+        build_snapshot,
+        "fetch_dmh_aviso",
+        lambda session: {
+            "fenomeno": "Lluvias con tormentas",
+            "fecha": "2026-12-27",
+            "hora": "10:00:00",
+            "emitido_en": "2026-12-27T10:00:00-03:00",
+            "zona": "Norte y este de la Región Oriental",
+            "departamentos": "Sur de Concepción, San Pedro",
+            "fuente_url": "https://www.meteorologia.gov.py/avisos",
+        },
     )
     monkeypatch.setattr(
         build_snapshot,
@@ -96,6 +167,10 @@ def test_main_success_writes_out_and_fallback_atomically(
     assert written["news"]["items"] == []
     for location in written["locations"]:
         assert location["river"]["milestones"], location["id"]
+        if location["id"] in {"asuncion", "concepcion", "villeta", "pilar"}:
+            assert location["river"]["thresholds"]["source"] == "SIAGUAPY"
+        else:
+            assert "thresholds" not in location["river"]
         weather = location["weather"]
         assert weather["weather_code"] == 3
         assert weather["relative_humidity_pct"] == 74.0
@@ -105,6 +180,15 @@ def test_main_success_writes_out_and_fallback_atomically(
         )
     assert json.loads(fallback.read_text(encoding="utf-8")) == written
     assert not list(tmp_path.rglob("*.tmp"))
+    crisis = written["crisis"]
+    assert crisis["forecast"]["organismo"] == "DMH"
+    assert crisis["forecast"]["estaciones"][0]["location_id"] == "asuncion"
+    assert {item["id"] for item in crisis["emergency_contacts"]["items"]} >= {"911", "132", "141"}
+    assert crisis["shelters"]["asuncion"]["items"]
+    assert crisis["official_alerts"]["dmh_aviso"]["fecha"] == "2026-12-27"
+    assert len(crisis["basin_rain"]["basins"]) == 2
+    assert set(crisis["guidance"]["sections"]) == {"antes", "durante", "despues"}
+    assert any(link["id"] == "mopc_rutas" for link in crisis["roads_services"]["links"])
 
 
 def test_main_failure_does_not_overwrite_existing_files(

@@ -1,0 +1,61 @@
+{
+  "roads_services": [
+    {
+      "id": "mopc_rutas",
+      "label": "MOPC · Estado de las Rutas",
+      "url": "https://mopc.gov.py/servicios/estado-de-las-rutas/",
+      "kind": "rutas_nacionales",
+      "note": "Informes en PDF; pueden tener días de atraso. Verificá la fecha del último informe."
+    },
+    {
+      "id": "ande",
+      "label": "ANDE · Trabajos programados",
+      "url": "https://www.ande.gov.py/noticias.php?tipo_nota=trabajo_programado",
+      "kind": "energia",
+      "note": "No cubre cortes por temporal ni es un mapa de cortes en vivo. Seguí también @ANDEOficial."
+    },
+    {
+      "id": "essap",
+      "label": "ESSAP · Noticias y avisos",
+      "url": "https://www.essap.com.py/",
+      "kind": "agua",
+      "note": "El mapa de emergencia de ESSAP es ciudadano y no oficial; no lo uses para asumir que hay o no agua."
+    },
+    {
+      "id": "asu_emergencia",
+      "label": "Asunción · Portal Municipal de Emergencia",
+      "url": "https://emergencia.asuncion.gov.py/",
+      "kind": "municipal",
+      "note": "Refugios, nivel del río y zonas afectadas."
+    },
+    {
+      "id": "encarnacion_coe",
+      "label": "Encarnación · Reportes COE (ciudadanos)",
+      "url": "https://encarnacionnosune.com/emergencias",
+      "kind": "municipal",
+      "note": "Reportes ciudadanos sin verificar; no es un estado oficial."
+    }
+  ],
+  "official_alerts": [
+    {
+      "id": "dmh_avisos",
+      "label": "DMH · Avisos meteorológicos vigentes",
+      "url": "https://www.meteorologia.gov.py/avisos"
+    },
+    {
+      "id": "dmh_boletin",
+      "label": "DMH · Boletín meteorológico especial",
+      "url": "https://www.meteorologia.gov.py/boletin-especial/"
+    },
+    {
+      "id": "sen_lluvias",
+      "label": "SEN · Lluvias y ríos",
+      "url": "https://sen.gov.py/lluvias-y-rios/"
+    },
+    {
+      "id": "satsen",
+      "label": "SEN · SATSEN (app oficial de alertas tempranas)",
+      "url": "https://sen.gov.py/satsen"
+    }
+  ]
+}

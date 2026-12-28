@@ -12,15 +12,19 @@ from zoneinfo import ZoneInfo
 import requests
 
 from snapshot_gate import GateError, validate_snapshot
+from sources.basin_rain import fetch_basin_rain
 from sources.dmh import fetch_dmh, parse_dmh
+from sources.dmh_aviso import fetch_dmh_aviso
 from sources.open_meteo import fetch_weather
 from sources.river_merge import build_all_rivers
 from sources.sen_rios import fetch_sen, parse_sen
 from sources.siaguapy import fetch_siaguapy, parse_siaguapy
+from sources.siaguapy_thresholds import fetch_thresholds
 
 TZ = ZoneInfo("America/Asuncion")
 SCRIPTS_DIR = Path(__file__).resolve().parent
 DEFAULT_LOCATIONS = SCRIPTS_DIR / "locations.json"
+DATA_DIR = SCRIPTS_DIR / "data"
 MAX_HTML_BYTES = 3 * 1024 * 1024
 MAX_JSON_BYTES = 512 * 1024
 
@@ -29,17 +33,57 @@ def load_locations(path: Path = DEFAULT_LOCATIONS) -> list[dict]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def _load_data(name: str) -> dict:
+    return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+
+
+def build_crisis(
+    generated_at: datetime,
+    basin_rain: dict | None,
+    dmh_aviso: dict | None,
+) -> dict:
+    generated_iso = generated_at.isoformat(timespec="seconds")
+    forecast = _load_data("forecast_dmh.json")
+    contacts = _load_data("emergency_contacts.json")
+    shelters = _load_data("shelters.json")
+    links = _load_data("crisis_links.json")
+    guidance = _load_data("guidance.json")
+    return {
+        "forecast": forecast,
+        "emergency_contacts": {
+            "generated_at": generated_iso,
+            "verified_at": contacts["verified_at"],
+            "source_note": contacts.get("source_note"),
+            "items": contacts["items"],
+        },
+        "shelters": shelters,
+        "roads_services": {
+            "updated_at": generated_iso,
+            "links": links["roads_services"],
+            "events": [],
+        },
+        "official_alerts": {
+            "fetched_at": generated_iso,
+            "dmh_aviso": dmh_aviso,
+            "links": links["official_alerts"],
+        },
+        "guidance": guidance,
+        "basin_rain": basin_rain,
+    }
+
+
 def build(
     locations: list[dict],
     rivers: dict[str, dict | None],
     weather_by_id: dict[str, dict | None],
     news: dict,
     generated_at: datetime,
+    crisis: dict | None = None,
 ) -> dict:
     if generated_at.tzinfo is None:
         generated_at = generated_at.replace(tzinfo=TZ)
     generated_at = generated_at.replace(microsecond=0)
-    return {
+    snapshot = {
         "schema_version": 1,
         "generated_at": generated_at.isoformat(timespec="seconds"),
         "timezone": "America/Asuncion",
@@ -58,6 +102,9 @@ def build(
         ],
         "news": news,
     }
+    if crisis is not None:
+        snapshot["crisis"] = crisis
+    return snapshot
 
 
 def write_atomic(path: Path, text: str) -> None:
@@ -130,6 +177,14 @@ def collect_snapshot(
             warnings.append(f"SEN parser: {type(exc).__name__}: {exc}")
 
     rivers = build_all_rivers(locations, siaguapy, dmh, sen, generated_at.date())
+    thresholds = fetch_source(
+        "Umbrales SIAGUAPY", lambda: fetch_thresholds(session)
+    ) or {}
+    for location in locations:
+        river = rivers.get(location["id"])
+        threshold = thresholds.get(location["station"])
+        if river is not None and threshold is not None:
+            river["thresholds"] = threshold
     weather_by_id: dict[str, dict | None] = {}
     for location in locations:
         try:
@@ -142,9 +197,16 @@ def collect_snapshot(
             )
             weather_by_id[location["id"]] = None
 
+    basin_rain = fetch_source(
+        "Lluvia en cuencas", lambda: fetch_basin_rain(session, generated_at)
+    )
+    dmh_aviso = fetch_source(
+        "Aviso DMH", lambda: fetch_dmh_aviso(session)
+    )
     if news is None:
         news = _news_from_feeds(generated_at, session=session)
-    snapshot = build(locations, rivers, weather_by_id, news, generated_at)
+    crisis = build_crisis(generated_at, basin_rain, dmh_aviso)
+    snapshot = build(locations, rivers, weather_by_id, news, generated_at, crisis=crisis)
     return snapshot, warnings
 
 

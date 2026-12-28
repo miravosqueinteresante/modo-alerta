@@ -1,0 +1,53 @@
+{
+  "version": "2026-12-28",
+  "attribution": "Basado en recomendaciones oficiales de MSPBS/DGVS (10/06/2026 y 20/10/2026), OPS/OMS y AFE (Argentina).",
+  "disclaimer": "No reemplaza instrucciones de SEN, DMH ni MSPBS. Si hay riesgo de vida, llamá al 911.",
+  "sections": {
+    "antes": [
+      {
+        "title": "Informate y prepará tu kit",
+        "text": "Seguí los avisos de DMH, SEN y MSPBS. Prepará documentos en bolsa impermeable, medicamentos crónicos, agua, alimentos no perecederos, linterna, radio, batería portátil, ropa seca, calzado cerrado y efectivo."
+      },
+      {
+        "title": "Rutas y refugio",
+        "text": "Identificá rutas de evacuación y el refugio o COE de tu ciudad. Confirmá siempre con la municipalidad o el COE: estar en una lista no confirma cupo ni apertura."
+      },
+      {
+        "title": "Casa y desagües",
+        "text": "Limpiá canaletas, rejillas y cunetas; asegurá el techo y los objetos sueltos."
+      }
+    ],
+    "durante": [
+      {
+        "title": "Cables caídos",
+        "text": "No toques cables, postes ni estructuras metálicas caídas. Alejate y llamá al 911."
+      },
+      {
+        "title": "Luz, agua y gas",
+        "text": "Cortá la electricidad desde la llave general solo si es seguro y sin tocar agua. Si el agua empieza a entrar, no uses ascensores ni vehículos en zonas anegadas."
+      },
+      {
+        "title": "No cruces",
+        "text": "No camines ni manejes por calles inundadas o correntadas. Suspendé actividades al aire libre y resguardá a las mascotas."
+      }
+    ],
+    "despues": [
+      {
+        "title": "Agua segura",
+        "text": "Herví el agua 5 minutos o desinfectala con lavandina apta para agua y alimentos (2 gotas por litro, reposar 30 minutos). No consumas alimentos contaminados."
+      },
+      {
+        "title": "Botas y guantes (leptospirosis)",
+        "text": "No camines descalzo en zonas inundadas; usá botas y guantes para limpiar y lavate las manos."
+      },
+      {
+        "title": "Dengue",
+        "text": "Eliminá criaderos, usá repelente y mosquiteros. Ante sospecha de dengue no tomes aspirina ni ibuprofeno; consultá al médico."
+      },
+      {
+        "title": "Reconexión y salud",
+        "text": "Volvé solo cuando las autoridades habiliten la zona; revisá que la instalación eléctrica esté seca antes de reconectar. Ante fiebre, diarrea o dolores, acudí al servicio de salud y no te automediques."
+      }
+    ]
+  }
+}

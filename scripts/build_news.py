@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from sources.hoy_news import fetch_hoy_items
 from sources.news_rss import (
     AllFeedsFailedError,
     MAX_FEED_BYTES,
@@ -29,6 +30,7 @@ def build_news_from_texts(
     sources: list[dict],
     now: datetime,
     config: dict | None = None,
+    extra_items: list[dict] | None = None,
 ) -> dict:
     if now.tzinfo is None:
         now = now.replace(tzinfo=TZ)
@@ -51,8 +53,10 @@ def build_news_from_texts(
         successes += 1
         items.extend(parsed)
 
-    if successes == 0:
+    if successes == 0 and not extra_items:
         raise AllFeedsFailedError("; ".join(errors) or "ningún feed respondió")
+    if extra_items:
+        items.extend(extra_items)
 
     selected = select_crisis_items(
         items,
@@ -92,4 +96,12 @@ def fetch_news(
                 f"AVISO feed {source['name']}: {type(exc).__name__}: {exc}",
                 file=sys.stderr,
             )
-    return build_news_from_texts(texts, cfg["feeds"], now, cfg)
+    hoy_items: list[dict] = []
+    hoy_cfg = cfg.get("hoy") or {}
+    if hoy_cfg.get("enabled"):
+        try:
+            hoy_cfg = {**hoy_cfg, "keywords": cfg["keywords"]}
+            hoy_items = fetch_hoy_items(session, hoy_cfg)
+        except Exception as exc:  # noqa: BLE001
+            print(f"AVISO feed HOY: {type(exc).__name__}: {exc}", file=sys.stderr)
+    return build_news_from_texts(texts, cfg["feeds"], now, cfg, extra_items=hoy_items)

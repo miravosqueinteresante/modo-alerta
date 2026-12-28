@@ -59,6 +59,25 @@ def test_partial_feed_failure_still_returns_news(fixtures_dir):
     assert all(entry["source"] != "NPY" for entry in news["items"])
 
 
+def test_build_news_includes_extra_hoy_items(fixtures_dir):
+    config = load_news_config()
+    extra = [
+        {
+            "id": "a1b2c3d4e5f6",
+            "title": "Crecida del río Paraguay: evacúan familias en Asunción",
+            "source": "HOY",
+            "url": "https://www.hoy.com.py/nacionales/2026/12/27/crecida-rio-paraguay",
+            "published_at": "2026-12-27T18:00:00-03:00",
+            "snippet": "Familias evacuadas por la crecida.",
+        }
+    ]
+    news = build_news_from_texts(
+        _xmls(fixtures_dir), config["feeds"], NOW, config, extra_items=extra
+    )
+    assert any(item["source"] == "HOY" for item in news["items"])
+    assert len(news["items"]) <= 8
+
+
 def test_all_feeds_failing_raises():
     config = load_news_config()
     bad_xml = {
