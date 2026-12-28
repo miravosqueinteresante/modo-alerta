@@ -312,19 +312,19 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Botón `DESCARGAR APK` en header con `href` a `releases/latest/download/app-release.apk`, `target="_blank"` y `rel="noopener noreferrer"`; enlace `Notas y SHA-256` a `releases/latest` en `FUENTES`.
 - [x] Paridad funcional: 6 ubicaciones, río (nivel/tendencia/rezago/pronóstico DMH/umbrales/gráfica SVG con referencias), clima, cuencas, titulares, Centro de Crisis completo (pestañas, albergues con búsqueda sin acentos, guía plegable, rutas/eventos, alertas, lluvia, teléfonos con `tel:`/WhatsApp) y franja fija 911/132/141 (`tel:`).
 - [x] Offline real (Chromium): primera carga online instala el service worker y guarda snapshot; recarga offline sirve app shell + `CACHÉ` + nivel; `snapshot.json` ausente del precache (20 entradas) y `navigateFallbackDenylist` configurado.
-- [x] Búsqueda móvil: viewport 360×740; tras abrir el hub se ven título y pestañas; “norte” → “2 resultados” (fixture) y resultados visibles; guía abre `Luz, agua y gas` y muestra el texto completo; franja fija visible.
-- [x] Navegador: botón Back cierra el Centro de Crisis y vuelve al inicio; `Escape` cierra overlays; CSP sin errores de consola en Chromium/WebKit/Firefox.
-- [x] 200 %: `POL./BOMB./AMB.`, botón APK visible, búsqueda visible, `documentElement.scrollWidth <= innerWidth + 1` sin desborde horizontal.
-- [x] Snapshots sin `crisis`/umbrales, fechas vencidas y datos corruptos se manejan fail-closed; `localStorage` bloqueado o lleno degrada a respaldo sin romper.
+- [x] Búsqueda móvil: viewport 360×740; tras abrir el hub se ven título y pestañas; “norte” → “2 resultados” (fixture) y resultados visibles; al cambiar a `QUÉ HACER` las pestañas siguen visibles debajo de la franja fija (no se desplaza la página); guía abre `Luz, agua y gas` y muestra el texto completo; franja fija visible.
+- [x] Navegador: botón Back cierra el Centro de Crisis y vuelve al inicio; `Escape` cierra overlays; CSP inyectada al inicio de `<head>` (antes de scripts/estilos) sin errores de consola en Chromium/WebKit/Firefox.
+- [x] 200 %: viewport 360×740 y luego 320×640: `POL./BOMB./AMB.`, botón APK y búsqueda visibles; “norte” → “2 resultados” + `EX COPACO` en viewport; `documentElement.scrollWidth <= innerWidth + 1` sin desborde horizontal; en escritorio (1280×900) inicio en dos columnas (río a la izquierda, clima/cuencas/titulares a la derecha).
+- [x] Snapshots sin `crisis`/umbrales, fechas vencidas, caché futura o de baja cobertura y datos corruptos se manejan fail-closed; `localStorage` bloqueado o lleno degrada a respaldo sin romper; la confianza de contacto sin dato no se rotula como “Verificado”.
 - [x] CI con job `web` (Vitest, build, verificación de `web/dist`, Playwright) y workflows con snapshot independiente de Node; `rollback.yml` conserva `web/dist` actual + snapshot viejo y verifica ambos.
 - [x] Capturas actualizadas `docs/screenshots/web-home.png` (390×844 @2x) y `docs/screenshots/web-crisis.png`.
 
 **Automatizado / local:**
 
-- [x] Vitest + Testing Library: **80 tests** verdes (12 archivos).
-- [x] Playwright: **10 passed, 1 skipped** (offline WebKit) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades.
-- [x] Build: JS 172 KB (~41,7 KB gzip), CSS 24,8 KB (~4,4 KB gzip); precache de 20 entradas (~2,36 MB, incluye fuentes TTF); `web/dist` determinista (`git diff --exit-code -- web/dist` limpio).
-- [x] Python: **109 tests** verdes (incluye `verify_web_deployed.py`, workflow tests); `check_docs_links.py` OK.
+- [x] Vitest + Testing Library: **82 tests** verdes (12 archivos).
+- [x] Playwright: **12 passed, 1 skipped** (offline WebKit) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades.
+- [x] Build: JS ~172 KB (~41,7 KB gzip), CSS ~24,8 KB (~4,4 KB gzip); precache de 20 entradas (~2,36 MB, incluye fuentes TTF); `web/dist` determinista (`git diff --exit-code -- web/dist` limpio).
+- [x] Python: **110 tests** verdes (incluye `verify_web_deployed.py`, workflow tests); `check_docs_links.py` OK.
 - [x] Android: **115 tests**, `lintDebug`, `assembleDebug` OK sin cambios en la app.
 
 **Publicación en vivo (28/12/2026):**

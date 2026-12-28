@@ -77,7 +77,7 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
 - Cambios web: editar `web/`, correr `npm ci && npm run test && npm run build && npm run test:e2e`, commitear `web/` y `web/dist/`, mergear a `main` con CI verde; el push de `web/dist` dispara el deploy.
 - Releases Android: ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md).
 
-### 3.4 APK y Releases
+### 3.5 APK y Releases
 
 - El APK release firmado se construye localmente (keystore fuera del repo; ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md)) y se adjunta a **GitHub Releases** con tag `v1.0.0`; no se commitea binario al repo.
 - En cada Release: APK, SHA-256, notas de cambios y pasos de instalación.

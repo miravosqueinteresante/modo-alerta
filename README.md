@@ -147,8 +147,8 @@ modo-alerta/
 
 ## Verificación al 28/12/2026
 
-- Pipeline Python: **109 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad, verificación web desplegada e invariantes de workflows); `pip-audit` sin vulnerabilidades conocidas.
-- Web/PWA: **80 tests** Vitest/Testing Library verdes + **10 E2E** Playwright verdes (1 skipped: offline solo Chromium) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades; build de producción con precache de 20 entradas sin `snapshot.json`.
+- Pipeline Python: **110 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad, verificación web desplegada e invariantes de workflows); `pip-audit` sin vulnerabilidades conocidas.
+- Web/PWA: **82 tests** Vitest/Testing Library verdes + **12 E2E** Playwright verdes (1 skipped: offline solo Chromium) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades; build de producción con precache de 20 entradas sin `snapshot.json`.
 - App Android: **115 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Snapshot publicado en GitHub Pages con `river_name`, clima ampliado y sección `crisis`; rollback real probado. La raíz de Pages sirve la PWA y `/snapshot.json` sigue respondiendo igual para Android.
 - Release Android `v1.3.1` firmado (`versionCode 7`, `versionName 1.3.1`), mismo keystore local; SHA-256 en el GitHub Release. La web v1.0.0 se publica con `snapshot.yml` sin crear un GitHub Release nuevo.
