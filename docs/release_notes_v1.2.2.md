@@ -22,7 +22,7 @@
 - Pipeline Python: **79 tests** verdes.
 - App Android: **89 tests** unitarios/Robolectric verdes (incluye nuevas expectativas de chip, contenido y nota para Encarnación y Ciudad del Este); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Release firmado con el mismo keystore local; `versionCode 5`.
-- Verificación manual en dispositivo: pendiente de autorización de `adb` al momento de publicar; el cambio está cubierto por tests Compose/Robolectric y no altera lógica de datos.
+- Verificación manual en dispositivo Android 16: chip `SIN CLASIFICACIÓN DE ALERTA`, `contentDescription` y notas de DMH/SEN + SIAGUAPY verificados en Encarnación; el cambio no altera lógica de datos.
 
 ## Instalación / actualización
 

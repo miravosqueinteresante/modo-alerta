@@ -220,9 +220,14 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] App Android: **89 tests** unitarios/Robolectric verdes (incluye chip, `contentDescription` y nota para Encarnación y Ciudad del Este); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 5`, `versionName 1.2.2`.
 
+**Verificado en dispositivo físico (Android 16 / API 36, tras autorizar `adb`):**
+
+- [x] `v1.2.2` (versionCode 5) instalado con `adb install -r` sobre v1.2.1 (misma firma).
+- [x] Encarnación: chip `SIN CLASIFICACIÓN DE ALERTA`, `contentDescription` “Indicador de estado Sin clasificación de alerta” y, al desplazar, “Nivel y tendencia oficiales: DMH/SEN.” + “SIAGUAPY no publica clasificación de alerta para el Río Paraná.” junto a `1 DÍA DE REZAGO`.
+- [x] Sin crashes en `logcat`; cambio cubierto por tests Compose/Robolectric.
+
 **Pendiente / complementario (no bloquea el release):**
 
-- [ ] Verificación manual en dispositivo Android 16: `adb` estaba sin autorizar al momento de publicar (el cambio de texto está cubierto por tests Compose/Robolectric).
 - [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
 - [ ] Pull-to-refresh por gesto en dispositivo.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.

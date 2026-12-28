@@ -88,6 +88,8 @@ Instalación, firma, checksum, actualización y rollback: [`docs/06_release_y_di
 | [`docs/superpowers/specs/2026-12-27-v1.2.1-grafica-evolucion-design.md`](docs/superpowers/specs/2026-12-27-v1.2.1-grafica-evolucion-design.md) | Spec v1.2.1: gráfica de evolución 24 h cronológica + referencias históricas |
 | [`docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md`](docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md) | Plan de implementación v1.2.0 |
 | [`docs/superpowers/plans/2026-12-27-v1.2.1-grafica-evolucion.md`](docs/superpowers/plans/2026-12-27-v1.2.1-grafica-evolucion.md) | Plan de implementación v1.2.1 |
+| [`docs/superpowers/specs/2026-12-27-modo-alerta-v1.3-crisis-design.md`](docs/superpowers/specs/2026-12-27-modo-alerta-v1.3-crisis-design.md) | Propuesta v1.3: centro de crisis (pronóstico DMH, umbrales, teléfonos, refugios offline, rutas/servicios, alertas, guía, lluvia en cuencas, notificaciones) |
+| [`docs/superpowers/plans/2026-12-27-modo-alerta-v1.3-crisis.md`](docs/superpowers/plans/2026-12-27-modo-alerta-v1.3-crisis.md) | Plan de implementación v1.3 (fases 1–3) |
 
 ---
 
@@ -123,7 +125,7 @@ modo-alerta/
 - App Android: **89 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución cronológica ayer→hoy, referencias históricas, caso Concepción, chip de estado, parser, formatters de lluvia, pantalla, 200 % lógico, repositorio, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Snapshot publicado en GitHub Pages con `river_name` y clima ampliado en las 6 ubicaciones; rollback real probado.
 - Release `v1.2.2` firmado (`versionCode 5`, `versionName 1.2.2`), mismo keystore local; SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo Android 16 (v1.2.1): actualización sobre v1.2.0 conservando ubicación; Encarnación/Ciudad del Este (`RÍO PARANÁ`, `1 DÍA DE REZAGO`), gráfica de Concepción (ayer 9,69 → hoy 9,62, con tarjetas `MÁX HISTÓRICO 9,70` y `MÍN HISTÓRICO 0,34`), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo. v1.2.2 cambia el chip a `SIN CLASIFICACIÓN DE ALERTA` y la nota del Río Paraná (cubierto por tests Compose; verificación manual pendiente de autorización de `adb`); detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Verificación manual en dispositivo Android 16 (v1.2.1): actualización sobre v1.2.0 conservando ubicación; Encarnación/Ciudad del Este (`RÍO PARANÁ`, `1 DÍA DE REZAGO`), gráfica de Concepción (ayer 9,69 → hoy 9,62, con tarjetas `MÁX HISTÓRICO 9,70` y `MÍN HISTÓRICO 0,34`), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo. v1.2.2 cambia el chip a `SIN CLASIFICACIÓN DE ALERTA` y la nota del Río Paraná (verificado en dispositivo: chip, `contentDescription` y notas en Encarnación); detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 

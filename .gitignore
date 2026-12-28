@@ -32,6 +32,7 @@ venv/
 
 # Superpowers / scratch
 .superpowers/
+research_crisis_features/
 
 # OS
 .DS_Store
