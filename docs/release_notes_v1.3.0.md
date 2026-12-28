@@ -59,4 +59,8 @@
 
 ## SHA-256
 
-Pendiente de completar con el APK final de `v1.3.0`.
+```text
+56AE22E049522FB8B3015469559A104F2098AF989170B9B9A12729282389F8CE  app-release.apk
+```
+
+Tamaño: 11 516 113 bytes. Firma: certificado `CN=Modo Alerta` con huella SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36` (misma que versiones anteriores).

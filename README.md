@@ -34,11 +34,11 @@ No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no e
 
 ## Capturas
 
-| Inicio (Asunción) | Concepción: evolución 24 h | Clima orientado a lluvia |
+| Inicio (Asunción) | Concepción: evolución 24 h | Centro de crisis |
 |---|---|---|
-| ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Clima](docs/screenshots/clima.png) |
+| ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Centro de crisis](docs/screenshots/crisis.png) |
 
-Capturas reales de la app `v1.2.1` en un dispositivo Android 16 (720 × 1650).
+Capturas reales de la app `v1.3.0` en un dispositivo Android 16 (720 × 1650).
 
 ---
 

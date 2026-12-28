@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1` / `v1.2.2`; sirve para decidir mejoras de v1.3.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1` / `v1.2.2` / `v1.3.0`; sirve para decidir mejoras de v1.4.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -233,3 +233,39 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
 > La validación con amigos es no bloqueante para el tag técnico `v1.2.2`.
+
+## 12. Verificación v1.3.0 — Centro de crisis (28/12/2026)
+
+**Alcance implementado:**
+
+- [x] Franja fija 911/132/141 visible sin desplazarse (inicio, titulares y hub), `ACTION_DIAL` vía `Dialer` sin permiso de llamadas; 131 excluido.
+- [x] Pronóstico oficial DMH curado (Mesa Técnica 23/12/2026) con fecha, fuente, pico e incertidumbre; vencimiento → “Sin pronóstico oficial vigente — consultá DMH”.
+- [x] Umbrales SIAGUAPY parseados por estación (Asunción 4,5/5,5/8,0; Concepción 6,0/7,0/8,0; Villeta 5,5/7,5/8,0; Pilar 8,0/9,0/9,5 m) con “X m sobre / faltan X m”; sin umbrales en Paraná.
+- [x] Centro de crisis: teléfonos por alcance/confianza, alertas DMH + enlaces SATSEN/SEN, albergues Asunción offline sin PII ni ocupación inventada (173 refugios, 3 con coordenadas, 120 con Maps, corte 28/12/2026, vigencia 48 h), referencias por ciudad, enlaces de rutas/servicios, guía offline, lluvia modelada en 2 cuencas × 3 puntos proxy.
+- [x] HOY integrado como quinta fuente de titulares (portada HTML ante RSS congelado en 2023), allowlist `www.hoy.com.py`, tope 8 titulares / 2 por fuente.
+
+**Automatizado / ejecutado:**
+
+- [x] Pipeline Python: **102 tests** verdes; `check_docs_links.py` OK.
+- [x] App Android: **107 tests** unitarios/Robolectric verdes; `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- [x] Snapshot en GitHub Pages (2026-12-28T14:51:54-03:00) con `river.thresholds` en 4 estaciones y `crisis` completo (173 refugios de Asunción, 11 contactos, pronóstico de 3 estaciones, guía, 2 cuencas, 8 titulares incluyendo HOY); workflow `snapshot` verde.
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 6`, `versionName 1.3.0`.
+
+**Verificado en dispositivo físico (Android 16 / API 36):**
+
+- [x] Instalación `adb install -r` de v1.3.0 sobre v1.2.2 (misma firma); arranque correcto.
+- [x] Franja fija 911/132/141 visible en inicio y tras desplazar el contenido; centro de crisis conserva la franja.
+- [x] Offline con respaldo embebido (`RESPALDO`): pronóstico visible (“DMH proyecta 9,50–9,70 m”, “Pico estimado: 26/12–05/01 · ±0,20 m”, “Emitido 23/12/2026 · Pronóstico oficial de DMH.”), umbrales y hub completo.
+- [x] Online (`LIVE`) tras publicar el snapshot v1.3: pronóstico, umbrales, albergues (173), teléfonos, alertas (“Sin aviso meteorológico DMH vigente al momento de la consulta”), enlaces, guía y lluvia en cuencas.
+- [x] Fuente al 200 %: franja fija con roles abreviados (`POL.`, `BOMB.`, `AMB.`), sin cortes; restaurada a 100 %.
+- [x] Sin crashes en `logcat`; capturas actualizadas `docs/screenshots/home.png`, `concepcion.png`, `crisis.png`.
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Notificaciones locales (WorkManager + diff, opt-in) y mapa esquemático offline de refugios: planificados para v1.4.
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Pull-to-refresh por gesto en dispositivo.
+- [ ] Actualización periódica del pronóstico DMH curado, refugios (48 h) y eventos curados; sin mantenedor humano, la app falla cerrada y muestra enlaces oficiales.
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> La validación con amigos es no bloqueante para el tag técnico `v1.3.0`.
