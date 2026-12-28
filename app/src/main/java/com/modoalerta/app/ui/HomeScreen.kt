@@ -448,7 +448,7 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
             stacked = stacked,
             first = { modifier ->
                 BarMetric(
-                    label = "PROB. LLUVIA 3 H",
+                    label = "PROB. LLUVIA 3H",
                     value = formatPercent(probability3h),
                     fraction = (probability3h ?: 0.0) / 100.0,
                     modifier = modifier,
@@ -456,7 +456,7 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
             },
             second = { modifier ->
                 BarMetric(
-                    label = "PROB. LLUVIA 24 H",
+                    label = "PROB. LLUVIA 24H",
                     value = formatPercent(probability24h),
                     fraction = (probability24h ?: 0.0) / 100.0,
                     modifier = modifier,

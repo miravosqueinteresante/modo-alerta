@@ -2,12 +2,12 @@
 
 **Nombre:** Modo Alerta  
 **Tagline:** *No es una alarma. Es tu modo de estar atento.*  
-**Versión:** `v1.2.0` (27/12/2026) — datos verificados, gráfica legible y clima orientado a lluvia  
+**Versión:** `v1.2.1` (27/12/2026) — datos verificados, gráfica de evolución 24 h + referencias históricas y clima orientado a lluvia  
 **Estado:** release técnico publicado; validación con 3–5 amigos en curso (no bloqueante).  
 **Usuario inicial:** autor + 3–5 amigos cercanos (validación privada, sin contacto con desconocidos).  
 **Presupuesto:** cero. **Distribución:** APK directo, sin Play Store.  
 **GitHub:** https://github.com/miravosqueinteresante/modo-alerta  
-**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.2.0  
+**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.2.1  
 **Snapshot en vivo:** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
 **CI:** GitHub Actions (`ci`, `snapshot`, `rollback`).
 
@@ -18,7 +18,7 @@
 Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD táctico legible, paneles biselados, tipografía Rajdhani + IBM Plex), que muestra de un vistazo, para seis ubicaciones de Paraguay:
 
 - altura del río y estado oficial de 4 niveles (SIAGUAPY) donde existe; en las demás, `SIN ESTADO OFICIAL` sin inferir,
-- **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`) con fechas y énfasis en el estado actual, con **riel de rango histórico + detalle auto-escalado** para que el nivel actual y la variación diaria se lean incluso cuando el mínimo histórico está lejos (caso Concepción),
+- **gráfica de evolución 24 h**: línea cronológica `AYER → HOY` (hoy siempre a la derecha, la pendiente coincide con la tendencia), escala auto-escalada, fechas bajo la gráfica y énfasis en el nivel actual; el mínimo y el máximo histórico se muestran como **tarjetas de referencia** con valor y fecha (`MÍN HISTÓRICO` / `MÁX HISTÓRICO`, o `HOY = MÁX HISTÓRICO` cuando corresponde), sin mezclarlos en la línea,
 - tendencia diaria del río con su propia fuente y fecha (DMH; respaldo SEN), con aviso de rezago si la observación es del día anterior,
 - **clima orientado a lluvia** (Open-Meteo): temperatura, condición detallada del cielo (`Despejado`, `Parcialmente nublado`, `Cubierto`, `Llovizna`, `Lluvia`, `Tormenta`, etc.), si está lloviendo ahora, **humedad**, **nubosidad**, **probabilidad de lluvia 3 h y 24 h** (pico horario), lluvia acumulada 3 h/24 h, sensación térmica, viento y máx/mín calculados en la app desde la serie horaria,
 - titulares recientes de la crisis (RSS extractivo de ABC Color, La Nación, NPY y La Tribuna; sin IA ni resumen generado),
@@ -33,11 +33,11 @@ No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no e
 
 ## Capturas
 
-| Inicio (Asunción) | Concepción: riel + detalle | Clima orientado a lluvia |
+| Inicio (Asunción) | Concepción: evolución 24 h | Clima orientado a lluvia |
 |---|---|---|
 | ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Clima](docs/screenshots/clima.png) |
 
-Capturas reales de la app `v1.2.0` en un dispositivo Android 16 (720 × 1650).
+Capturas reales de la app `v1.2.1` en un dispositivo Android 16 (720 × 1650).
 
 ---
 
@@ -70,20 +70,23 @@ Instalación, firma, checksum, actualización y rollback: [`docs/06_release_y_di
 | [`docs/00_contexto_y_decision.md`](docs/00_contexto_y_decision.md) | Por qué existe la app, decisiones de producto y criterios de validación |
 | [`docs/01_fuentes_datos.md`](docs/01_fuentes_datos.md) | Matriz verificada de fuentes por ubicación, precedencia, formatos y licencias |
 | [`docs/02_arquitectura_tecnica.md`](docs/02_arquitectura_tecnica.md) | Arquitectura Android, contrato del snapshot (incluye `river_name`, `milestones` y clima ampliado), pipeline fail-closed, publicación y seguridad |
-| [`docs/03_identidad_visual_cyberpunk.md`](docs/03_identidad_visual_cyberpunk.md) | Identidad visual NERV-9: paleta, tipografía, paneles HUD, gráfica riel+detalle, clima y accesibilidad |
+| [`docs/03_identidad_visual_cyberpunk.md`](docs/03_identidad_visual_cyberpunk.md) | Identidad visual NERV-9: paleta, tipografía, paneles HUD, gráfica de evolución 24 h + referencias históricas, clima y accesibilidad |
 | [`docs/04_auditoria_proyecto.md`](docs/04_auditoria_proyecto.md) | Auditoría contra skills, hallazgos y registro de correcciones (M0) |
 | [`docs/05_flujo_trabajo_github.md`](docs/05_flujo_trabajo_github.md) | Flujo profesional: ramas, issues, hitos, CI, Pages, releases y rollback |
 | [`docs/06_release_y_distribucion.md`](docs/06_release_y_distribucion.md) | Firma release, instalación con amigos, actualización, checksum y rollback |
 | [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md) | Instrumento de validación privada: 3 preguntas, checklist y go/no-go |
 | [`docs/08_referencias_diseno_cyberpunk.md`](docs/08_referencias_diseno_cyberpunk.md) | Investigación y referencias de diseño (Evangelion, Ghost in the Shell, Cyberpunk 2077) |
-| [`docs/release_notes_v1.2.0.md`](docs/release_notes_v1.2.0.md) | Notas del release v1.2.0 (datos verificados, gráfica y clima) |
+| [`docs/release_notes_v1.2.1.md`](docs/release_notes_v1.2.1.md) | Notas del release v1.2.1 (gráfica de evolución 24 h y referencias históricas) |
+| [`docs/release_notes_v1.2.0.md`](docs/release_notes_v1.2.0.md) | Notas del release v1.2.0 (datos verificados, clima y primera gráfica) |
 | [`docs/release_notes_v1.1.0.md`](docs/release_notes_v1.1.0.md) | Notas del rediseño NERV-9 (v1.1.0) |
 | [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md) | Notas históricas de v1.0.0 |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9 y ADR-009 v1.2.0) |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9, ADR-009 v1.2.0 y ADR-010 v1.2.1) |
 | [`docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`](docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md) | Spec base de la v1 (identidad y secciones actualizadas por rediseños posteriores) |
 | [`docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md`](docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md) | Spec del rediseño visual cyberpunk NERV-9 (v1.1.0) |
-| [`docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md`](docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md) | Spec v1.2.0: datos verificados, gráfica riel+detalle y clima orientado a lluvia |
+| [`docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md`](docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md) | Spec v1.2.0: datos verificados y clima orientado a lluvia (gráfica reemplazada por v1.2.1) |
+| [`docs/superpowers/specs/2026-12-27-v1.2.1-grafica-evolucion-design.md`](docs/superpowers/specs/2026-12-27-v1.2.1-grafica-evolucion-design.md) | Spec v1.2.1: gráfica de evolución 24 h cronológica + referencias históricas |
 | [`docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md`](docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md) | Plan de implementación v1.2.0 |
+| [`docs/superpowers/plans/2026-12-27-v1.2.1-grafica-evolucion.md`](docs/superpowers/plans/2026-12-27-v1.2.1-grafica-evolucion.md) | Plan de implementación v1.2.1 |
 
 ---
 
@@ -105,7 +108,7 @@ modo-alerta/
 ## Restricciones vigentes
 
 - Presupuesto cero; sin servidores pagos ni APIs pagas.
-- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.2.0`.
+- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.2.1`.
 - Android, en español; sin guaraní en v1.
 - Sin cuentas, sin login, sin anuncios, sin analytics, sin notificaciones en v1.
 - Datos oficiales/abiertos con atribución y fecha; nunca inventar datos.
@@ -116,10 +119,10 @@ modo-alerta/
 ## Verificación al 27/12/2026
 
 - Pipeline Python: **79 tests** verdes (hitos históricos DMH, reglas `record`/`ayer`, `river_name`, campos nuevos de clima y su validación, compuerta fail-closed compatible con snapshots viejos, privacidad); `pip-audit` sin vulnerabilidades conocidas.
-- App Android: **90 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, modelo y gráfica riel+detalle, caso Concepción, chip de estado, parser, formatters de lluvia, pantalla, 200 % lógico, repositorio, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- App Android: **89 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución cronológica ayer→hoy, referencias históricas, caso Concepción, chip de estado, parser, formatters de lluvia, pantalla, 200 % lógico, repositorio, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
 - Snapshot publicado en GitHub Pages con `river_name` y clima ampliado en las 6 ubicaciones; rollback real probado.
-- Release `v1.2.0` firmado (`versionCode 3`, `versionName 1.2.0`), mismo keystore local; SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo Android 16: Encarnación/Ciudad del Este (`RÍO PARANÁ`, `SIN ESTADO OFICIAL`, `1 DÍA DE REZAGO`), gráfica de Concepción (riel + detalle), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo, actualización sobre v1.1.0; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Release `v1.2.1` firmado (`versionCode 4`, `versionName 1.2.1`), mismo keystore local; SHA-256 en el GitHub Release.
+- Verificación manual en dispositivo Android 16: actualización sobre v1.2.0 conservando ubicación; Encarnación/Ciudad del Este (`RÍO PARANÁ`, `SIN ESTADO OFICIAL`, `1 DÍA DE REZAGO`), gráfica de Concepción (ayer 9,69 → hoy 9,62, con tarjetas `MÁX HISTÓRICO 9,70` y `MÍN HISTÓRICO 0,34`), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 

@@ -1,5 +1,7 @@
 # Modo Alerta v1.2.0 — Datos verificados, gráfica legible y clima orientado a lluvia
 
+> **Nota histórica:** la gráfica riel+detalle descrita aquí fue reemplazada en `v1.2.1` por la gráfica de evolución 24 h cronológica y las tarjetas de referencias históricas (ADR-010, `docs/release_notes_v1.2.1.md`). El resto (datos verificados, `RÍO PARANÁ`, `SIN ESTADO OFICIAL`, rezago y clima orientado a lluvia) sigue vigente.
+
 **Fecha:** 27/12/2026  
 **Tag:** `v1.2.0`  
 **Paquete:** `com.modoalerta.app` · **versionCode:** 3 · **versionName:** 1.2.0  

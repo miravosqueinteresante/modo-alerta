@@ -27,7 +27,7 @@ class RiverChartModelTest {
     )
 
     @Test
-    fun `orders points by height and labels each milestone with date`() {
+    fun `orders all milestones by height but keeps recent trend chronological`() {
         val data = buildRiverChartData(
             listOf(
                 milestone("actual", 9.37, "2026-12-27", "SIAGUAPY"),
@@ -36,10 +36,7 @@ class RiverChartModelTest {
                 milestone("ayer", 9.25, "2026-12-26", derived = true),
             ),
         )!!
-        assertEquals(
-            listOf("MÍN", "AYER*", "HOY", "MÁX"),
-            data.points.map { it.label },
-        )
+        assertEquals(listOf("MÍN", "AYER*", "HOY", "MÁX"), data.points.map { it.label })
         assertEquals(
             listOf(MilestoneKind.MIN_HISTORICO, MilestoneKind.AYER, MilestoneKind.ACTUAL, MilestoneKind.MAX_HISTORICO),
             data.points.map { it.kind },
@@ -49,18 +46,19 @@ class RiverChartModelTest {
         assertTrue(data.points[1].isDerived)
         assertTrue(data.points[2].isCurrent)
         assertFalse(data.points[0].isCurrent)
-        // The 1944 minimum is far from the current level: it moves to the range rail.
-        assertEquals(
-            listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL, MilestoneKind.MAX_HISTORICO),
-            data.detailPoints.map { it.kind },
-        )
-        val overview = data.overview!!
-        assertEquals(-0.49, overview.minPoint.valueM, 0.001)
-        assertEquals(10.05, overview.maxPoint.valueM, 0.001)
+
+        assertEquals(listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL), data.trendPoints.map { it.kind })
+        assertEquals(listOf(9.25, 9.37), data.trendPoints.map { it.valueM })
+        assertEquals(-0.49, data.historicalMin!!.valueM, 0.001)
+        assertEquals(10.05, data.historicalMax!!.valueM, 0.001)
+        // Trend scale ignores the 1944 minimum: 12 cm spread padded to the 40 cm minimum span.
+        assertEquals(9.05, data.yMin, 0.001)
+        assertEquals(9.57, data.yMax, 0.001)
+        assertEquals(0.52, data.rangeM, 0.001)
     }
 
     @Test
-    fun `concepcion keeps recent cluster readable with historical rail`() {
+    fun `concepcion evolution goes from yesterday to today and references stay out of line`() {
         val data = buildRiverChartData(
             listOf(
                 milestone("min_historico", 0.34, "1968-01-07"),
@@ -69,23 +67,22 @@ class RiverChartModelTest {
                 milestone("max_historico", 9.70, "2026-12-25"),
             ),
         )!!
+        // Height order still describes the set of milestones.
         assertEquals(listOf("MÍN", "HOY", "AYER*", "MÁX"), data.points.map { it.label })
-        assertEquals(
-            listOf(MilestoneKind.ACTUAL, MilestoneKind.AYER, MilestoneKind.MAX_HISTORICO),
-            data.detailPoints.map { it.kind },
-        )
-        val overview = data.overview!!
-        assertEquals(0.34, overview.minPoint.valueM, 0.001)
-        assertEquals(9.70, overview.maxPoint.valueM, 0.001)
-        assertEquals((9.62 - 0.34) / (9.70 - 0.34), overview.currentFraction, 0.001)
-        // Spread is 8 cm, below the 40 cm minimum detail span: 40 cm + 15 % margins.
+        // Trend line is strictly chronological: AYER (26/12) on the left, HOY (27/12) on the right.
+        assertEquals(listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL), data.trendPoints.map { it.kind })
+        assertEquals(listOf("2026-12-26", "2026-12-27"), data.trendPoints.map { it.observedAt })
+        assertEquals(listOf(9.69, 9.62), data.trendPoints.map { it.valueM })
+        assertEquals(9.70, data.historicalMax!!.valueM, 0.001)
+        assertEquals(0.34, data.historicalMin!!.valueM, 0.001)
+        // Spread is 7 cm: padded to the 40 cm minimum span (+ 15 % margins) => 52 cm.
+        assertEquals(9.395, data.yMin, 0.001)
+        assertEquals(9.915, data.yMax, 0.001)
         assertEquals(0.52, data.rangeM, 0.001)
-        assertEquals(9.40, data.yMin, 0.001)
-        assertEquals(9.92, data.yMax, 0.001)
     }
 
     @Test
-    fun `asuncion keeps ayer and actual focused while minimum goes to rail`() {
+    fun `asuncion record shows actual as historical maximum reference`() {
         val data = buildRiverChartData(
             listOf(
                 milestone("min_historico", -1.61, "2024-11-02"),
@@ -93,26 +90,10 @@ class RiverChartModelTest {
                 milestone("actual", 9.17, "2026-12-27", "SIAGUAPY", record = "max_equal"),
             ),
         )!!
-        assertEquals(listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL), data.detailPoints.map { it.kind })
-        val overview = data.overview!!
-        assertEquals(-1.61, overview.minPoint.valueM, 0.001)
-        assertEquals(9.17, overview.maxPoint.valueM, 0.001)
-        assertEquals(1.0, overview.currentFraction, 0.0001)
-        assertEquals("HOY = MÁX HISTÓRICO", overview.maxPoint.label)
-    }
-
-    @Test
-    fun `small ranges keep every milestone in detail without rail`() {
-        val data = buildRiverChartData(
-            listOf(
-                milestone("min_historico", 5.8, "2020-01-01"),
-                milestone("ayer", 6.0, "2026-12-26", derived = true),
-                milestone("actual", 6.2, "2026-12-27", "SIAGUAPY"),
-                milestone("max_historico", 6.5, "2019-01-01"),
-            ),
-        )!!
-        assertEquals(4, data.detailPoints.size)
-        assertNull(data.overview)
+        assertEquals(listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL), data.trendPoints.map { it.kind })
+        assertEquals("HOY = MÁX HISTÓRICO", data.trendPoints.last().label)
+        assertNull(data.historicalMax)
+        assertEquals(-1.61, data.historicalMin!!.valueM, 0.001)
     }
 
     @Test
@@ -126,6 +107,8 @@ class RiverChartModelTest {
         )!!
         assertEquals(listOf("MÍN", "HOY = MÁX HISTÓRICO"), equal.points.map { it.label })
         assertFalse(equal.points.any { it.kind == MilestoneKind.MAX_HISTORICO })
+        assertNull(equal.historicalMax)
+        assertEquals(listOf(MilestoneKind.ACTUAL), equal.trendPoints.map { it.kind })
 
         val newMax = buildRiverChartData(
             listOf(
@@ -134,39 +117,43 @@ class RiverChartModelTest {
             ),
         )!!
         assertEquals("HOY = NUEVO MÁX", newMax.points.last().label)
-        assertNull(newMax.overview)
+        assertEquals(listOf(MilestoneKind.AYER, MilestoneKind.ACTUAL), newMax.trendPoints.map { it.kind })
+        assertNull(newMax.historicalMax)
+        assertNull(newMax.historicalMin)
     }
 
     @Test
     fun `fallback creates single current point or null`() {
         val single = buildRiverChartData(emptyList(), fallbackLevelM = 9.17, fallbackObservedAt = "2026-12-27")!!
         assertEquals(1, single.points.size)
-        assertEquals(1, single.detailPoints.size)
-        assertNull(single.overview)
-        assertEquals(MilestoneKind.ACTUAL, single.points.first().kind)
-        assertEquals("HOY", single.points.first().label)
-        assertEquals("27/12/26", single.points.first().dateLabel)
-        assertTrue(single.points.first().isCurrent)
+        assertEquals(1, single.trendPoints.size)
+        assertNull(single.historicalMin)
+        assertNull(single.historicalMax)
+        assertEquals(MilestoneKind.ACTUAL, single.trendPoints.first().kind)
+        assertEquals("HOY", single.trendPoints.first().label)
+        assertEquals("27/12/26", single.trendPoints.first().dateLabel)
+        assertTrue(single.trendPoints.first().isCurrent)
 
         assertNull(buildRiverChartData(emptyList()))
         assertNull(buildRiverChartData(emptyList(), fallbackLevelM = 9.17, fallbackObservedAt = "no-es-fecha"))
     }
 
     @Test
-    fun `ignores invalid milestones and computes padded y range with minimum detail span`() {
+    fun `ignores invalid milestones and computes padded trend range`() {
         val single = buildRiverChartData(listOf(milestone("actual", 9.17, "2026-12-27", "SIAGUAPY")))!!
         assertEquals(9.17 - 0.26, single.yMin, 0.001)
         assertEquals(9.17 + 0.26, single.yMax, 0.001)
         assertEquals(0.52, single.rangeM, 0.001)
 
+        // Defensive case: historical milestones without an actual point still yield a range.
         val range = buildRiverChartData(
             listOf(
                 milestone("min_historico", -0.49, "1944-10-06"),
                 milestone("max_historico", 10.05, "1983-05-29"),
             ),
         )!!
+        assertEquals(listOf(MilestoneKind.MIN_HISTORICO, MilestoneKind.MAX_HISTORICO), range.trendPoints.map { it.kind })
         assertEquals(13.702, range.rangeM, 0.001)
-        assertNull(range.overview)
 
         val filtered = buildRiverChartData(
             listOf(

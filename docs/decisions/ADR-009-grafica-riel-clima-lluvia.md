@@ -1,6 +1,6 @@
 # ADR-009 — Gráfica riel+detalle, clima orientado a lluvia y procedencia explícita del río
 
-**Fecha:** 27/12/2026 · **Estado:** Aceptado
+**Fecha:** 27/12/2026 · **Estado:** Aceptado · **Nota:** la parte de gráfica (riel+detalle) fue reemplazada por [ADR-010](ADR-010-evolucion-24h-y-referencias-historicas.md) en v1.2.1; el clima orientado a lluvia y la procedencia del río siguen vigentes.
 
 ## Contexto
 - En la gráfica de hitos de v1.1.0, una escala lineal única desde el mínimo histórico hasta el máximo comprime los hitos recientes cuando el rango histórico es amplio. En Concepción (`MÍN 0,34` de 1968; `HOY 9,62`; `AYER* 9,69`; `MÁX 9,70`) los tres puntos recientes quedan a <1 % de la altura y las etiquetas se superponen.

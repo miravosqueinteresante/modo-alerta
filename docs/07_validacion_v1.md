@@ -1,7 +1,7 @@
 # Validación privada v1 — Modo Alerta
 
 **Fecha:** 27/12/2026  
-**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0`; sirve para decidir mejoras de v1.3.  
+**Naturaleza:** validación informal con 3-5 amigos cercanos. **No bloquea** los tags técnicos `v1.0.0` / `v1.1.0` / `v1.2.0` / `v1.2.1`; sirve para decidir mejoras de v1.3.  
 **Privacidad:** sin analytics, sin cuentas, sin datos personales en este documento; usar códigos A–E.
 
 ---
@@ -142,6 +142,8 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 
 ## 9. Verificación v1.2.0 — datos verificados, gráfica riel+detalle y clima orientado a lluvia (27/12/2026)
 
+> **Nota histórica:** la gráfica riel+detalle de esta sección fue reemplazada en v1.2.1 por la evolución 24 h + referencias históricas (ver §10). El resto de lo verificado sigue vigente.
+
 **Datos verificados antes de publicar:**
 
 - [x] DMH (tabla Río Paraná, corte 26-12-2026) y SEN coinciden: Encarnación `10,28 m / +2 cm`; Ciudad del Este `31,53 m / -118 cm`. Se mantienen ambas ubicaciones (no se eliminan datos verdaderos).
@@ -171,3 +173,36 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
 
 > La validación con amigos es no bloqueante para el tag técnico `v1.2.0`.
+
+## 10. Verificación v1.2.1 — gráfica de evolución 24 h + referencias históricas (27/12/2026)
+
+**Corrección respecto de v1.2.0:**
+
+- [x] Eliminado el riel “RANGO HISTÓRICO” (línea recta sin significado) y el resumen inferior redundante.
+- [x] Línea cronológica `AYER → HOY` con hoy a la derecha: Concepción baja de `9,69 (26/12/26)` a `9,62 (27/12/26)`, coherente con `↓ -7 cm / 24 H`; Asunción sube de `9,09` a `9,17`, coherente con `↑ +8 cm`.
+- [x] Mínimo y máximo histórico como tarjetas `MÍN HISTÓRICO` / `MÁX HISTÓRICO` (valor + fecha completa) o `HOY = MÁX HISTÓRICO` / `HOY = NUEVO MÁX` cuando corresponde.
+- [x] Leyenda de fechas en Compose y nota `* AYER derivado de la variación de 24 h (DMH).`
+- [x] Clima: etiquetas `PROB. LLUVIA 3H` / `PROB. LLUVIA 24H` sin huérfanas en otra línea.
+
+**Automatizado / ejecutado:**
+
+- [x] Pipeline Python: **79 tests** verdes; `check_docs_links.py` OK.
+- [x] App Android: **89 tests** unitarios/Robolectric verdes; `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- [x] Release firmado: `apksigner verify` OK; huella del certificado SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`; `versionCode 4`, `versionName 1.2.1`.
+
+**Verificado en dispositivo físico (Android 16 / API 36):**
+
+- [x] Actualización real `v1.2.0` (versionCode 3) → `v1.2.1` (versionCode 4) con `adb install -r` y la misma firma: conserva la ubicación seleccionada (Concepción) y muestra datos `LIVE`.
+- [x] Concepción: línea descendente de izquierda (`9,69 m` AYER* 26/12/26) a derecha (`9,62 m` HOY 27/12/26), etiquetas sin solaparse, leyenda debajo, tarjetas `MÍN HISTÓRICO 0,34 m · 07/01/1968` y `MÁX HISTÓRICO 9,70 m · 25/12/2026`.
+- [x] Asunción: `AYER* 9,09 → HOY = MÁX HISTÓRICO 9,17`, tarjeta destacada en naranja y `MÍN HISTÓRICO -1,61 m · 02/11/2024`.
+- [x] Clima: `PROB. LLUVIA 3H` / `PROB. LLUVIA 24H` en una línea de etiqueta; resto de métricas sin cambios.
+- [x] Fuente al 200 %: leyenda apilada, tarjetas en columna, gráfica y etiquetas sin cortes; restaurada a 100 %.
+- [x] Sin crashes en `logcat`; capturas actualizadas en `docs/screenshots/` (home, Concepción, clima).
+
+**Pendiente / complementario (no bloquea el release):**
+
+- [ ] Verificación hablada con TalkBack y prueba en Android 8–15.
+- [ ] Pull-to-refresh por gesto en dispositivo (el botón `ACTUALIZAR` y los tests cubren `onRefresh`).
+- [ ] Invitación por WhatsApp a 3–5 amigos y registro de respuestas.
+
+> La validación con amigos es no bloqueante para el tag técnico `v1.2.1`.

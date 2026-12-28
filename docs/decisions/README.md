@@ -12,4 +12,5 @@ Cada decisión relevante se registra con contexto, decisión, alternativas y con
 | [ADR-006](ADR-006-navegacion-booleana.md) | Navegación por estado booleano + BackHandler (sin Navigation Compose) |
 | [ADR-007](ADR-007-toolchain-android.md) | Toolchain Android fijado (AGP 9.5.3, Gradle 9.9.4, Kotlin 2.5.0, compileSdk 37.1) |
 | [ADR-008](ADR-008-identidad-visual-cyberpunk.md) | Identidad visual Cyberpunk NERV-9 y gráfica de hitos del río (reemplaza 16 bits) |
-| [ADR-009](ADR-009-grafica-riel-clima-lluvia.md) | Gráfica riel+detalle, clima orientado a lluvia y procedencia explícita del río (v1.2.0) |
+| [ADR-009](ADR-009-grafica-riel-clima-lluvia.md) | Clima orientado a lluvia y procedencia explícita del río; gráfica riel+detalle (v1.2.0, gráfica reemplazada por ADR-010) |
+| [ADR-010](ADR-010-evolucion-24h-y-referencias-historicas.md) | Gráfica de evolución 24 h cronológica + tarjetas de referencias históricas (v1.2.1) |

@@ -148,11 +148,13 @@ class HomeScreenTest {
         composeRule.onNodeWithText("LIVE").assertExists()
         composeRule.onNodeWithText("Asunción").assertExists()
         composeRule.onNodeWithText("SYS//RÍO").assertExists()
-        composeRule.onNodeWithText("9,17 m").assertExists()
+        // Level hero and the "HOY = MÁX HISTÓRICO" reference card both show 9,17 m.
+        composeRule.onAllNodesWithText("9,17 m").assertCountEquals(2)
         composeRule.onNodeWithText("DESASTRE").assertExists()
         composeRule.onNodeWithText("NIVEL: SIAGUAPY", substring = true).assertExists()
         composeRule.onNodeWithText("TENDENCIA: DMH", substring = true).assertExists()
-        composeRule.onNodeWithText("HOY = MÁX HISTÓRICO", substring = true).assertExists()
+        // Legend ("HOY = MÁX HISTÓRICO · 27/12/26") and the highlighted reference card.
+        composeRule.onAllNodesWithText("HOY = MÁX HISTÓRICO", substring = true).assertCountEquals(2)
         composeRule.onNodeWithText("SIN TITULARES").assertExists()
         composeRule.onNodeWithText("NO ES ALERTA OFICIAL", substring = true).assertExists()
     }
@@ -166,9 +168,9 @@ class HomeScreenTest {
         composeRule.onNodeWithText("78 %").assertExists()
         composeRule.onNodeWithText("NUBOSIDAD").assertExists()
         composeRule.onNodeWithText("92 %").assertExists()
-        composeRule.onNodeWithText("PROB. LLUVIA 3 H").assertExists()
+        composeRule.onNodeWithText("PROB. LLUVIA 3H").assertExists()
         composeRule.onNodeWithText("80 %").assertExists()
-        composeRule.onNodeWithText("PROB. LLUVIA 24 H").assertExists()
+        composeRule.onNodeWithText("PROB. LLUVIA 24H").assertExists()
         composeRule.onNodeWithText("90 %").assertExists()
         composeRule.onNodeWithText("1,5 mm").assertExists()
         composeRule.onNodeWithText("5,7 mm").assertExists()
@@ -220,14 +222,24 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `concepcion chart shows historical range rail and all milestones`() {
+    fun `concepcion chart shows chronological evolution and historical references`() {
         setScreen(content(selectedId = "concepcion"))
-        composeRule.onNodeWithText("RANGO HISTÓRICO").assertExists()
-        composeRule.onNodeWithContentDescription("Rango histórico de Concepción", substring = true).assertExists()
+        composeRule.onNodeWithText("EVOLUCIÓN 24 H").assertExists()
+        composeRule.onNodeWithText("REFERENCIAS HISTÓRICAS").assertExists()
+        composeRule.onNodeWithText("RANGO HISTÓRICO").assertDoesNotExist()
         composeRule.onNodeWithContentDescription(
-            "Perfil de altura de Concepción: MÍN 0,34 m (07/01/68); HOY 9,62 m (27/12/26); AYER* 9,69 m (26/12/26), derivado de variación 24 h; MÁX 9,70 m (25/12/26)",
+            "Evolución de Concepción: AYER* 9,69 m (26/12/26), derivado de variación 24 h; " +
+                "HOY 9,62 m (27/12/26). Referencias: MÁX histórico 9,70 m (25/12/26); " +
+                "MÍN histórico 0,34 m (07/01/68)",
         ).assertExists()
-        composeRule.onNodeWithText("AYER* 9,69 (26/12/26)", substring = true).assertExists()
+        composeRule.onNodeWithText("AYER* · 26/12/26").assertExists()
+        composeRule.onNodeWithText("HOY · 27/12/26").assertExists()
+        composeRule.onNodeWithText("MÁX HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("9,70 m").assertExists()
+        composeRule.onNodeWithText("25/12/2026").assertExists()
+        composeRule.onNodeWithText("MÍN HISTÓRICO").assertExists()
+        composeRule.onNodeWithText("0,34 m").assertExists()
+        composeRule.onNodeWithText("07/01/1968").assertExists()
     }
 
     @Test
@@ -353,7 +365,7 @@ class HomeScreenTest {
     @Test
     fun `river chart exposes accessibility description`() {
         setScreen(content())
-        composeRule.onNodeWithContentDescription("Perfil de altura de Asunción", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Evolución de Asunción", substring = true).assertExists()
     }
 
     @Test
