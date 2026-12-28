@@ -85,8 +85,8 @@ app/src/main/java/com/modoalerta/app/
 │   ├── HomeViewModel.kt            # load, refresh, selectLocation, toggleNews, toggleSources
 │   ├── HomeScreen.kt               # pantalla principal + estados
 │   ├── NewsScreen.kt               # lista "Titulares de la crisis" (0–8)
-│   ├── Formatters.kt               # niveles, tendencia, fechas, edades, climas
-│   ├── chart/                      # RiverChartModel.kt (datos/orden/escala de hitos)
+│   ├── Formatters.kt               # niveles, tendencia, fechas, edades, clima detallado, probabilidad de lluvia
+│   ├── chart/                      # RiverChartModel.kt (orden, foco riel+detalle, escala de hitos)
 │   ├── components/                 # HudComponents.kt (HudPanel, HudButton, StatusChip, HudBackground), RiverMilestoneChart.kt
 │   └── theme/                      # Color.kt (NERV-9), Type.kt (Rajdhani/IBM Plex), Theme.kt
 ├── DataStatus.kt                   # chip LIVE/DESACTUALIZADO/CACHÉ/RESPALDO/SYNC
@@ -117,6 +117,7 @@ app/src/main/assets/fallback_snapshot.json
       "id": "asuncion",
       "name": "Asunción",
       "department": "Capital",
+      "river_name": "Río Paraguay",
       "latitude": -25.28646,
       "longitude": -57.64700,
       "river": {
@@ -163,11 +164,18 @@ app/src/main/assets/fallback_snapshot.json
         "valid_from": "2026-12-27T17:00:00-03:00",
         "valid_until": "2026-12-28T17:00:00-03:00",
         "temperature_c": 29.8,
+        "apparent_temperature_c": 34.2,
+        "relative_humidity_pct": 78.0,
+        "cloud_cover_pct": 92.0,
+        "precipitation_mm": 0.4,
+        "weather_code": 63,
+        "wind_speed_kmh": 12.5,
         "condition": "cloudy",
         "hourly": [
           {
             "time": "2026-12-27T17:00:00-03:00",
             "precipitation_mm": 0.0,
+            "precipitation_probability_pct": 40.0,
             "temperature_c": 29.8
           }
         ],
@@ -195,13 +203,13 @@ app/src/main/assets/fallback_snapshot.json
 **Reglas del contrato:**
 
 - `schema_version` = 1. `generated_at`, `timezone` y `locations` son obligatorios. El parser ignora claves desconocidas (`ignoreUnknownKeys = true`, `isLenient = false`).
-- **6 ubicaciones exactas**, en este orden: `asuncion`, `concepcion`, `villeta`, `pilar`, `encarnacion`, `ciudad_del_este`. Cada una con `name`, `department`, `latitude`, `longitude`.
+- **6 ubicaciones exactas**, en este orden: `asuncion`, `concepcion`, `villeta`, `pilar`, `encarnacion`, `ciudad_del_este`. Cada una con `name`, `department`, `latitude`, `longitude`; `river_name` opcional (`Río Paraguay` / `Río Paraná`) para no hardcodear la geografía en la app (si falta, la app usa un mapa de respaldo por `id`).
 - `river`, `weather`, `news` y sus campos pueden faltar o ser `null`; los modelos Kotlin usan nullables con defaults. Nunca un `null` debe tirar el snapshot completo.
 - `river.station`: string o null. `river.level`: `{ value_m, status, observed_at, source, source_url }` o null. `river.trend`: `{ change_cm, period, observed_at, source, source_url }` o null. **Nivel/estado y tendencia tienen fuente, fecha y URL propias.**
 - `level.status` ∈ `{normal, alerta, critico, desastre, sin_dato}`. Si el nivel viene de DMH/SEN o la estación no está en SIAGUAPY → `sin_dato`. No se infiere.
 - `level.value_m`: número finito, rango de sanidad `[-5, 45]`; fuera de rango → se descarta el bloque (`null`) y se registra error. `trend.change_cm`: finito en `[-500, 500]`; `period` = `"24h"`.
 - `level.observed_at` y `trend.observed_at`: fecha `YYYY-MM-DD` (America/Asuncion), la de la fuente. `source` ∈ `{SIAGUAPY, DMH, SEN}`; `source_url` HTTPS de la fuente.
-- `weather`: `modeled_at`, `valid_from`, `valid_until` ISO-8601 con offset; `temperature_c` finito en `[-10, 50]`; `condition` ∈ `{clear, cloudy, rain, storm, unknown}`; `hourly` con 1–25 entradas `{time, precipitation_mm, temperature_c}` (precipitación finita `[0, 500]`, temperatura `[-10, 50]`); `source="Open-Meteo"`, `source_url`. La app calcula lluvia 3 h/24 h y máx/mín desde `hourly`; no se guardan totales estáticos.
+- `weather`: `modeled_at`, `valid_from`, `valid_until` ISO-8601 con offset; `temperature_c` finito en `[-10, 50]`; `condition` ∈ `{clear, cloudy, rain, storm, unknown}`; `hourly` con 1–25 entradas `{time, precipitation_mm, temperature_c}` (precipitación finita `[0, 500]`, temperatura `[-10, 50]`); `source="Open-Meteo"`, `source_url`. **Campos opcionales v1.2 (compatibles con snapshots viejos):** `apparent_temperature_c` (`[-10, 50]`), `relative_humidity_pct` (`[0, 100]`), `cloud_cover_pct` (`[0, 100]`), `precipitation_mm` (`[0, 500]`), `weather_code` (entero `0..99`), `wind_speed_kmh` (`[0, 300]`) y en cada hora `precipitation_probability_pct` (`[0, 100]`). La app calcula lluvia 3 h/24 h, probabilidad 3 h/24 h (pico horario de la ventana), máx/mín, condición detallada y estado “lloviendo ahora”; no se guardan totales estáticos.
 - `news`: `generated_at` ISO-8601; `items` 0–8. Cada item: `id` (12 hex), `title` (1–200, limpio), `source` (nombre del medio), `url` HTTPS con host en allowlist (≤2048), `published_at` ISO-8601, `snippet` opcional ≤200 limpio. Sin campo `summary`.
 - `river.milestones` es **opcional** (compatible con snapshots viejos): lista de 1–6 hitos `{kind, value_m, observed_at, source}` con `kind` ∈ `{min_historico, ayer, actual, max_historico}`, `derived: true` solo en `ayer` y `record` ∈ `{max_equal, new_max}` solo en `actual` cuando iguala/supera el máximo histórico (en ese caso se omite `max_historico`). `ayer` solo se genera si `level.observed_at == trend.observed_at`. La app no deriva `ayer` si el campo falta: dibuja el punto actual o `SIN HITOS HISTÓRICOS`.
 - No existe `alerts[]` en el schema v1: los avisos oficiales son enlaces a DMH/SEN.
@@ -309,8 +317,8 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 ## 8. UI y estados
 
-- **Pantalla principal** (`HomeScreen`): header HUD con título, botón `FUENTES` y chip de estado de datos; selector de ubicación en tabs/nodos; panel héroe `SYS//RÍO` con nivel, estado, tendencia, atribuciones y **gráfica de hitos** (`RiverMilestoneChart`); panel `CLIMA//OPEN-METEO`; panel `CRISIS//FEED` (hasta 3 titulares, `ABRIR FEED` con >3); banda de frescura con `ACTUALIZAR`; pie con fuentes y aviso “NO ES ALERTA OFICIAL”. Sin escena pixel ni mascota.
-- **Vista “Titulares de la crisis”** (`NewsScreen`): lista simple de 0–8 noticias con título (máx. 2 líneas), fuente, tiempo y chevron; tap abre el link externo; sin imágenes ni scroll infinito; estado vacío “Sin noticias por ahora”.
+- **Pantalla principal** (`HomeScreen`): header HUD con título, botón `FUENTES` y chip de estado de datos; selector de ubicación en tabs/nodos; panel héroe `SYS//RÍO` con nombre de río por ubicación, estación, chip de estado (`SIN ESTADO OFICIAL` cuando no hay cobertura SIAGUAPY), nivel, tendencia, atribuciones con rezago (`N DÍA(S) DE REZAGO`) y **gráfica de hitos** (`RiverMilestoneChart` con riel “RANGO HISTÓRICO” + detalle auto-escalado); panel `CLIMA//OPEN-METEO` orientado a lluvia (condición WMO detallada, llovizna/lluvia ahora, humedad, nubosidad, probabilidad 3 h/24 h, mm 3 h/24 h, máx/mín, sensación, viento); panel `CRISIS//FEED` (hasta 3 titulares, `ABRIR FEED` con >3); banda de frescura con `ACTUALIZAR`; pie con fuentes y aviso “NO ES ALERTA OFICIAL”. Sin escena pixel ni mascota. A `fontScale > 1,3` las métricas del clima se apilan, el riel apila sus etiquetas y las fechas de la gráfica pasan al resumen multilínea.
+- **Vista “Titulares de la crisis”** (`NewsScreen`): lista simple de 0–8 noticias con título (máx. 2 líneas), fuente y tiempo; tap abre el link externo; sin imágenes ni scroll infinito; estado vacío `SIN TITULARES`.
 - **Diálogo “Fuentes”:** atribuciones, enlaces a DMH/SEN y aviso legal.
 - **Estados:** cargando (`INICIALIZANDO SNAPSHOT…`), contenido, refrescando (chip `SYNC…`), datos guardados, datos de respaldo, datos desactualizados, error total sin caché (`SIN ENLACE` + `REINTENTAR`), sin dato parcial, sin titulares, pronóstico vencido.
 - **Pull-to-refresh obligatorio** con `PullToRefreshBox` de Material3 (más botón de refresco accesible de 48 dp).
@@ -333,11 +341,11 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 ## 10. Pruebas y calidad
 
-- **Kotlin unitarias (JUnit4):** parser (válido, parcial, inválido, enums/rangos/URLs maliciosas, `schema_version`), repositorio (remoto OK, remoto inválido, remoto viejo, remoto futuro, fallo de red, caché inválida → respaldo, escritura atómica), `HomeViewModel` (carga inicial, selección persistida, refresco, error, showNews), formatters (nivel, tendencia, estado, fechas, lluvia 3 h/24 h, pronóstico vencido), contraste de paleta NERV-9, modelo/gráfica de hitos, chip de estado de datos, seguridad de URL.
+- **Kotlin unitarias (JUnit4):** parser (válido, parcial, inválido, enums/rangos/URLs maliciosas, `schema_version`, `river_name`, campos nuevos de clima y su ausencia), repositorio (remoto OK, remoto inválido, remoto viejo, remoto futuro, fallo de red, caché inválida → respaldo, escritura atómica), `HomeViewModel` (carga inicial, selección persistida, refresco, error, showNews), formatters (nivel, tendencia, estado, fechas, lluvia 3 h/24 h, probabilidad 3 h/24 h, condición WMO detallada, llovizna/lluvia actual, viento, pronóstico vencido), contraste de paleta NERV-9, modelo de gráfica (regla de foco riel+detalle, Concepción/Asunción/Pilar/escala mínima), gráfica de hitos, chip de estado de datos, seguridad de URL.
 - **Red Android:** `OkHttpSnapshotRemoteTest` con `MockWebServer` (200 válido, 404/500, body > 2 MB, URL http rechazada, timeout, cache-busting).
-- **UI Compose (Robolectric):** contenido con datos, `news.items` vacío → “Sin noticias por ahora”, estado offline/caché, botón “Ver más” solo con >3 items, estado de error.
-- **Python (pytest):** fixtures reales de SIAGUAPY, DMH, SEN, Open-Meteo y RSS; precedencia y atribución separada; compuerta fail-closed (cobertura, frescura, fallos); escritura atómica/no sobrescritura; parser RSS seguro (DTD, entidades, URLs, HTML); filtro con corpus real de ≥30 titulares; 0–8 items; dedupe y límite por fuente.
-- **Manual en dispositivo real:** instalación limpia, actualización sobre versión anterior, modo avión (caché y respaldo), refresco, 6 ubicaciones (incluidas Encarnación/CdE con estado “Sin dato”), enlaces, TalkBack, fuente al 200 %, contraste, edge-to-edge. Checklist en `docs/07_validacion_v1.md` y `docs/06_release_y_distribucion.md`.
+- **UI Compose (Robolectric):** contenido con datos, clima nuevo y clima legacy (`Sin dato`), Encarnación/CdE (`RÍO PARANÁ`, `SIN ESTADO OFICIAL`, rezago), Concepción (riel + detalle), `news.items` vacío → `SIN TITULARES`, estado offline/caché, botón `ABRIR FEED` solo con >3 items, estado de error.
+- **Python (pytest):** fixtures de SIAGUAPY, DMH, SEN, Open-Meteo y RSS; precedencia y atribución separada; `river_name`; campos nuevos de clima y validación de rangos; compuerta fail-closed (cobertura, frescura, fallos) compatible con snapshots viejos; escritura atómica/no sobrescritura; parser RSS seguro (DTD, entidades, URLs, HTML); filtro con corpus real de ≥30 titulares; 0–8 items; dedupe y límite por fuente.
+- **Manual en dispositivo real:** instalación limpia, actualización sobre versión anterior, modo avión (caché y respaldo), refresco, 6 ubicaciones (Encarnación/CdE con `RÍO PARANÁ`, `SIN ESTADO OFICIAL` y rezago), gráfica de Concepción, clima con lluvia/probabilidad/humedad, enlaces, TalkBack, fuente al 200 %, contraste, edge-to-edge. Checklist en `docs/07_validacion_v1.md` y `docs/06_release_y_distribucion.md`.
 
 ---
 

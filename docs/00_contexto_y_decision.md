@@ -57,13 +57,13 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 
 - **6 ubicaciones:** Asunción, Concepción, Villeta, Pilar, Encarnación y Ciudad del Este.
   - Las 4 primeras tienen **nivel + estado oficial de 4 niveles** desde SIAGUAPY.
-  - Encarnación y Ciudad del Este tienen **nivel y tendencia** desde DMH (respaldo SEN), pero **no** estado oficial de 4 niveles: se muestra `Sin dato` y no se infiere.
+  - Encarnación y Ciudad del Este tienen **nivel y tendencia** desde DMH (tabla Río Paraná; respaldo SEN), verificados y consistentes en ambas fuentes; **no** tienen estado oficial de 4 niveles (SIAGUAPY no las cubre): el chip dice `SIN ESTADO OFICIAL` y no se infiere. Se rotula `Río Paraná` y se indica el rezago si el dato es del día anterior.
 - **Identidad visual cyberpunk NERV-9** (reemplaza la estética 16 bits desde v1.1.0): HUD táctico legible, paneles biselados, Rajdhani + IBM Plex, gráfica de hitos de altura del río (ver `docs/03_identidad_visual_cyberpunk.md` y ADR-008).
 - **Selector simple de ubicación** (tabs/nodos HUD).
 - **Pantalla principal** con:
-  - panel héroe `SYS//RÍO` con **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`, con fechas y estado actual destacado); reemplaza la escena pixel de v1.0.0,
-  - panel de río: nivel, estado (si existe), tendencia con fuente/fecha propias, hora/fuente,
-  - panel de clima: temperatura, condición, lluvia próximas 3 h/24 h y máx/mín calculadas en la app desde la serie horaria, con aviso si el pronóstico venció,
+  - panel héroe `SYS//RÍO` con **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`, con fechas y estado actual destacado) y, desde v1.2.0, **riel de rango histórico + detalle auto-escalado** para que los valores recientes no se amontonen cuando el mínimo histórico está lejos,
+  - panel de río: nivel, estado (si existe), tendencia con fuente/fecha propias, hora/fuente y aviso de rezago,
+  - panel de clima orientado a lluvia (v1.2.0): temperatura, condición WMO detallada, estado “lloviendo ahora”, humedad, nubosidad, probabilidad de lluvia 3 h/24 h (pico horario), lluvia acumulada 3 h/24 h, máx/mín, sensación térmica y viento, con aviso si el pronóstico venció,
   - panel “Titulares de la crisis”: hasta 3 titulares con fuente, hora y link; botón “Abrir feed” si hay más de 3,
   - estado de datos: chip de header (`LIVE` / `DESACTUALIZADO` / `CACHÉ` / `RESPALDO` / `SYNC…`) y banda de frescura (actualizado / datos guardados / datos desactualizados / datos de respaldo / sin dato),
   - pie con fuentes y enlace a DMH/SEN, y aviso “No es alerta oficial”.
@@ -77,7 +77,7 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 
 - Notificaciones push o alertas configurables.
 - Mapas, radar, satélite.
-- Historial largo y gráficos.
+- Historial largo (la gráfica de hitos usa solo mínimo/máximo histórico, ayer y actual).
 - Cuentas, favoritos avanzados, widgets.
 - Pronóstico propio o modelos hidrológicos.
 - iOS, web, Play Store.

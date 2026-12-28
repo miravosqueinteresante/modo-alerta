@@ -71,14 +71,16 @@
 ### 2.5 Open-Meteo — clima y lluvia
 
 - **URL base:** https://api.open-meteo.com/v1/forecast
-- **Parámetros verificados (27/12/2026):** `latitude`, `longitude`, `current=temperature_2m,weather_code`, `hourly=temperature_2m,precipitation`, `timezone=America/Asuncion`, `forecast_hours=25` (serie horaria desde la hora actual hasta +24 h). La respuesta trae `current.time` local sin offset y `utc_offset_seconds = -10800`.
-- **Qué se guarda:** `modeled_at` (hora del modelo, NO “observado”), `valid_from`, `valid_until`, `temperature_c` actual, `condition`, y `hourly[]` con `time`, `precipitation_mm`, `temperature_c` (mínimo 12 horas futuras; ideal 25).
+- **Parámetros verificados (27/12/2026, ampliados en v1.2.0):** `latitude`, `longitude`, `current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m`, `hourly=temperature_2m,precipitation,precipitation_probability`, `timezone=America/Asuncion`, `forecast_hours=25` (serie horaria desde la hora actual hasta +24 h). La respuesta trae `current.time` local sin offset y `utc_offset_seconds = -10800`.
+- **Qué se guarda:** `modeled_at` (hora del modelo, NO “observado”), `valid_from`, `valid_until`, `temperature_c`, `apparent_temperature_c`, `relative_humidity_pct`, `cloud_cover_pct`, `precipitation_mm`, `weather_code`, `wind_speed_kmh`, `condition`, y `hourly[]` con `time`, `precipitation_mm`, `precipitation_probability_pct`, `temperature_c` (mínimo 12 horas futuras; ideal 25). Todos los campos nuevos son opcionales para snapshots viejos.
 - **Cálculo en la app (no en el snapshot):**
   - `lluvia próximas 3 h` = suma de `precipitation_mm` de horas con `now <= time < now + 3 h`;
   - `lluvia próximas 24 h` = suma de horas con `now <= time < now + 24 h`;
+  - `probabilidad de lluvia 3 h / 24 h` = **pico horario** (máximo) de `precipitation_probability_pct` en la ventana correspondiente; si falta algún valor de la ventana se muestra “Sin dato”;
   - `máx/mín` = máximo/mínimo de `temperature_c` en esas 24 h;
+  - “Lloviendo ahora” = `precipitation_mm` actual > 0,05 mm; si no, “Sin precipitación ahora”;
   - si `now > valid_until` o faltan horas futuras suficientes → “Pronóstico vencido” / “Sin dato”, nunca mostrar una ventana vencida como “próximas 3 h”.
-- **Mapeo WMO → `condition`:** `0–1` → `clear`; `2–3`, `45`, `48` → `cloudy`; `51–67`, `80–82` → `rain`; `95–99` → `storm`; resto → `unknown`.
+- **Mapeo WMO → `condition`:** `0–1` → `clear`; `2–3`, `45`, `48` → `cloudy`; `51–67`, `80–82` → `rain`; `95–99` → `storm`; resto → `unknown`. La app además traduce `weather_code` a una etiqueta detallada (`Despejado`, `Parcialmente nublado`, `Cubierto`, `Niebla`, `Llovizna`, `Lluvia débil`, `Lluvia`, `Lluvia fuerte`, `Chaparrones`, `Tormenta`, `Tormenta con granizo`, etc.).
 - **Licencia:** datos **CC BY 4.0**; API gratuita para uso **no comercial**. La v1 es privada y gratuita. Si el proyecto se vuelve comercial, pasar a API paga o auto-hospedar Open-Meteo.
 - **Nota:** es pronóstico, no observación; no usar para decisiones de seguridad.
 
@@ -132,16 +134,16 @@
 
 Coordenadas obtenidas con Open-Meteo Geocoding API el 27/12/2026 (consulta por nombre y `countryCode=PY`).
 
-| id | Nombre | Departamento | Estación de río | Latitud | Longitud | SIAGUAPY (nivel+estado) | DMH convencional (nivel+variación) | SEN (respaldo) |
-|---|---|---|---|---:|---:|---|---|---|
-| `asuncion` | Asunción | Capital | Asunción | -25.28646 | -57.64700 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
-| `concepcion` | Concepción | Concepción | Concepción | -23.39985 | -57.43236 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
-| `villeta` | Villeta | Central | Villeta | -25.50691 | -57.56633 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
-| `pilar` | Pilar | Ñeembucú | Pilar | -26.85874 | -58.30639 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
-| `encarnacion` | Encarnación | Itapúa | Encarnación | -27.33176 | -55.86662 | **No** | Sí (Río Paraná) | Sí |
-| `ciudad_del_este` | Ciudad del Este | Alto Paraná | Ciudad del Este | -25.50360 | -54.65067 | **No** | Sí (Río Paraná) | Sí |
+| id | Nombre | Departamento | `river_name` | Estación de río | Latitud | Longitud | SIAGUAPY (nivel+estado) | DMH convencional (nivel+variación) | SEN (respaldo) |
+|---|---|---|---|---|---:|---:|---|---|---|
+| `asuncion` | Asunción | Capital | Río Paraguay | Asunción | -25.28646 | -57.64700 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
+| `concepcion` | Concepción | Concepción | Río Paraguay | Concepción | -23.39985 | -57.43236 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
+| `villeta` | Villeta | Central | Río Paraguay | Villeta | -25.50691 | -57.56633 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
+| `pilar` | Pilar | Ñeembucú | Río Paraguay | Pilar | -26.85874 | -58.30639 | Sí (tabla Río Paraguay) | Sí (Río Paraguay) | Sí |
+| `encarnacion` | Encarnación | Itapúa | Río Paraná | Encarnación | -27.33176 | -55.86662 | **No** | Sí (Río Paraná) | Sí |
+| `ciudad_del_este` | Ciudad del Este | Alto Paraná | Río Paraná | Ciudad del Este | -25.50360 | -54.65067 | **No** | Sí (Río Paraná) | Sí |
 
-**Consecuencia de producto:** las 6 ubicaciones se mantienen. En Encarnación y Ciudad del Este se muestra nivel y tendencia con fuente/fecha DMH o SEN, y el chip de estado dice **“Sin dato”** (no se infiere un estado oficial de 4 niveles). El pie y la tarjeta indican que el estado oficial de 4 niveles solo está disponible donde SIAGUAPY lo publica.
+**Verificación de datos (27/12/2026):** Encarnación y Ciudad del Este tienen datos oficiales verdaderos y consistentes: DMH (tabla Río Paraná, corte 26-12-2026) y SEN publican los mismos valores (`10,28 m / +2 cm` y `31,53 m / -1,18 m`). Se mantienen ambas ubicaciones. La app rotula `Río Paraná`, muestra el chip **`SIN ESTADO OFICIAL`** (no “Sin dato”: el nivel y la tendencia existen; lo que SIAGUAPY no publica es el estado de 4 niveles, que no se infiere), indica `1 DÍA DE REZAGO` cuando la observación es anterior a la fecha del snapshot y aclara que el estado oficial de 4 niveles solo está disponible donde SIAGUAPY lo publica. Las alturas de distintas estaciones no son comparables entre sí por diferencias de datum.
 
 **Coordenadas de clima:** las de la tabla, definidas en `scripts/locations.json`; no se geocodifica en tiempo de ejecución.
 

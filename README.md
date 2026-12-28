@@ -1,13 +1,13 @@
-# Modo Alerta — tablero Android de río y clima (cyberpunk NERV-9)
+# Modo Alerta — tablero Android de río, lluvia y crisis (cyberpunk NERV-9)
 
 **Nombre:** Modo Alerta  
 **Tagline:** *No es una alarma. Es tu modo de estar atento.*  
-**Versión:** `v1.1.0` (27/12/2026) — rediseño visual cyberpunk NERV-9  
+**Versión:** `v1.2.0` (27/12/2026) — datos verificados, gráfica legible y clima orientado a lluvia  
 **Estado:** release técnico publicado; validación con 3–5 amigos en curso (no bloqueante).  
 **Usuario inicial:** autor + 3–5 amigos cercanos (validación privada, sin contacto con desconocidos).  
 **Presupuesto:** cero. **Distribución:** APK directo, sin Play Store.  
 **GitHub:** https://github.com/miravosqueinteresante/modo-alerta  
-**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.1.0  
+**Release:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.2.0  
 **Snapshot en vivo:** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
 **CI:** GitHub Actions (`ci`, `snapshot`, `rollback`).
 
@@ -15,18 +15,29 @@
 
 ## Qué es
 
-Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD táctico legible, paneles biselados, tipografía Rajdhani + IBM Plex, gráfica de hitos del río), que muestra de un vistazo, para seis ubicaciones de Paraguay:
+Una app Android nativa, liviana y con estética **cyberpunk NERV-9** (HUD táctico legible, paneles biselados, tipografía Rajdhani + IBM Plex), que muestra de un vistazo, para seis ubicaciones de Paraguay:
 
-- altura del río y estado oficial de 4 niveles (SIAGUAPY) donde existe; en las demás, “Sin dato” sin inferir,
-- **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`) con fechas y énfasis en el estado actual,
-- tendencia diaria del río con su propia fuente y fecha (DMH; respaldo SEN),
-- clima actual y pronóstico de lluvia de las próximas horas (Open-Meteo; la app calcula las ventanas desde la serie horaria),
+- altura del río y estado oficial de 4 niveles (SIAGUAPY) donde existe; en las demás, `SIN ESTADO OFICIAL` sin inferir,
+- **gráfica de hitos de altura** (`MÍN → AYER* → HOY → MÁX`) con fechas y énfasis en el estado actual, con **riel de rango histórico + detalle auto-escalado** para que el nivel actual y la variación diaria se lean incluso cuando el mínimo histórico está lejos (caso Concepción),
+- tendencia diaria del río con su propia fuente y fecha (DMH; respaldo SEN), con aviso de rezago si la observación es del día anterior,
+- **clima orientado a lluvia** (Open-Meteo): temperatura, condición detallada del cielo (`Despejado`, `Parcialmente nublado`, `Cubierto`, `Llovizna`, `Lluvia`, `Tormenta`, etc.), si está lloviendo ahora, **humedad**, **nubosidad**, **probabilidad de lluvia 3 h y 24 h** (pico horario), lluvia acumulada 3 h/24 h, sensación térmica, viento y máx/mín calculados en la app desde la serie horaria,
 - titulares recientes de la crisis (RSS extractivo de ABC Color, La Nación, NPY y La Tribuna; sin IA ni resumen generado),
-- fuente y hora de cada dato por bloque,
-- enlace a los avisos oficiales de DMH/SEN,
+- fuente y hora de cada dato por bloque, y enlace a los avisos oficiales de DMH/SEN,
 - últimos datos disponibles sin conexión (caché + respaldo embebido).
 
+**Procedencia del río:** las 4 estaciones del Río Paraguay tienen nivel + estado oficial de SIAGUAPY. Encarnación y Ciudad del Este están sobre el **Río Paraná** y tienen nivel y tendencia oficiales de DMH/SEN (verificados y coincidentes), pero SIAGUAPY no publica estado de 4 niveles para ellas; la app lo aclara y muestra `SIN ESTADO OFICIAL`. Las alturas no son comparables entre estaciones por diferencias de datum.
+
 No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no envía notificaciones.
+
+---
+
+## Capturas
+
+| Inicio (Asunción) | Concepción: riel + detalle | Clima orientado a lluvia |
+|---|---|---|
+| ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Clima](docs/screenshots/clima.png) |
+
+Capturas reales de la app `v1.2.0` en un dispositivo Android 16 (720 × 1650).
 
 ---
 
@@ -58,19 +69,21 @@ Instalación, firma, checksum, actualización y rollback: [`docs/06_release_y_di
 |---|---|
 | [`docs/00_contexto_y_decision.md`](docs/00_contexto_y_decision.md) | Por qué existe la app, decisiones de producto y criterios de validación |
 | [`docs/01_fuentes_datos.md`](docs/01_fuentes_datos.md) | Matriz verificada de fuentes por ubicación, precedencia, formatos y licencias |
-| [`docs/02_arquitectura_tecnica.md`](docs/02_arquitectura_tecnica.md) | Arquitectura Android, contrato del snapshot (incluye `milestones`), pipeline fail-closed, publicación y seguridad |
-| [`docs/03_identidad_visual_cyberpunk.md`](docs/03_identidad_visual_cyberpunk.md) | Identidad visual NERV-9: paleta, tipografía, paneles HUD, gráfica de hitos y accesibilidad |
+| [`docs/02_arquitectura_tecnica.md`](docs/02_arquitectura_tecnica.md) | Arquitectura Android, contrato del snapshot (incluye `river_name`, `milestones` y clima ampliado), pipeline fail-closed, publicación y seguridad |
+| [`docs/03_identidad_visual_cyberpunk.md`](docs/03_identidad_visual_cyberpunk.md) | Identidad visual NERV-9: paleta, tipografía, paneles HUD, gráfica riel+detalle, clima y accesibilidad |
 | [`docs/04_auditoria_proyecto.md`](docs/04_auditoria_proyecto.md) | Auditoría contra skills, hallazgos y registro de correcciones (M0) |
 | [`docs/05_flujo_trabajo_github.md`](docs/05_flujo_trabajo_github.md) | Flujo profesional: ramas, issues, hitos, CI, Pages, releases y rollback |
 | [`docs/06_release_y_distribucion.md`](docs/06_release_y_distribucion.md) | Firma release, instalación con amigos, actualización, checksum y rollback |
 | [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md) | Instrumento de validación privada: 3 preguntas, checklist y go/no-go |
 | [`docs/08_referencias_diseno_cyberpunk.md`](docs/08_referencias_diseno_cyberpunk.md) | Investigación y referencias de diseño (Evangelion, Ghost in the Shell, Cyberpunk 2077) |
-| [`docs/release_notes_v1.1.0.md`](docs/release_notes_v1.1.0.md) | Notas del release v1.1.0 (rediseño NERV-9) |
+| [`docs/release_notes_v1.2.0.md`](docs/release_notes_v1.2.0.md) | Notas del release v1.2.0 (datos verificados, gráfica y clima) |
+| [`docs/release_notes_v1.1.0.md`](docs/release_notes_v1.1.0.md) | Notas del rediseño NERV-9 (v1.1.0) |
 | [`docs/release_notes_v1.0.0.md`](docs/release_notes_v1.0.0.md) | Notas históricas de v1.0.0 |
-| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9) |
-| [`docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`](docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md) | Spec base de la v1 (identidad visual actualizada por rediseño NERV-9) |
-| [`docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md`](docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md) | Spec del rediseño visual cyberpunk NERV-9 |
-| [`docs/superpowers/plans/2026-12-27-cyberpunk-redesign.md`](docs/superpowers/plans/2026-12-27-cyberpunk-redesign.md) | Plan de implementación del rediseño NERV-9 |
+| [`docs/decisions/`](docs/decisions/README.md) | ADRs cortos de las decisiones arquitectónicas (incluye ADR-008 NERV-9 y ADR-009 v1.2.0) |
+| [`docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md`](docs/superpowers/specs/2026-12-27-modo-alerta-v1-design.md) | Spec base de la v1 (identidad y secciones actualizadas por rediseños posteriores) |
+| [`docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md`](docs/superpowers/specs/2026-12-27-cyberpunk-redesign-design.md) | Spec del rediseño visual cyberpunk NERV-9 (v1.1.0) |
+| [`docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md`](docs/superpowers/specs/2026-12-27-v1.2-datos-lluvia-grafica-design.md) | Spec v1.2.0: datos verificados, gráfica riel+detalle y clima orientado a lluvia |
+| [`docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md`](docs/superpowers/plans/2026-12-27-v1.2-datos-lluvia-grafica.md) | Plan de implementación v1.2.0 |
 
 ---
 
@@ -82,9 +95,9 @@ modo-alerta/
 ├── settings.gradle.kts · build.gradle.kts · gradle.properties
 ├── gradle/ (libs.versions.toml, wrapper 9.9.4)
 ├── app/                      # Android Kotlin + Jetpack Compose (HUD cyberpunk NERV-9)
-├── scripts/                  # pipeline Python, compuerta fail-closed, hitos DMH, tests y fixtures reales
+├── scripts/                  # pipeline Python, compuerta fail-closed, hitos DMH, clima ampliado, tests y fixtures
 ├── .github/workflows/        # ci.yml, snapshot.yml, rollback.yml
-└── docs/                     # 00–08, decisions/, licenses/, superpowers/, release notes
+└── docs/                     # 00–08, decisions/, licenses/, screenshots/, superpowers/, release notes
 ```
 
 ---
@@ -92,7 +105,7 @@ modo-alerta/
 ## Restricciones vigentes
 
 - Presupuesto cero; sin servidores pagos ni APIs pagas.
-- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.1.0`.
+- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.2.0`.
 - Android, en español; sin guaraní en v1.
 - Sin cuentas, sin login, sin anuncios, sin analytics, sin notificaciones en v1.
 - Datos oficiales/abiertos con atribución y fecha; nunca inventar datos.
@@ -102,14 +115,19 @@ modo-alerta/
 
 ## Verificación al 27/12/2026
 
-- Pipeline Python: **75 tests** verdes (incluye hitos históricos DMH, reglas `record`/`ayer`, compuerta y privacidad); `pip-audit` sin vulnerabilidades conocidas.
-- App Android: **72 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, modelo y gráfica de hitos, chip de estado, pantalla, parser, repositorio, red); `lintDebug` y `assembleDebug` OK.
-- Snapshot publicado y verificado en GitHub Pages con `river.milestones` en las 6 ubicaciones; rollback real probado.
-- Release `v1.1.0` firmado (`versionCode 2`, `versionName 1.1.0`), mismo keystore local; SHA-256 en el GitHub Release.
-- Verificación manual en dispositivo Android 16: tema NERV-9, tipografía legible, gráfica de hitos, 6 ubicaciones, clima, titulares/“Abrir feed”, fuentes, caché/respaldo offline, refresco y fuente al 200 %; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Pipeline Python: **79 tests** verdes (hitos históricos DMH, reglas `record`/`ayer`, `river_name`, campos nuevos de clima y su validación, compuerta fail-closed compatible con snapshots viejos, privacidad); `pip-audit` sin vulnerabilidades conocidas.
+- App Android: **90 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, modelo y gráfica riel+detalle, caso Concepción, chip de estado, parser, formatters de lluvia, pantalla, 200 % lógico, repositorio, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- Snapshot publicado en GitHub Pages con `river_name` y clima ampliado en las 6 ubicaciones; rollback real probado.
+- Release `v1.2.0` firmado (`versionCode 3`, `versionName 1.2.0`), mismo keystore local; SHA-256 en el GitHub Release.
+- Verificación manual en dispositivo Android 16: Encarnación/Ciudad del Este (`RÍO PARANÁ`, `SIN ESTADO OFICIAL`, `1 DÍA DE REZAGO`), gráfica de Concepción (riel + detalle), clima con lluvia/probabilidad/humedad/nubosidad, fuente al 200 %, offline con respaldo, actualización sobre v1.1.0; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 
-## Privacidad y alcance del repositorio
+## Privacidad, licencia y atribución
 
-Este repositorio es **público** para hospedar el snapshot en GitHub Pages, ejecutar CI y permitir la descarga del APK. Contiene solo código, documentación, datos públicos y fixtures de fuentes públicas con datos de contacto redactados. **No incluye** claves, contraseñas, keystore, `keystore.properties`, datos personales del autor ni de amigos. El keystore de firma y sus credenciales viven fuera del repositorio y están ignorados por Git. La app es de distribución privada para el autor y sus amigos; el código y el APK son públicos para transparencia y descarga directa.
+Este repositorio es **público** para hospedar el snapshot en GitHub Pages, ejecutar CI y permitir la descarga del APK. Contiene solo código, documentación, datos públicos y fixtures de fuentes públicas con datos de contacto redactados. **No incluye** claves, contraseñas, keystore, `keystore.properties`, datos personales del autor ni de amigos. El keystore de firma y sus credenciales viven fuera del repositorio y están ignorados por Git.
+
+- **Código y APK:** públicos para transparencia y descarga directa; no se otorga una licencia open-source sobre el código de la app.
+- **Tipografías:** Rajdhani, IBM Plex Sans e IBM Plex Mono bajo SIL Open Font License; textos en [`docs/licenses/`](docs/licenses/).
+- **Datos:** río y alertas de SIAGUAPY (MADES), DMH/DINAC y SEN; clima de Open-Meteo (CC BY 4.0, uso no comercial); titulares enlazan a los medios originales (ABC Color, La Nación, NPY, La Tribuna) sin copiar la nota completa.
+- **Sin datos personales** en el repositorio; ver `scripts/tests/test_privacy.py`.
