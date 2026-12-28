@@ -4,6 +4,8 @@
 **Estado:** documento de diseño para aprobación; enfoque **A (NERV-9)** elegido por el autor.  
 **Alcance:** cambio de **diseño gráfico, estética y tipografía**. No es un pivot funcional: se mantienen todas las secciones, fuentes, caché, offline, noticias, avisos, validación y flujos existentes.
 
+> **Actualización v1.2.0 (27/12/2026):** la gráfica de hitos y el panel de clima fueron reemplazados por el diseño riel+detalle y el clima orientado a lluvia descritos en [`2026-12-27-v1.2-datos-lluvia-grafica-design.md`](2026-12-27-v1.2-datos-lluvia-grafica-design.md) y ADR-009. Las secciones §5 y §6 de este documento quedan como referencia histórica de v1.1.0.
+
 ---
 
 ## 1. Intención

@@ -4,6 +4,7 @@ import com.modoalerta.app.data.RiverMilestone
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.max
 
 enum class MilestoneKind(val raw: String, val order: Int) {
@@ -24,8 +25,24 @@ data class RiverChartPoint(
     val record: String?,
 )
 
+/**
+ * Full historical range shown as a context rail when recent milestones are too
+ * close to each other to be readable on a single height axis (e.g. Concepción).
+ */
+data class RiverChartOverview(
+    val minPoint: RiverChartPoint,
+    val maxPoint: RiverChartPoint,
+    /** Position of the current level inside [minPoint.valueM, maxPoint.valueM], 0..1. */
+    val currentFraction: Double,
+)
+
 data class RiverChartData(
+    /** Every valid milestone sorted by height ascending. */
     val points: List<RiverChartPoint>,
+    /** Focused milestones drawn on the auto-scaled detail chart. */
+    val detailPoints: List<RiverChartPoint>,
+    /** Non-null only when at least one milestone was moved out of the detail chart. */
+    val overview: RiverChartOverview?,
     val yMin: Double,
     val yMax: Double,
     val rangeM: Double,
@@ -35,6 +52,9 @@ private val DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yy", Locale.US)
 private val ALLOWED_RECORDS = setOf("max_equal", "new_max")
 private const val MIN_LEVEL = -5.0
 private const val MAX_LEVEL = 45.0
+private const val MIN_DETAIL_SPAN_M = 0.40
+private const val FOCUS_FRACTION = 0.25
+private const val FOCUS_MIN_M = 0.5
 
 private data class RawPoint(
     val kind: MilestoneKind,
@@ -94,12 +114,50 @@ fun buildRiverChartData(
         )
     }
 
-    val minValue = points.minOf { it.valueM }
-    val maxValue = points.maxOf { it.valueM }
-    val span = max(maxValue - minValue, 1.0)
-    val center = (maxValue + minValue) / 2.0
+    val fullMin = points.first()
+    val fullMax = points.last()
+    val totalSpan = fullMax.valueM - fullMin.valueM
+    val actualPoint = points.firstOrNull { it.kind == MilestoneKind.ACTUAL }
+
+    // Keep AYER and ACTUAL always focused. Historical extremes only join the detail
+    // chart when they are close enough to the current level; otherwise they live in
+    // the historical range rail so the detail chart remains readable.
+    val detailPoints = if (actualPoint == null) {
+        points
+    } else {
+        val threshold = max(FOCUS_MIN_M, totalSpan * FOCUS_FRACTION)
+        points.filter { point ->
+            point.kind == MilestoneKind.AYER ||
+                point.kind == MilestoneKind.ACTUAL ||
+                abs(point.valueM - actualPoint.valueM) <= threshold
+        }.ifEmpty { points }
+    }
+
+    val overview = if (detailPoints.size < points.size) {
+        val span = max(totalSpan, 0.001)
+        val currentValue = actualPoint?.valueM ?: fullMin.valueM
+        RiverChartOverview(
+            minPoint = fullMin,
+            maxPoint = fullMax,
+            currentFraction = ((currentValue - fullMin.valueM) / span).coerceIn(0.0, 1.0),
+        )
+    } else {
+        null
+    }
+
+    val detailMin = detailPoints.minOf { it.valueM }
+    val detailMax = detailPoints.maxOf { it.valueM }
+    val span = max(detailMax - detailMin, MIN_DETAIL_SPAN_M)
+    val center = (detailMax + detailMin) / 2.0
     val margin = span * 0.15
     val yMin = center - span / 2.0 - margin
     val yMax = center + span / 2.0 + margin
-    return RiverChartData(points = points, yMin = yMin, yMax = yMax, rangeM = yMax - yMin)
+    return RiverChartData(
+        points = points,
+        detailPoints = detailPoints,
+        overview = overview,
+        yMin = yMin,
+        yMax = yMax,
+        rangeM = yMax - yMin,
+    )
 }

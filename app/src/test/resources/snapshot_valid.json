@@ -7,6 +7,7 @@
       "id": "asuncion",
       "name": "Asunción",
       "department": "Capital",
+      "river_name": "Río Paraguay",
       "latitude": -25.28646,
       "longitude": -57.647,
       "river": {
@@ -36,11 +37,17 @@
         "valid_from": "2026-12-27T17:00:00-03:00",
         "valid_until": "2026-12-28T17:00:00-03:00",
         "temperature_c": 29.8,
+        "apparent_temperature_c": 34.2,
+        "relative_humidity_pct": 78.0,
+        "cloud_cover_pct": 92.0,
+        "precipitation_mm": 0.4,
+        "weather_code": 63,
+        "wind_speed_kmh": 12.5,
         "condition": "cloudy",
         "hourly": [
-          {"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 29.8},
-          {"time": "2026-12-27T18:00:00-03:00", "precipitation_mm": 1.2, "temperature_c": 29.0},
-          {"time": "2026-12-27T19:00:00-03:00", "precipitation_mm": 2.5, "temperature_c": 27.5}
+          {"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 29.8, "precipitation_probability_pct": 40.0},
+          {"time": "2026-12-27T18:00:00-03:00", "precipitation_mm": 1.2, "temperature_c": 29.0, "precipitation_probability_pct": 65.0},
+          {"time": "2026-12-27T19:00:00-03:00", "precipitation_mm": 2.5, "temperature_c": 27.5, "precipitation_probability_pct": 80.0}
         ],
         "source": "Open-Meteo",
         "source_url": "https://open-meteo.com/"
@@ -50,12 +57,19 @@
       "id": "concepcion",
       "name": "Concepción",
       "department": "Concepción",
+      "river_name": "Río Paraguay",
       "latitude": -23.39985,
       "longitude": -57.43236,
       "river": {
         "station": "Concepción",
         "level": {"value_m": 9.62, "status": "desastre", "observed_at": "2026-12-27", "source": "SIAGUAPY", "source_url": "https://siaguapy.mades.gov.py/alertas-hidrologicas"},
-        "trend": {"change_cm": -7.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"}
+        "trend": {"change_cm": -7.0, "period": "24h", "observed_at": "2026-12-27", "source": "DMH", "source_url": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"},
+        "milestones": [
+          {"kind": "min_historico", "value_m": 0.34, "observed_at": "1968-01-07", "source": "DMH"},
+          {"kind": "actual", "value_m": 9.62, "observed_at": "2026-12-27", "source": "SIAGUAPY"},
+          {"kind": "ayer", "value_m": 9.69, "observed_at": "2026-12-26", "source": "DMH", "derived": true},
+          {"kind": "max_historico", "value_m": 9.70, "observed_at": "2026-12-25", "source": "DMH"}
+        ]
       },
       "weather": {"modeled_at": "2026-12-27T17:00:00-03:00", "valid_from": "2026-12-27T17:00:00-03:00", "valid_until": "2026-12-28T17:00:00-03:00", "temperature_c": 31.0, "condition": "clear", "hourly": [{"time": "2026-12-27T17:00:00-03:00", "precipitation_mm": 0.0, "temperature_c": 31.0}], "source": "Open-Meteo", "source_url": "https://open-meteo.com/"}
     },
@@ -63,6 +77,7 @@
       "id": "villeta",
       "name": "Villeta",
       "department": "Central",
+      "river_name": "Río Paraguay",
       "latitude": -25.50691,
       "longitude": -57.56633,
       "river": {
@@ -76,6 +91,7 @@
       "id": "pilar",
       "name": "Pilar",
       "department": "Ñeembucú",
+      "river_name": "Río Paraguay",
       "latitude": -26.85874,
       "longitude": -58.30639,
       "river": {
@@ -89,6 +105,7 @@
       "id": "encarnacion",
       "name": "Encarnación",
       "department": "Itapúa",
+      "river_name": "Río Paraná",
       "latitude": -27.33176,
       "longitude": -55.86662,
       "river": {
@@ -102,6 +119,7 @@
       "id": "ciudad_del_este",
       "name": "Ciudad del Este",
       "department": "Alto Paraná",
+      "river_name": "Río Paraná",
       "latitude": -25.5036,
       "longitude": -54.65067,
       "river": {

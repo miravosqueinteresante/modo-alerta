@@ -17,6 +17,7 @@ data class LocationSnapshot(
     val id: String = "",
     val name: String = "",
     val department: String? = null,
+    @SerialName("river_name") val riverName: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
     val river: RiverInfo? = null,
@@ -65,6 +66,12 @@ data class WeatherInfo(
     @SerialName("valid_from") val validFrom: String? = null,
     @SerialName("valid_until") val validUntil: String? = null,
     @SerialName("temperature_c") val temperatureC: Double? = null,
+    @SerialName("apparent_temperature_c") val apparentTemperatureC: Double? = null,
+    @SerialName("relative_humidity_pct") val relativeHumidityPct: Double? = null,
+    @SerialName("cloud_cover_pct") val cloudCoverPct: Double? = null,
+    @SerialName("precipitation_mm") val precipitationMm: Double? = null,
+    @SerialName("weather_code") val weatherCode: Double? = null,
+    @SerialName("wind_speed_kmh") val windSpeedKmh: Double? = null,
     val condition: String = "unknown",
     val hourly: List<HourlyWeather> = emptyList(),
     val source: String? = null,
@@ -76,6 +83,7 @@ data class HourlyWeather(
     val time: String? = null,
     @SerialName("precipitation_mm") val precipitationMm: Double? = null,
     @SerialName("temperature_c") val temperatureC: Double? = null,
+    @SerialName("precipitation_probability_pct") val precipitationProbabilityPct: Double? = null,
 )
 
 @Serializable

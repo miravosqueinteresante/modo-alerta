@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -50,6 +51,9 @@ import com.modoalerta.app.ui.components.HudPanelShape
 import com.modoalerta.app.ui.components.RiverMilestoneChart
 import com.modoalerta.app.ui.components.StatusChip
 import com.modoalerta.app.ui.theme.ModoAlertaColors
+import java.time.LocalDate
+import java.time.OffsetDateTime
+import java.time.temporal.ChronoUnit
 
 private const val STALE_SNAPSHOT_MS = 3 * 60 * 60 * 1000L
 
@@ -156,7 +160,7 @@ private fun MainContent(
                     Text("SIN DATO", style = MaterialTheme.typography.titleLarge, color = ModoAlertaColors.InkMuted)
                 }
             } else {
-                RiverHeroPanel(location)
+                RiverHeroPanel(location, state.snapshot.generatedAt)
                 WeatherPanel(location.weather, nowMillis)
             }
             NewsPanel(
@@ -281,37 +285,52 @@ private fun StationTabs(
     }
 }
 
+private fun riverDisplayName(location: LocationSnapshot): String =
+    location.riverName?.takeIf { it.isNotBlank() } ?: when (location.id) {
+        "encarnacion", "ciudad_del_este" -> "Río Paraná"
+        else -> "Río Paraguay"
+    }
+
+private fun lagSuffix(observedAt: String?, generatedAt: String?): String {
+    val observed = observedAt?.let { raw -> runCatching { LocalDate.parse(raw) }.getOrNull() } ?: return ""
+    val generated = generatedAt?.let { raw ->
+        runCatching { OffsetDateTime.parse(raw).toLocalDate() }.getOrNull()
+    } ?: return ""
+    val days = ChronoUnit.DAYS.between(observed, generated).toInt()
+    return when {
+        days <= 0 -> ""
+        days == 1 -> " · 1 DÍA DE REZAGO"
+        else -> " · $days DÍAS DE REZAGO"
+    }
+}
+
 @Composable
-private fun RiverHeroPanel(location: LocationSnapshot) {
+private fun RiverHeroPanel(location: LocationSnapshot, generatedAt: String?) {
     val river = location.river
     val level = river?.level
     val trend = river?.trend
     val warning = level?.status == "critico" || level?.status == "desastre"
+    val withoutOfficialStatus = level != null && level.source != "SIAGUAPY"
     HudPanel(
         label = "SYS//RÍO",
         index = "01",
         accent = ModoAlertaColors.Orange,
         warningStripe = warning,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "RÍO PARAGUAY",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = ModoAlertaColors.InkMuted,
-                )
-                Text(
-                    text = (river?.station ?: location.name).uppercase(),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = ModoAlertaColors.Ink,
-                )
-            }
-            StatusChip(level?.status)
-        }
+        Text(
+            text = riverDisplayName(location).uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            color = ModoAlertaColors.InkMuted,
+        )
+        Text(
+            text = (river?.station ?: location.name).uppercase(),
+            style = MaterialTheme.typography.titleLarge,
+            color = ModoAlertaColors.Ink,
+        )
+        StatusChip(
+            status = level?.status,
+            label = if (withoutOfficialStatus) "Sin estado oficial" else null,
+        )
         if (river == null) {
             Text(
                 text = "SIN DATO",
@@ -332,18 +351,20 @@ private fun RiverHeroPanel(location: LocationSnapshot) {
             RiverMilestoneChart(river = river)
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "NIVEL: ${level?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(level?.observedAt)}",
+                    text = "NIVEL: ${level?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(level?.observedAt)}" +
+                        lagSuffix(level?.observedAt, generatedAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
                 Text(
-                    text = "TENDENCIA: ${trend?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(trend?.observedAt)}",
+                    text = "TENDENCIA: ${trend?.source?.uppercase() ?: "SIN DATO"} · ${formatDate(trend?.observedAt)}" +
+                        lagSuffix(trend?.observedAt, generatedAt),
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
                 )
-                if (level != null && level.source != "SIAGUAPY") {
+                if (withoutOfficialStatus) {
                     Text(
-                        text = "ESTADO OFICIAL DE 4 NIVELES NO PUBLICADO PARA ESTA ESTACIÓN",
+                        text = "SIN ESTADO OFICIAL DE 4 NIVELES PARA ESTA ESTACIÓN",
                         style = MaterialTheme.typography.labelSmall,
                         color = ModoAlertaColors.InkMuted,
                     )
@@ -364,22 +385,34 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
             )
             return@HudPanel
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = formatTemp(weather.temperatureC),
-                style = MaterialTheme.typography.displayMedium,
-                color = ModoAlertaColors.Ink,
-            )
-            Text(
-                text = conditionLabel(weather.condition).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = ModoAlertaColors.InkMuted,
-                modifier = Modifier.padding(bottom = 8.dp),
-            )
+        val stacked = LocalDensity.current.fontScale > 1.3f
+        if (stacked) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = formatTemp(weather.temperatureC),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = ModoAlertaColors.Ink,
+                )
+                WeatherConditionBlock(weather)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = formatTemp(weather.temperatureC),
+                    style = MaterialTheme.typography.displayMedium,
+                    color = ModoAlertaColors.Ink,
+                )
+                WeatherConditionBlock(
+                    weather = weather,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(bottom = 6.dp),
+                )
+            }
         }
         if (isForecastExpired(weather, nowMillis)) {
             Text(
@@ -388,25 +421,86 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
                 color = ModoAlertaColors.Ink,
             )
         }
+        val humidity = weather.relativeHumidityPct
+        val cloudCover = weather.cloudCoverPct
+        val probability3h = rainProbabilityNext3h(weather, nowMillis)
+        val probability24h = rainProbabilityNext24h(weather, nowMillis)
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                BarMetric(
+                    label = "HUMEDAD",
+                    value = formatPercent(humidity),
+                    fraction = (humidity ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                BarMetric(
+                    label = "NUBOSIDAD",
+                    value = formatPercent(cloudCover),
+                    fraction = (cloudCover ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+        )
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                BarMetric(
+                    label = "PROB. LLUVIA 3 H",
+                    value = formatPercent(probability3h),
+                    fraction = (probability3h ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                BarMetric(
+                    label = "PROB. LLUVIA 24 H",
+                    value = formatPercent(probability24h),
+                    fraction = (probability24h ?: 0.0) / 100.0,
+                    modifier = modifier,
+                )
+            },
+        )
         val rain3 = rainNext3h(weather, nowMillis)
         val rain24 = rainNext24h(weather, nowMillis)
-        RainMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
-        RainMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            MetricCell(
-                label = "MÁX",
-                value = formatTemp(tempMax24h(weather, nowMillis)),
-                modifier = Modifier.weight(1f),
-            )
-            MetricCell(
-                label = "MÍN",
-                value = formatTemp(tempMin24h(weather, nowMillis)),
-                modifier = Modifier.weight(1f),
-            )
-        }
+        BarMetric(label = "LLUVIA 3 H", value = formatMm(rain3), fraction = (rain3 ?: 0.0) / 50.0)
+        BarMetric(label = "LLUVIA 24 H", value = formatMm(rain24), fraction = (rain24 ?: 0.0) / 80.0)
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                MetricCell(
+                    label = "MÁX",
+                    value = formatTemp(tempMax24h(weather, nowMillis)),
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                MetricCell(
+                    label = "MÍN",
+                    value = formatTemp(tempMin24h(weather, nowMillis)),
+                    modifier = modifier,
+                )
+            },
+        )
+        ResponsivePair(
+            stacked = stacked,
+            first = { modifier ->
+                MetricCell(
+                    label = "SENSACIÓN",
+                    value = formatTemp(weather.apparentTemperatureC),
+                    modifier = modifier,
+                )
+            },
+            second = { modifier ->
+                MetricCell(
+                    label = "VIENTO",
+                    value = formatWind(weather.windSpeedKmh),
+                    modifier = modifier,
+                )
+            },
+        )
         Text(
             text = "MODELADO ${formatDateTime(weather.modeledAt)} · OPEN-METEO",
             style = MaterialTheme.typography.labelSmall,
@@ -416,8 +510,67 @@ private fun WeatherPanel(weather: WeatherInfo?, nowMillis: Long) {
 }
 
 @Composable
-private fun RainMetric(label: String, value: String, fraction: Double) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+private fun WeatherConditionBlock(weather: WeatherInfo, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(
+            text = weatherConditionLabel(weather).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            color = ModoAlertaColors.InkMuted,
+        )
+        rainNowLabel(weather)?.let { label ->
+            val raining = (weather.precipitationMm ?: 0.0) > 0.05
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .background(if (raining) ModoAlertaColors.Cyan else ModoAlertaColors.InkMuted),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.Ink,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ResponsivePair(
+    stacked: Boolean,
+    first: @Composable (Modifier) -> Unit,
+    second: @Composable (Modifier) -> Unit,
+) {
+    if (stacked) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            first(Modifier.fillMaxWidth())
+            second(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            first(Modifier.weight(1f))
+            second(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun BarMetric(
+    label: String,
+    value: String,
+    fraction: Double,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -427,11 +580,13 @@ private fun RainMetric(label: String, value: String, fraction: Double) {
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
                 color = ModoAlertaColors.InkMuted,
+                modifier = Modifier.weight(1f),
             )
             Text(
                 text = value,
                 style = MaterialTheme.typography.titleSmall,
                 color = ModoAlertaColors.Ink,
+                modifier = Modifier.padding(start = 6.dp),
             )
         }
         Box(

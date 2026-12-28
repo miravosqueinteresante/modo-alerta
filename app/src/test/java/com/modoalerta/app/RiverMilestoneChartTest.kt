@@ -1,6 +1,8 @@
 package com.modoalerta.app
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -81,8 +83,32 @@ class RiverMilestoneChartTest {
         composeRule.onNodeWithContentDescription("HOY 9,37 m", substring = true).assertExists()
         composeRule.onNodeWithText("HOY 9,37 (27/12/26)", substring = true).assertExists()
         composeRule.onNodeWithText("AYER*", substring = true).assertExists()
-        composeRule.onNodeWithText("06/10/44", substring = true).assertExists()
-        composeRule.onNodeWithText("29/05/83", substring = true).assertExists()
+        // The 1944 minimum and 1983 maximum appear both in the historical rail and the summary.
+        composeRule.onAllNodesWithText("06/10/44", substring = true).assertCountEquals(2)
+        composeRule.onAllNodesWithText("29/05/83", substring = true).assertCountEquals(2)
+    }
+
+    @Test
+    fun `compressed concepcion chart shows historical range rail and full summary`() {
+        setChart(
+            river(
+                listOf(
+                    milestone("min_historico", 0.34, "1968-01-07"),
+                    milestone("actual", 9.62, "2026-12-27", "SIAGUAPY"),
+                    milestone("ayer", 9.69, "2026-12-26", derived = true),
+                    milestone("max_historico", 9.70, "2026-12-25"),
+                ),
+                levelValue = 9.62,
+                status = "desastre",
+            ),
+        )
+        composeRule.onNodeWithContentDescription("Rango histórico de Pilar", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("MÍN 0,34 (07/01/68)", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("HOY al 99 % del rango", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("Perfil de altura de Pilar", substring = true).assertExists()
+        composeRule.onNodeWithContentDescription("AYER* 9,69 m (26/12/26)", substring = true).assertExists()
+        composeRule.onNodeWithText("RANGO HISTÓRICO").assertExists()
+        composeRule.onAllNodesWithText("MÁX 9,70 (25/12/26)", substring = true).assertCountEquals(2)
     }
 
     @Test

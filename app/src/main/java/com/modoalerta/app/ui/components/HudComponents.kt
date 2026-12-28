@@ -116,17 +116,20 @@ fun HudPanel(
                 text = label.uppercase(),
                 style = MaterialTheme.typography.labelMedium,
                 color = accent,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.weight(1f))
             if (warningStripe) {
-                HazardStripe(color = accent)
                 Spacer(Modifier.width(8.dp))
+                HazardStripe(color = accent)
             }
             if (index != null) {
+                Spacer(Modifier.width(8.dp))
                 Text(
                     text = index,
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -189,8 +192,9 @@ fun HudButton(
 }
 
 @Composable
-fun StatusChip(status: String?, modifier: Modifier = Modifier) {
+fun StatusChip(status: String?, modifier: Modifier = Modifier, label: String? = null) {
     val color = statusColor(status)
+    val resolvedLabel = label?.takeIf { it.isNotBlank() } ?: statusLabel(status)
     Row(
         modifier = modifier
             .border(1.dp, color, HudButtonShape)
@@ -203,10 +207,10 @@ fun StatusChip(status: String?, modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(9.dp)
                 .background(color)
-                .semantics { contentDescription = "Indicador de estado ${statusLabel(status)}" },
+                .semantics { contentDescription = "Indicador de estado $resolvedLabel" },
         )
         Text(
-            text = statusLabel(status).uppercase(),
+            text = resolvedLabel.uppercase(),
             style = MaterialTheme.typography.labelLarge,
             color = ModoAlertaColors.Ink,
         )

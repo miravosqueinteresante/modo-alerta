@@ -43,12 +43,12 @@ jobs:
           --file build/rollback/snapshot.json
           --reference generated_at
       - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: build/rollback
       - name: Deploy rollback to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Verify public snapshot matches artifact
         run: >-
           python scripts/verify_deployed.py
