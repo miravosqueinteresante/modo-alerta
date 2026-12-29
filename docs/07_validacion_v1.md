@@ -370,8 +370,8 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 
 **Verificación local:**
 
-- [x] `pytest scripts/tests/test_app_icons.py -q`: **5 tests** nuevos verdes (geometría SVG, dimensiones/colores PNG, referencias HTML/manifest, manifest Android, recursos adaptativos/monochrome válidos).
-- [x] `pytest scripts/tests -q`: **116 tests** verdes; `check_docs_links.py` OK.
+- [x] `pytest scripts/tests/test_app_icons.py -q`: **6 tests** nuevos verdes (geometría SVG, dimensiones/colores PNG, referencias HTML/manifest, `web/dist/index.html` en LF con `apple-touch-icon` y manifest, manifest Android, recursos adaptativos/monochrome válidos).
+- [x] `pytest scripts/tests -q`: **117 tests** verdes; `check_docs_links.py` OK.
 - [x] `npm ci`, `npm test` (**82 tests** Vitest) y `npm run build` OK; `npm audit` 0 vulnerabilidades; `web/dist` actualizado con los íconos nuevos.
 - [x] `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: **BUILD SUCCESSFUL** (115 tests Android, lint y APK debug OK).
 - [ ] Verificación en vivo de Pages tras publicar (HTML con `apple-touch-icon`, manifest, íconos nuevos) y CI verde del commit.

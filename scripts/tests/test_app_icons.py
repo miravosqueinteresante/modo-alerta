@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import struct
 import xml.etree.ElementTree as ET
 import zlib
@@ -85,6 +86,22 @@ def test_web_html_and_manifest_reference_icon_assets():
     assert "icons/apple-touch-icon.png" in html
     for icon in ("icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"):
         assert icon in vite
+
+
+def test_web_dist_index_is_lf_and_has_icon_links():
+    dist_index = (ROOT / "web" / "dist" / "index.html").read_bytes()
+    assert b"\r" not in dist_index
+    text = dist_index.decode("utf-8")
+    assert 'rel="apple-touch-icon"' in text
+    assert "/modo-alerta/icons/apple-touch-icon.png" in text
+    manifest = json.loads(
+        (ROOT / "web" / "dist" / "manifest.webmanifest").read_text(encoding="utf-8")
+    )
+    assert {icon["src"] for icon in manifest["icons"]} == {
+        "icons/icon-192.png",
+        "icons/icon-512.png",
+        "icons/maskable-512.png",
+    }
 
 
 def test_android_manifest_declares_launcher_icons():
