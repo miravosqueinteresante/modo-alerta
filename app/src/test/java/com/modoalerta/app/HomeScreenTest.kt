@@ -535,18 +535,24 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `crisis hub starts on shelters with tabs forecast and fixed emergency strip`() {
+    fun `crisis hub starts on alerts with tabs forecast and fixed emergency strip`() {
         setScreen(content(showCrisis = true, selectedId = "asuncion"))
         composeRule.onNodeWithText("CENTRO DE CRISIS").assertExists()
         composeRule.onNodeWithText("911").assertIsDisplayed()
         composeRule.onNodeWithText("DMH · 9,50–9,70 m").assertExists()
         composeRule.onNodeWithText("Pico 26/12–05/01 · ±0,20 m · emitido 23/12").assertExists()
-        composeRule.onNodeWithContentDescription("Sección ALBERGUES, seleccionada").assertExists()
+        composeRule.onNodeWithContentDescription("Sección ALERTAS, seleccionada, aviso vigente").assertExists()
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").assertExists()
         composeRule.onNodeWithContentDescription("Sección QUÉ HACER").assertExists()
         composeRule.onNodeWithContentDescription("Sección RUTAS").assertExists()
-        composeRule.onNodeWithContentDescription("Sección ALERTAS, aviso vigente").assertExists()
         composeRule.onNodeWithContentDescription("Sección LLUVIA").assertExists()
         composeRule.onNodeWithContentDescription("Sección TELÉFONOS").assertExists()
+        composeRule.onNodeWithText("AVISO DMH VIGENTE").assertExists()
+        composeRule.onNodeWithText("Lluvias con tormentas").assertExists()
+        composeRule.onNodeWithText("Ver aviso oficial de DMH").assertExists()
+
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").performClick()
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES, seleccionada").assertExists()
         composeRule.onNodeWithText("refugios en la matriz oficial").assertExists()
         composeRule.onNodeWithText("Corte y verificación: 28/12/2026").assertExists()
         composeRule.onNodeWithText("Sin dato oficial de ocupación. Confirmá con el COE antes de ir.").assertExists()
@@ -558,6 +564,7 @@ class HomeScreenTest {
     @Test
     fun `shelter search filters ignoring accents and can be cleared`() {
         setScreen(content(showCrisis = true, selectedId = "asuncion"))
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").performClick()
         composeRule.onNodeWithContentDescription("Buscar refugio o zona").performTextInput("canadon")
         composeRule.onNodeWithText("1 resultado").assertExists()
         composeRule.onNodeWithText("Cañadon Chaqueño").assertExists()
@@ -602,7 +609,7 @@ class HomeScreenTest {
     @Test
     fun `alerts tab shows active dmh aviso and official links`() {
         setScreen(content(showCrisis = true, selectedId = "asuncion"))
-        composeRule.onNodeWithContentDescription("Sección ALERTAS, aviso vigente").performClick()
+        composeRule.onNodeWithContentDescription("Sección ALERTAS, seleccionada, aviso vigente").assertExists()
         composeRule.onNodeWithText("AVISO DMH VIGENTE").assertExists()
         composeRule.onNodeWithText("Lluvias con tormentas").assertExists()
         composeRule.onNodeWithText("Ver aviso oficial de DMH").assertExists()
@@ -620,7 +627,7 @@ class HomeScreenTest {
             ),
         )
         setScreen(content(showCrisis = true, selectedId = "asuncion", snapshotOverride = noAviso))
-        composeRule.onNodeWithContentDescription("Sección ALERTAS").performClick()
+        composeRule.onNodeWithContentDescription("Sección ALERTAS, seleccionada").assertExists()
         composeRule.onNodeWithText("Sin aviso DMH vigente").assertExists()
         composeRule.onNodeWithText("DMH · Avisos meteorológicos vigentes").assertExists()
     }
@@ -685,6 +692,7 @@ class HomeScreenTest {
             ),
         )
         setScreen(content(showCrisis = true, selectedId = "asuncion", snapshotOverride = expiredSnapshot))
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").performClick()
         composeRule.onNodeWithText("Listado vencido — no usar para decidir a dónde ir. Consultá la fuente oficial.").assertExists()
         composeRule.onNodeWithText("Cañadon Chaqueño").assertDoesNotExist()
     }
@@ -692,6 +700,7 @@ class HomeScreenTest {
     @Test
     fun `crisis hub shows selected city reference and expandable other cities`() {
         setScreen(content(showCrisis = true, selectedId = "pilar"))
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").performClick()
         composeRule.onNodeWithText("TU CIUDAD · PILAR").assertExists()
         composeRule.onNodeWithText("PILAR · Plan de Contingencia Municipal 2026 · albergues previstos").assertExists()
         composeRule.onNodeWithText("ENCARNACIÓN · Albergue Ex DIBEN habilitado").assertDoesNotExist()
@@ -704,6 +713,9 @@ class HomeScreenTest {
     fun `crisis hub tolerates snapshot without crisis section`() {
         val base = content(showCrisis = true, selectedId = "asuncion")
         setScreen(content(showCrisis = true, selectedId = "asuncion", snapshotOverride = base.snapshot.copy(crisis = null)))
+        composeRule.onNodeWithContentDescription("Sección ALERTAS, seleccionada").assertExists()
+        composeRule.onNodeWithText("Sin alertas oficiales cargadas. Consultá DMH y SEN/SATSEN.").assertExists()
+        composeRule.onNodeWithContentDescription("Sección ALBERGUES").performClick()
         composeRule.onNodeWithContentDescription("Sección ALBERGUES, seleccionada").assertExists()
         composeRule.onNodeWithText("Sin directorio de refugios cargado. Consultá al COE o a la municipalidad.").assertExists()
     }

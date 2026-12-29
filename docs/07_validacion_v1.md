@@ -428,3 +428,23 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Instalación/actualización en dispositivo físico (Android 16, `HYZ57P8LCYAAWCOB`): `adb install -r app-release.apk` sobre `v1.3.1` → **Success**; `versionCode 8`/`versionName 1.3.2`, `firstInstallTime` conservado; la app abre `LIVE` con `ALERTA Y CENTRO DE CRISIS` y aviso DMH vigente; ícono nuevo visible en el launcher. Capturas `docs/screenshots/home.png`, `concepcion.png` y `crisis.png` actualizadas a `v1.3.2`.
 - [x] Publicación: CI **#52589358024** verde (python/android/web); tag anotado `v1.3.2` en `cd7a3a9`; GitHub Release **https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.2** (ID `502864172`) con `app-release.apk` de 11 552 525 bytes.
 - [x] Release verificado: `releases/latest` es `v1.3.2`; `releases/latest/download/app-release.apk` responde 200 con el mismo tamaño y SHA-256 `B9A4A47F206323D753A7FB7A6642A4FEEFE60D29C3A79A9BCCA57670C57E3BC4`; el Release `v1.3.1` sigue disponible.
+
+## 19. Inicio abre directo en Alertas (29/12/2026)
+
+**Objetivo:** que el botón del inicio `ALERTA Y CENTRO DE CRISIS` abra el Centro de Crisis directamente en la pestaña **`ALERTAS`** (en lugar de `ALBERGUES`) en Android y web/PWA.
+
+**Cambios aplicados:**
+
+- [x] Web/PWA: `CrisisHub` acepta `initialTab?: CrisisTabId` (por defecto `shelters`); `App` le pasa `initialTab="alerts"`.
+- [x] Android: `CrisisHubScreen` inicia `tabName` en `CrisisTab.ALERTS` y usa `ALERTS` como fallback.
+- [x] Tests actualizados: integración de inicio exige `ALERTAS` seleccionada y aviso DMH visible; luego se navega a `ALBERGUES` para búsqueda/listado en Android, web y Playwright. Tests del hub directo conservan `ALBERGUES` por defecto.
+- [x] Documentación: `README.md`, `docs/02`, `docs/03`, spec/plan en `docs/superpowers/`.
+
+**Verificación local:**
+
+- [x] Web: `npm test` **84 tests** Vitest verdes; `npm run build` OK; `npm run test:e2e` **12 passed, 1 skipped** (Chromium/WebKit/Firefox; se verifica que el botón abre en Alertas y que luego ALBERGUES sigue usable a 360 px y 200 %).
+- [x] Android: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` **BUILD SUCCESSFUL** (**118 tests**, lint y APK debug OK).
+- [x] Python: `pytest scripts/tests -q` **118 tests** verdes; `check_docs_links.py` OK.
+- [ ] Publicación y verificación en vivo (CI + `snapshot.yml` + Pages).
+
+> El APK `v1.3.2` ya publicado todavía abre `ALBERGUES`; este cambio queda en `main` y en la PWA publicada. Para llevarlo al APK se requiere el próximo release.
