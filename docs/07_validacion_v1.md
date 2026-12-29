@@ -374,6 +374,8 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] `pytest scripts/tests -q`: **117 tests** verdes; `check_docs_links.py` OK.
 - [x] `npm ci`, `npm test` (**82 tests** Vitest) y `npm run build` OK; `npm audit` 0 vulnerabilidades; `web/dist` actualizado con los íconos nuevos.
 - [x] `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: **BUILD SUCCESSFUL** (115 tests Android, lint y APK debug OK).
-- [ ] Verificación en vivo de Pages tras publicar (HTML con `apple-touch-icon`, manifest, íconos nuevos) y CI verde del commit.
+- [x] Revisión final del branch: detectó `web/dist/index.html` con finales de línea mixtos (rompía `git diff --exit-code -- web/dist` en Linux); corregido normalizando a LF, reconstruyendo `web/dist` y agregando el test de regresión `test_web_dist_index_is_lf_and_has_icon_links` (`131787e`).
+- [x] Publicación: merge local `--no-ff` a `main` (`ae34a0f`); push disparó CI **#52583094141** (Android, web con `git diff --exit-code -- web/dist` y Python) y `snapshot.yml` **#52583094216** (deploy + verify), ambos **success**.
+- [x] Pages verificado: HTML 200 con `apple-touch-icon` y `favicon`; manifest con `icons/icon-192.png`, `icon-512.png` y `maskable-512.png`; los 4 PNG (192/512/maskable/apple-touch) responden 200 y son byte-idénticos a `web/dist`; SVG normalizado coincide. `releases/latest` sigue en **v1.3.1** (APK 11 548 997 bytes), sin Release nuevo.
 
 > El APK firmado del Release `v1.3.1` conserva el ícono anterior hasta el próximo release; el cambio queda en `main` y en la PWA publicada.
