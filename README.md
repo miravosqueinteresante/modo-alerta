@@ -28,6 +28,7 @@ Una app Android nativa **y una PWA web** livianas, con estética **cyberpunk NER
 - fuente y hora de cada dato por bloque, y enlace a los avisos oficiales de DMH/SEN,
 - últimos datos disponibles sin conexión (caché + respaldo embebido),
 - **web/PWA** en `https://miravosqueinteresante.github.io/modo-alerta/`: mismo snapshot y funciones que Android (salvo notificaciones), funciona offline tras la primera carga, se puede instalar como PWA y tiene botón **`DESCARGAR APK`** al último Release; no requiere instalar nada para usarla en el navegador.
+- **ícono propio** (ola cian + marcador naranja de nivel con baliza) en Android adaptativo (incluye capa `monochrome`) y PWA (192/512/maskable/apple-touch), con SVG maestro y generador Python sin dependencias (ver [Capturas](#capturas)).
 
 **Procedencia del río:** las 4 estaciones del Río Paraguay tienen nivel + clasificación oficial de alerta de SIAGUAPY. Encarnación y Ciudad del Este están sobre el **Río Paraná** y tienen nivel, tendencia e hitos históricos oficiales de DMH/SEN (verificados y coincidentes), pero SIAGUAPY no publica clasificación de alerta de 4 niveles para ellas; la app lo aclara con el chip `SIN CLASIFICACIÓN DE ALERTA` y la nota “Nivel y tendencia oficiales: DMH/SEN. SIAGUAPY no publica clasificación de alerta para el Río Paraná.”. Las alturas no son comparables entre estaciones por diferencias de datum.
 
@@ -48,6 +49,12 @@ Capturas reales de la app `v1.3.1` en un dispositivo Android 16 (720 × 1650).
 | ![Web inicio](docs/screenshots/web-home.png) | ![Web crisis](docs/screenshots/web-crisis.png) |
 
 Capturas reales de la PWA `v1.0.0` en Chromium móvil (390 × 844 @2x), contra el snapshot en vivo.
+
+| Ícono de app (Android + PWA) |
+|---|
+| ![Ícono de Modo Alerta](docs/screenshots/app-icon.png) |
+
+Ícono propio aprobado el 29/12/2026: **Ola + marcador de nivel** (concepto 1), aplicado en Android adaptativo y PWA.
 
 ---
 
@@ -73,6 +80,7 @@ cd web
 npm ci
 npm run dev                 # desarrollo local en /modo-alerta/
 npm run test                # Vitest + Testing Library
+npm run icons               # regenera iconos PWA desde el SVG maestro (Python stdlib)
 npm run build               # genera web/dist/ (se versiona y verifica en CI)
 npx playwright install chromium webkit firefox
 npm run test:e2e            # Playwright: Chromium, WebKit y smoke Firefox
@@ -115,6 +123,8 @@ Publicación web + snapshot y rollback: [`docs/05_flujo_trabajo_github.md`](docs
 | [`docs/superpowers/plans/2026-12-27-modo-alerta-v1.3-crisis.md`](docs/superpowers/plans/2026-12-27-modo-alerta-v1.3-crisis.md) | Plan de implementación v1.3 (fases 1–3) |
 | [`docs/superpowers/specs/2026-12-28-modo-alerta-pwa-web-design.md`](docs/superpowers/specs/2026-12-28-modo-alerta-pwa-web-design.md) | Diseño web/PWA v1.0.0: alcance, contrato, offline, seguridad, Pages y rollback |
 | [`docs/superpowers/plans/2026-12-28-modo-alerta-pwa-web.md`](docs/superpowers/plans/2026-12-28-modo-alerta-pwa-web.md) | Plan de implementación web/PWA v1.0.0 (12 tareas) |
+| [`docs/superpowers/specs/2026-12-29-icono-app-design.md`](docs/superpowers/specs/2026-12-29-icono-app-design.md) | Spec del ícono de app aprobado (ola + marcador de nivel) |
+| [`docs/superpowers/plans/2026-12-29-icono-app.md`](docs/superpowers/plans/2026-12-29-icono-app.md) | Plan de implementación del ícono en Android y PWA |
 
 ---
 
@@ -145,11 +155,11 @@ modo-alerta/
 
 ---
 
-## Verificación al 28/12/2026
+## Verificación al 29/12/2026
 
-- Pipeline Python: **110 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad, verificación web desplegada e invariantes de workflows); `pip-audit` sin vulnerabilidades conocidas.
-- Web/PWA: **82 tests** Vitest/Testing Library verdes + **12 E2E** Playwright verdes (1 skipped: offline solo Chromium) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades; build de producción con precache de 20 entradas sin `snapshot.json`.
-- App Android: **115 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK.
+- Pipeline Python: **117 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad, verificación web desplegada, invariantes de workflows y **6 tests de íconos** Android/PWA); `pip-audit` sin vulnerabilidades conocidas.
+- Web/PWA: **82 tests** Vitest/Testing Library verdes + **12 E2E** Playwright verdes (1 skipped: offline solo Chromium) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades; build de producción con precache de 20 entradas sin `snapshot.json`; iconos 192/512/maskable/apple-touch regenerables con `npm run icons`.
+- App Android: **115 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `assembleDebug` y `assembleRelease` OK. Ícono adaptativo propio (`ic_launcher`/`ic_launcher_round` + `monochrome`) integrado en `main`; el APK publicado `v1.3.1` lo incluirá en el próximo release.
 - Snapshot publicado en GitHub Pages con `river_name`, clima ampliado y sección `crisis`; rollback real probado. La raíz de Pages sirve la PWA y `/snapshot.json` sigue respondiendo igual para Android.
 - Release Android `v1.3.1` firmado (`versionCode 7`, `versionName 1.3.1`), mismo keystore local; SHA-256 en el GitHub Release. La web v1.0.0 se publica con `snapshot.yml` sin crear un GitHub Release nuevo.
 - Verificación manual en dispositivo Android 16 (app) y en Chromium/WebKit/Firefox (web): offline con caché, búsqueda con teclado, 200 % sin desborde, botón APK resuelto al último `app-release.apk`; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
