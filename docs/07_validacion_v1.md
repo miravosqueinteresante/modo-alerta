@@ -426,4 +426,5 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] `pytest scripts/tests -q`: **118 tests** verdes; `check_docs_links.py` OK; `pip-audit -r scripts/requirements.txt`: sin vulnerabilidades conocidas.
 - [x] Web: **84 tests** Vitest + **12 E2E** Playwright verdes (1 skipped esperado), `npm audit`: 0 vulnerabilidades; build y `web/dist` LF.
 - [ ] Instalación/actualización en dispositivo físico: el dispositivo conectado estaba `unauthorized` al momento de construir; verificar instalación sobre `v1.3.1` y apertura del ícono nuevo cuando esté autorizado.
-- [ ] Publicación: tag anotado `v1.3.2`, GitHub Release con `app-release.apk`, verificación de `releases/latest` y `releases/latest/download/app-release.apk`.
+- [x] Publicación: CI **#52589358024** verde (python/android/web); tag anotado `v1.3.2` en `cd7a3a9`; GitHub Release **https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.2** (ID `502864172`) con `app-release.apk` de 11 552 525 bytes.
+- [x] Release verificado: `releases/latest` es `v1.3.2`; `releases/latest/download/app-release.apk` responde 200 con el mismo tamaño y SHA-256 `B9A4A47F206323D753A7FB7A6642A4FEEFE60D29C3A79A9BCCA57670C57E3BC4`; el Release `v1.3.1` sigue disponible.
