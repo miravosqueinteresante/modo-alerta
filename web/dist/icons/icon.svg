@@ -1,10 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Modo Alerta">
-  <rect width="512" height="512" fill="#05080D"/>
-  <rect x="36" y="36" width="440" height="440" fill="none" stroke="#FF6B1A" stroke-width="14"/>
-  <rect x="112" y="122" width="288" height="268" fill="#111D2A"/>
-  <rect x="140" y="176" width="196" height="22" fill="#45E6FF"/>
-  <rect x="140" y="228" width="154" height="22" fill="#45E6FF"/>
-  <rect x="140" y="280" width="112" height="22" fill="#45E6FF"/>
-  <rect x="352" y="152" width="22" height="192" fill="#FF6B1A"/>
-  <rect x="374" y="152" width="18" height="28" fill="#E9F2F4"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Modo Alerta: ola y marcador de nivel">
+  <defs>
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#0E1B28" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="#05080D"/>
+  <rect width="1024" height="1024" fill="url(#grid)"/>
+  <path d="M258 704 C 352 704, 394 650, 474 650 C 566 650, 610 704, 706 704" fill="none" stroke="#1B7F96" stroke-width="54" stroke-linecap="round"/>
+  <path d="M188 604 C 304 604, 334 438, 470 438 C 586 438, 620 552, 680 562" fill="none" stroke="#45E6FF" stroke-width="94" stroke-linecap="round"/>
+  <rect x="722" y="268" width="68" height="484" rx="34" fill="#FF6B1A"/>
+  <rect x="722" y="574" width="68" height="28" fill="#E9F2F4"/>
+  <path d="M756 178 L814 236 L756 294 L698 236 Z" fill="#FF6B1A"/>
+  <path d="M756 208 L784 236 L756 264 L728 236 Z" fill="#05080D"/>
+  <rect x="748" y="228" width="16" height="16" fill="#E9F2F4"/>
 </svg>

@@ -357,3 +357,23 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] `pytest scripts/tests -q`: **111 tests** verdes.
 
 **Pendiente de verificación:** confirmar en las próximas horas que el nuevo cron ejecuta el workflow con la frecuencia esperada; si GitHub sigue omitiendo corridas, configurar el disparador externo opcional. El umbral de `DESACTUALIZADO` (3 h) se mantiene sin cambios.
+
+## 16. Ícono de app Android + PWA (29/12/2026)
+
+**Objetivo:** reemplazar el ícono default de Android y el ícono geométrico viejo de la PWA por una marca propia, legible a 32–48 px y consistente con el HUD NERV-9. Se evaluaron 3 conceptos (ola + marcador, medidor de crecida, escudo + onda) y se aprobó el **concepto 1: Ola + marcador de nivel**.
+
+**Cambios aplicados:**
+
+- [x] Web/PWA: SVG maestro `icon.svg`/`favicon.svg` (1024×1024, retícula + ola cian + ola teal + marcador naranja con baliza y marca de nivel); PNG `icon-192.png`, `icon-512.png`, `maskable-512.png` (arte al 86 % para zona segura) y `apple-touch-icon.png` (180 px) generados con `web/scripts/generate_icons.py` (stdlib, sin dependencias); `web/index.html` incluye `apple-touch-icon`; `web/dist` regenerado.
+- [x] Android: `AndroidManifest.xml` con `android:icon` y `android:roundIcon`; `mipmap-anydpi-v26/ic_launcher.xml` y `ic_launcher_round.xml`; foreground/background/monochrome vectoriales en `res/drawable/` (glifo centrado en zona segura con escala 0.76, pivote 477.5/465, traslación 34.5/47). `minSdk 26` no requiere mipmaps raster legacy.
+- [x] Documentación: `docs/03` §9 y §12, `docs/02` §3 y §12, `README.md`, spec/plan en `docs/superpowers/`, captura `docs/screenshots/app-icon.png`. Sin cambios de versión Android (`1.3.1`) ni GitHub Release nuevo.
+
+**Verificación local:**
+
+- [x] `pytest scripts/tests/test_app_icons.py -q`: **5 tests** nuevos verdes (geometría SVG, dimensiones/colores PNG, referencias HTML/manifest, manifest Android, recursos adaptativos/monochrome válidos).
+- [x] `pytest scripts/tests -q`: **116 tests** verdes; `check_docs_links.py` OK.
+- [x] `npm ci`, `npm test` (**82 tests** Vitest) y `npm run build` OK; `npm audit` 0 vulnerabilidades; `web/dist` actualizado con los íconos nuevos.
+- [x] `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug`: **BUILD SUCCESSFUL** (115 tests Android, lint y APK debug OK).
+- [ ] Verificación en vivo de Pages tras publicar (HTML con `apple-touch-icon`, manifest, íconos nuevos) y CI verde del commit.
+
+> El APK firmado del Release `v1.3.1` conserva el ícono anterior hasta el próximo release; el cambio queda en `main` y en la PWA publicada.
