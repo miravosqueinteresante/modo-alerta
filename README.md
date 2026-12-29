@@ -2,14 +2,14 @@
 
 **Nombre:** Modo Alerta  
 **Tagline:** *No es una alarma. Es tu modo de estar atento.*  
-**Versión Android:** `v1.3.2` (29/12/2026) — ícono propio (ola + marcador de nivel), inicio `ALERTA Y CENTRO DE CRISIS` con resumen del aviso DMH y snapshot cada 15 min  
+**Versión Android:** `v1.3.3` (29/12/2026) — el inicio `ALERTA Y CENTRO DE CRISIS` abre directo en la pestaña Alertas; incluye ícono propio, resumen del aviso DMH y snapshot cada 15 min  
 **Versión web/PWA:** `1.0.0` (28/12/2026) — Modo Alerta usable directo en el navegador, instalable como PWA, offline y con botón de descarga del APK  
-**Estado:** releases técnicos publicados (APK Android v1.3.2 + web v1.0.0); validación con 3–5 amigos en curso (no bloqueante).  
+**Estado:** releases técnicos publicados (APK Android v1.3.3 + web v1.0.0); validación con 3–5 amigos en curso (no bloqueante).  
 **Usuario inicial:** autor + 3–5 amigos cercanos (validación privada, sin contacto con desconocidos).  
 **Presupuesto:** cero. **Distribución:** APK directo por GitHub Releases + PWA en GitHub Pages, sin Play Store.  
 **GitHub:** https://github.com/miravosqueinteresante/modo-alerta  
 **Web/PWA:** https://miravosqueinteresante.github.io/modo-alerta/  
-**Release Android:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.2  
+**Release Android:** https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.3  
 **Snapshot en vivo:** https://miravosqueinteresante.github.io/modo-alerta/snapshot.json  
 **CI:** GitHub Actions (`ci`, `snapshot`, `rollback`).
 
@@ -42,7 +42,7 @@ No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no e
 |---|---|---|
 | ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Centro de crisis](docs/screenshots/crisis.png) |
 
-Capturas reales de la app `v1.3.2` en un dispositivo Android 16 (720 × 1650), tras actualizar sobre `v1.3.1` conservando la firma y los datos.
+Capturas reales en un dispositivo Android 16 (720 × 1650), tras actualizar conservando la firma y los datos; la captura del Centro de Crisis corresponde a `v1.3.3` con **Alertas** como pestaña inicial.
 
 | Web/PWA: inicio (Asunción) | Web/PWA: Centro de Crisis |
 |---|---|
@@ -105,6 +105,7 @@ Publicación web + snapshot y rollback: [`docs/05_flujo_trabajo_github.md`](docs
 | [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md) | Instrumento de validación privada: 3 preguntas, checklist y go/no-go |
 | [`docs/08_referencias_diseno_cyberpunk.md`](docs/08_referencias_diseno_cyberpunk.md) | Investigación y referencias de diseño (Evangelion, Ghost in the Shell, Cyberpunk 2077) |
 | [`docs/release_notes_web_v1.0.0.md`](docs/release_notes_web_v1.0.0.md) | Notas de la publicación web/PWA v1.0.0 (no crea GitHub Release) |
+| [`docs/release_notes_v1.3.3.md`](docs/release_notes_v1.3.3.md) | Notas del release v1.3.3 (inicio abre directo en Alertas) |
 | [`docs/release_notes_v1.3.2.md`](docs/release_notes_v1.3.2.md) | Notas del release v1.3.2 (ícono propio y alertas en el inicio) |
 | [`docs/release_notes_v1.3.1.md`](docs/release_notes_v1.3.1.md) | Notas del release v1.3.1 (rediseño UX del Centro de Crisis) |
 | [`docs/release_notes_v1.3.0.md`](docs/release_notes_v1.3.0.md) | Notas del release v1.3.0 (Centro de crisis) |
@@ -152,7 +153,7 @@ modo-alerta/
 ## Restricciones vigentes
 
 - Presupuesto cero; sin servidores pagos ni APIs pagas.
-- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.3.2`.
+- El desarrollo se hace solo desde escritorio, sin entrevistas ni contacto con desconocidos. La validación final es con 3–5 amigos cercanos por WhatsApp y **no bloquea** el tag técnico `v1.3.3`.
 - Android y web/PWA, en español; sin guaraní en v1. La web soporta navegadores modernos (Chrome/Edge/Firefox actuales, Safari/iOS 16+); la instalación PWA es progresiva.
 - Sin cuentas, sin login, sin anuncios, sin analytics, sin cookies ni notificaciones en v1 (la web no usa CDNs ni la API de GitHub en runtime).
 - Datos oficiales/abiertos con atribución y fecha; nunca inventar datos.
@@ -164,10 +165,10 @@ modo-alerta/
 
 - Pipeline Python: **118 tests** verdes (hitos DMH, clima, `river_name`, umbrales SIAGUAPY, pronóstico curado, contactos, refugios sin PII, guía, lluvia en cuencas, aviso DMH, HOY, compuerta fail-closed compatible con snapshots viejos, privacidad, verificación web desplegada, invariantes de workflows y **7 tests de íconos** Android/PWA); `pip-audit` sin vulnerabilidades conocidas.
 - Web/PWA: **84 tests** Vitest/Testing Library verdes + **12 E2E** Playwright verdes (1 skipped: offline solo Chromium) en Chromium, WebKit y smoke Firefox; `npm audit` con 0 vulnerabilidades; build de producción con precache de 20 entradas sin `snapshot.json`; iconos 192/512/maskable/apple-touch regenerables con `npm run icons`; inicio con botón `ALERTA Y CENTRO DE CRISIS` y resumen del aviso DMH.
-- App Android: **118 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `lintRelease` y `assembleRelease` OK. Ícono adaptativo propio (`ic_launcher`/`ic_launcher_round` + `monochrome`) y acceso `ALERTA Y CENTRO DE CRISIS` con resumen de alerta incluidos en el APK `v1.3.2`.
+- App Android: **118 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `lintRelease` y `assembleRelease` OK. Ícono adaptativo propio y acceso `ALERTA Y CENTRO DE CRISIS` con resumen de alerta incluidos en el APK `v1.3.3`, que abre directo en `ALERTAS`.
 - Snapshot publicado en GitHub Pages con `river_name`, clima ampliado y sección `crisis`; rollback real probado. La raíz de Pages sirve la PWA y `/snapshot.json` sigue respondiendo igual para Android.
-- Release Android `v1.3.2` firmado (`versionCode 8`, `versionName 1.3.2`), mismo keystore local; SHA-256 en el GitHub Release y en [`docs/release_notes_v1.3.2.md`](docs/release_notes_v1.3.2.md). La web v1.0.0 se publica con `snapshot.yml` sin crear un GitHub Release nuevo.
-- Verificación manual en dispositivo Android 16 (actualización `v1.3.1` → `v1.3.2` con `adb install -r`, mismo `firstInstallTime`, app `LIVE`, ícono nuevo en el launcher y resumen de alertas visible; capturas `home.png`, `concepcion.png` y `crisis.png` actualizadas) y en Chromium/WebKit/Firefox (web): offline con caché, búsqueda con teclado, 200 % sin desborde, botón APK resuelto al último `app-release.apk`; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Release Android `v1.3.3` firmado (`versionCode 9`, `versionName 1.3.3`), mismo keystore local; SHA-256 en el GitHub Release y en [`docs/release_notes_v1.3.3.md`](docs/release_notes_v1.3.3.md). La web v1.0.0 se publica con `snapshot.yml` sin crear un GitHub Release nuevo.
+- Verificación manual en dispositivo Android 16 (actualización `v1.3.2` → `v1.3.3` con `adb install -r`, mismo `firstInstallTime`; al tocar el botón del inicio abre `ALERTAS` con el aviso DMH vigente; captura `crisis.png` actualizada) y en Chromium/WebKit/Firefox (web): offline con caché, búsqueda con teclado, 200 % sin desborde, botón APK resuelto al último `app-release.apk`; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 

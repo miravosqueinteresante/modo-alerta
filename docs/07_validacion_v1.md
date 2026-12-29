@@ -448,4 +448,24 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Publicación: merge local `--no-ff` a `main` (`ad9c61c`); push disparó CI **#52592964065** (android/python/web) y `snapshot.yml` **#52592964039** (deploy + verify), ambos **success**.
 - [x] Pages verificado en vivo con Playwright: al tocar `Abrir alerta y centro de crisis`, la pestaña `ALERTAS` queda seleccionada (`aria-selected="true"`) y muestra `AVISO DMH VIGENTE`; luego `ALBERGUES` sigue accesible con su buscador. `releases/latest` sigue en **v1.3.2** (sin Release nuevo).
 
-> El APK `v1.3.2` ya publicado todavía abre `ALBERGUES`; este cambio queda en `main` y en la PWA publicada. Para llevarlo al APK se requiere el próximo release.
+> El APK `v1.3.2` abría `ALBERGUES`; el release `v1.3.3` ya incluye este cambio (ver §20).
+
+## 20. Release v1.3.3 (29/12/2026)
+
+**Objetivo:** publicar el APK Android `v1.3.3` con el botón del inicio abriendo el Centro de Crisis directamente en **`ALERTAS`**, sin cambios de datos ni permisos.
+
+**Cambios incluidos (desde `v1.3.2`):**
+
+- [x] `CrisisHubScreen` inicia en `ALERTAS`; `CrisisHub` web recibe `initialTab="alerts"` desde `App`.
+- [x] `app/build.gradle.kts`: `versionCode 9`, `versionName 1.3.3`; `docs/release_notes_v1.3.3.md` con SHA-256 y tamaño; captura `docs/screenshots/crisis.png` actualizada con la pestaña `ALERTAS` activa.
+
+**Verificación local:**
+
+- [x] `.\gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`: **BUILD SUCCESSFUL**; **118 tests** Android, `lintDebug`, `lintRelease` y APK release firmado OK.
+- [x] `apksigner verify --verbose --print-certs`: esquema v2 `true`, certificado `CN=Modo Alerta` con huella SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`.
+- [x] `aapt2 dump badging`: `com.modoalerta.app`, `versionCode 9`, `versionName 1.3.3`, `minSdk 26`, `targetSdk 37`.
+- [x] APK: `app/build/outputs/apk/release/app-release.apk`, **11 552 525 bytes**, SHA-256 `7A04BFE7F109C4C8CF5007070EEECF0A8FB3583767DF8E444A4FA2244E87F012`.
+- [x] `pytest scripts/tests -q`: **118 tests** verdes; `check_docs_links.py` OK.
+- [x] Web: **84 tests** Vitest + **12 E2E** Playwright verdes (1 skipped esperado); build y `web/dist` LF.
+- [x] Instalación/actualización en dispositivo físico (Android 16, `HYZ57P8LCYAAWCOB`): `adb install -r app-release.apk` sobre `v1.3.2` → **Success**; `versionCode 9`/`versionName 1.3.3`, `firstInstallTime` conservado; al tocar `ALERTA Y CENTRO DE CRISIS` se abre `CENTRO DE CRISIS` con **`ALERTAS` seleccionada** y `AVISO DMH VIGENTE` visible; sin errores en `AndroidRuntime`.
+- [ ] Publicación: tag anotado `v1.3.3`, GitHub Release con `app-release.apk`, verificación de `releases/latest` y `releases/latest/download/app-release.apk`.

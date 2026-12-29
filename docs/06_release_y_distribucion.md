@@ -74,15 +74,15 @@ Get-FileHash -Algorithm SHA256 app\build\outputs\apk\release\app-release.apk
 El build acepta `-PversionCode=N` para pruebas locales; el valor comprometido en el repo es el del release.
 
 ```powershell
-# 1) Instalar release candidate actual (v1.3.2, versionCode 8) sobre la versión anterior (v1.3.1, versionCode 7)
+# 1) Instalar release candidate actual (v1.3.3, versionCode 9) sobre la versión anterior (v1.3.2, versionCode 8)
 adb install -r app\build\outputs\apk\release\app-release.apk
 
-# 2) Construir un "update" temporal con versionCode 9, misma firma (opcional, para probar el salto)
-.\gradlew.bat :app:assembleRelease -PversionCode=9
+# 2) Construir un "update" temporal con versionCode 10, misma firma (opcional, para probar el salto)
+.\gradlew.bat :app:assembleRelease -PversionCode=10
 adb install -r app\build\outputs\apk\release\app-release.apk
 ```
 
-Verificar: la app actualiza sin desinstalar, conserva la ubicación seleccionada y la caché, y muestra datos. Luego, en el dispositivo de prueba, desinstalar el build temporal (`adb uninstall com.modoalerta.app`) antes de instalar el APK final `v1.3.2` (versionCode 8 comprometido) si se quiere probar instalación limpia.
+Verificar: la app actualiza sin desinstalar, conserva la ubicación seleccionada y la caché, y muestra datos. Luego, en el dispositivo de prueba, desinstalar el build temporal (`adb uninstall com.modoalerta.app`) antes de instalar el APK final `v1.3.3` (versionCode 9 comprometido) si se quiere probar instalación limpia.
 
 ---
 
@@ -91,14 +91,14 @@ Verificar: la app actualiza sin desinstalar, conserva la ubicación seleccionada
 1. Mergear el PR de release a `main` con CI en verde.
 2. Crear tag anotado y push:
    ```bash
-   git tag -a v1.3.2 -m "Modo Alerta v1.3.2"
-   git push origin v1.3.2
+   git tag -a v1.3.3 -m "Modo Alerta v1.3.3"
+   git push origin v1.3.3
    ```
-3. Crear GitHub Release `v1.3.2`:
+3. Crear GitHub Release `v1.3.3`:
    ```bash
-   gh release create v1.3.2 app/build/outputs/apk/release/app-release.apk `
-     --title "Modo Alerta v1.3.2 — Ícono propio y alertas en el inicio" `
-     --notes-file docs/release_notes_v1.3.2.md
+   gh release create v1.3.3 app/build/outputs/apk/release/app-release.apk `
+     --title "Modo Alerta v1.3.3 — Inicio abre directo en Alertas" `
+     --notes-file docs/release_notes_v1.3.3.md
    ```
 4. Incluir en las notas: SHA-256, cambios principales, requisitos (Android 8.0+), pasos de instalación, aviso “No es una alerta oficial”.
 
@@ -126,7 +126,7 @@ Verificar: la app actualiza sin desinstalar, conserva la ubicación seleccionada
 
 ## 8. Publicación web/PWA (web v1.0.0, sin GitHub Release)
 
-La web se publica en **GitHub Pages** (`https://miravosqueinteresante.github.io/modo-alerta/`) junto con el snapshot; **no** se crea tag ni GitHub Release para la web (el último Release debe seguir siendo Android, actualmente `v1.3.2`, para que `releases/latest/download/app-release.apk` funcione).
+La web se publica en **GitHub Pages** (`https://miravosqueinteresante.github.io/modo-alerta/`) junto con el snapshot; **no** se crea tag ni GitHub Release para la web (el último Release debe seguir siendo Android, actualmente `v1.3.3`, para que `releases/latest/download/app-release.apk` funcione).
 
 Checklist web:
 
