@@ -461,11 +461,42 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `crisis quick row opens crisis hub`() {
+    fun `crisis quick row shows alert summary and opens crisis hub`() {
         var showCrisis: Boolean? = null
         setScreen(content(), onShowCrisis = { showCrisis = it })
-        composeRule.onNodeWithContentDescription("Abrir centro de crisis").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("ALERTA Y CENTRO DE CRISIS").assertIsDisplayed()
+        composeRule.onNodeWithText("Alertas · albergues · guía · rutas").assertExists()
+        composeRule.onNodeWithText("AVISO DMH VIGENTE · 27/12/2026").assertExists()
+        composeRule.onNodeWithText("Lluvias con tormentas").assertExists()
+        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis")
+            .assertIsDisplayed()
+            .performClick()
         assertEquals(true, showCrisis)
+    }
+
+    @Test
+    fun `home quick row shows explicit no dmh aviso state`() {
+        val base = content()
+        val noAviso = base.snapshot.copy(
+            crisis = base.snapshot.crisis?.copy(
+                officialAlerts = base.snapshot.crisis?.officialAlerts?.copy(dmhAviso = null),
+            ),
+        )
+        setScreen(content(snapshotOverride = noAviso))
+        composeRule.onNodeWithText("Sin aviso DMH vigente · consultado 27/12 17:30").assertExists()
+        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis").assertExists()
+    }
+
+    @Test
+    fun `home quick row shows explicit no alerts data state`() {
+        val base = content()
+        val noAlerts = base.snapshot.copy(
+            crisis = base.snapshot.crisis?.copy(officialAlerts = null),
+        )
+        setScreen(content(snapshotOverride = noAlerts))
+        composeRule.onNodeWithText("Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.")
+            .assertExists()
+        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis").assertExists()
     }
 
     @Test

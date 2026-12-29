@@ -240,7 +240,10 @@ export function App({ repository, now = Date.now }: AppProps) {
                     selectedId={selectedLocation.id}
                     onSelect={selectLocation}
                   />
-                  <CrisisQuickRow onOpen={openCrisis} />
+                  <CrisisQuickRow
+                    alerts={loaded.snapshot.crisis?.officialAlerts ?? null}
+                    onOpen={openCrisis}
+                  />
                   <div className="home-grid">
                     <RiverHeroPanel
                       location={selectedLocation}

@@ -1,9 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/preact'
 import { describe, expect, it, vi } from 'vitest'
 import { parseSnapshot } from '../data/parser'
-import type { NewsItem, WeatherInfo } from '../data/types'
+import type { NewsItem, OfficialAlertsInfo, WeatherInfo } from '../data/types'
 import { FIXTURE_NOW_MS, readSnapshotFixtureRaw } from '../test/fixtures'
 import { BasinRainPanel } from './BasinRainPanel'
+import { CrisisQuickRow } from './CrisisQuickRow'
 import { NewsPanel } from './NewsPanel'
 import { NewsScreen } from './NewsScreen'
 import { WeatherPanel } from './WeatherPanel'
@@ -50,6 +51,35 @@ function makeNews(count: number): NewsItem[] {
     snippet: 'Extracto de prueba',
   }))
 }
+
+describe('CrisisQuickRow', () => {
+  const alerts = snapshot.crisis?.officialAlerts as OfficialAlertsInfo
+
+  it('shows alert summary and opens the crisis hub', () => {
+    const onOpen = vi.fn()
+    render(<CrisisQuickRow alerts={alerts} onOpen={onOpen} />)
+    expect(screen.getByText('ALERTA Y CENTRO DE CRISIS')).toBeInTheDocument()
+    expect(screen.getByText('Alertas · albergues · guía · rutas')).toBeInTheDocument()
+    expect(screen.getByText('AVISO DMH VIGENTE · 27/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Lluvias con tormentas')).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Abrir alerta y centro de crisis' })
+    expect(button).toHaveAttribute('aria-describedby', 'quick-alert-summary')
+    fireEvent.click(button)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows explicit no-aviso and no-data states', () => {
+    const noAviso: OfficialAlertsInfo = { ...alerts, dmhAviso: null }
+    const first = render(<CrisisQuickRow alerts={noAviso} onOpen={() => {}} />)
+    expect(screen.getByText('Sin aviso DMH vigente · consultado 27/12 17:30')).toBeInTheDocument()
+    first.unmount()
+
+    render(<CrisisQuickRow alerts={null} onOpen={() => {}} />)
+    expect(
+      screen.getByText('Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.'),
+    ).toBeInTheDocument()
+  })
+})
 
 describe('WeatherPanel', () => {
   it('weather shows rain-focused metrics and current rain', () => {

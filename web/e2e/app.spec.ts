@@ -12,6 +12,9 @@ test('root loads app, dials, APK button, snapshot JSON and manifest', async ({ p
   await page.goto('/modo-alerta/')
   await expect(page.getByRole('heading', { name: 'MODO ALERTA' })).toBeVisible()
   await expect(page.getByText('LIVE')).toBeVisible()
+  await expect(page.getByText('ALERTA Y CENTRO DE CRISIS')).toBeVisible()
+  await expect(page.getByText('AVISO DMH VIGENTE · 27/12/2026')).toBeVisible()
+  await expect(page.getByText('Lluvias con tormentas')).toBeVisible()
   await expect(
     page.getByRole('link', { name: 'Llamar al 911, Policía Nacional' }),
   ).toHaveAttribute('href', 'tel:911')
@@ -58,7 +61,7 @@ test('mobile hub search and guide remain usable', async ({ page }) => {
   const errors = collectConsoleErrors(page)
   await page.setViewportSize({ width: 360, height: 740 })
   await page.goto('/modo-alerta/')
-  await page.getByRole('button', { name: 'Abrir centro de crisis' }).click()
+  await page.getByRole('button', { name: 'Abrir alerta y centro de crisis' }).click()
   await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
   await expect(page.getByRole('tab', { name: /ALBERGUES/ })).toBeInViewport()
   await page.getByLabel('Buscar refugio o zona').fill('norte')
@@ -106,7 +109,7 @@ test('desktop uses two-column home layout', async ({ page }) => {
 test('browser back closes the crisis hub', async ({ page }) => {
   const errors = collectConsoleErrors(page)
   await page.goto('/modo-alerta/')
-  await page.getByRole('button', { name: 'Abrir centro de crisis' }).click()
+  await page.getByRole('button', { name: 'Abrir alerta y centro de crisis' }).click()
   await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeVisible()
   await page.goBack()
   await expect(page.getByRole('heading', { name: 'MODO ALERTA' })).toBeVisible()
@@ -158,7 +161,7 @@ test('200 percent text keeps strip, APK button and search usable', async ({ page
     ),
   ).toBe(true)
 
-  await page.getByRole('button', { name: 'Abrir centro de crisis' }).click()
+  await page.getByRole('button', { name: 'Abrir alerta y centro de crisis' }).click()
   await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
   const search = page.getByLabel('Buscar refugio o zona')
   await search.scrollIntoViewIfNeeded()
