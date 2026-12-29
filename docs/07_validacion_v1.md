@@ -400,6 +400,7 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Web: `npm test` **84 tests** Vitest verdes (2 nuevos de `CrisisQuickRow`: aviso activo y estados sin aviso/sin datos); `npm run build` y `npm run test:e2e` OK (**12 passed, 1 skipped**; Chromium/WebKit/Firefox, 200 %/360 px sin desborde).
 - [x] Android: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` **BUILD SUCCESSFUL** (**118 tests**, lint y APK debug OK; 3 tests nuevos: resumen/estados, sin datos y 200 % de fuente).
 - [x] Python: `pytest scripts/tests -q` **118 tests** verdes; `check_docs_links.py` OK.
-- [ ] Publicación y verificación en vivo (CI + `snapshot.yml` + Pages).
+- [x] Publicación: commits `481bac1` + `fd50789`; merge local `--no-ff` a `main` (`84daf47`); push disparó CI **#52587147932** (Android, Python y web con `git diff --exit-code -- web/dist` en Linux) y `snapshot.yml` **#52587148265**, ambos **success**.
+- [x] Pages verificado en vivo con Playwright: inicio muestra `ALERTA Y CENTRO DE CRISIS`, subtítulo `Alertas · albergues · guía · rutas` y el aviso DMH vigente (`AVISO DMH VIGENTE · 29/12/2026`, fenómeno completo) con el botón `ABRIR`; captura actualizada `docs/screenshots/web-home.png`. `releases/latest` sigue en **v1.3.1** sin Release nuevo.
 
 > El APK firmado del Release `v1.3.1` todavía no incluye este cambio ni el ícono nuevo; ambos quedan en `main` y en la PWA publicada hasta el próximo release.
