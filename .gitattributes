@@ -1,3 +1,6 @@
 web/index.html text eol=lf
 web/dist/index.html text eol=lf
 web/dist/sw.js text eol=lf
+web/dist/manifest.webmanifest text eol=lf
+web/public/icons/*.svg text eol=lf
+web/dist/icons/*.svg text eol=lf

@@ -10,7 +10,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.modoalerta.app.data.HourlyWeather
@@ -129,22 +132,28 @@ class HomeScreenTest {
         onShowCrisis: (Boolean) -> Unit = {},
         onDial: (String) -> Unit = {},
         onOpenExternalUrl: (String) -> Unit = {},
+        fontScale: Float = 1f,
     ) {
         composeRule.setContent {
-            ModoAlertaTheme {
-                HomeScreen(
-                    state = state,
-                    onSelectLocation = onSelectLocation,
-                    onRefresh = onRefresh,
-                    onShowNews = onShowNews,
-                    onShowSources = onShowSources,
-                    onRetry = onRetry,
-                    onOpenUrl = onOpenUrl,
-                    nowMillis = nowMillis,
-                    onShowCrisis = onShowCrisis,
-                    onDial = onDial,
-                    onOpenExternalUrl = onOpenExternalUrl,
-                )
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density = density.density, fontScale = fontScale),
+            ) {
+                ModoAlertaTheme {
+                    HomeScreen(
+                        state = state,
+                        onSelectLocation = onSelectLocation,
+                        onRefresh = onRefresh,
+                        onShowNews = onShowNews,
+                        onShowSources = onShowSources,
+                        onRetry = onRetry,
+                        onOpenUrl = onOpenUrl,
+                        nowMillis = nowMillis,
+                        onShowCrisis = onShowCrisis,
+                        onDial = onDial,
+                        onOpenExternalUrl = onOpenExternalUrl,
+                    )
+                }
             }
         }
     }
@@ -468,7 +477,11 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Alertas · albergues · guía · rutas").assertExists()
         composeRule.onNodeWithText("AVISO DMH VIGENTE · 27/12/2026").assertExists()
         composeRule.onNodeWithText("Lluvias con tormentas").assertExists()
-        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis")
+        composeRule.onNodeWithContentDescription(
+            "Aviso DMH vigente · 27/12/2026 · Lluvias con tormentas",
+            substring = true,
+        ).assertExists()
+        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis", substring = true)
             .assertIsDisplayed()
             .performClick()
         assertEquals(true, showCrisis)
@@ -484,7 +497,10 @@ class HomeScreenTest {
         )
         setScreen(content(snapshotOverride = noAviso))
         composeRule.onNodeWithText("Sin aviso DMH vigente · consultado 27/12 17:30").assertExists()
-        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Sin aviso DMH vigente · consultado 27/12 17:30",
+            substring = true,
+        ).assertExists()
     }
 
     @Test
@@ -496,7 +512,26 @@ class HomeScreenTest {
         setScreen(content(snapshotOverride = noAlerts))
         composeRule.onNodeWithText("Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.")
             .assertExists()
-        composeRule.onNodeWithContentDescription("Abrir alerta y centro de crisis").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.",
+            substring = true,
+        ).assertExists()
+    }
+
+    @Test
+    fun `home alert summary stays available at 200 percent font scale`() {
+        val base = content()
+        val noAviso = base.snapshot.copy(
+            crisis = base.snapshot.crisis?.copy(
+                officialAlerts = base.snapshot.crisis?.officialAlerts?.copy(dmhAviso = null),
+            ),
+        )
+        setScreen(content(snapshotOverride = noAviso), fontScale = 2f)
+        composeRule.onNodeWithText("Sin aviso DMH vigente · consultado 27/12 17:30").assertExists()
+        composeRule.onNodeWithContentDescription(
+            "Sin aviso DMH vigente · consultado 27/12 17:30",
+            substring = true,
+        ).assertExists()
     }
 
     @Test

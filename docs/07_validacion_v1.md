@@ -391,14 +391,15 @@ No registrar nombres, teléfonos ni capturas con datos personales.
   - sin aviso: `Sin aviso DMH vigente · consultado dd/MM HH:mm`;
   - sin datos: `Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.`
 - [x] Accesibilidad: descripción `Abrir alerta y centro de crisis`; en web `aria-describedby="quick-alert-summary"`; el botón sigue abriendo el hub en su pestaña inicial `ALBERGUES`.
-- [x] `.gitattributes` fija `eol=lf` para `web/index.html`, `web/dist/index.html` y `web/dist/sw.js`, evitando el CRLF mixto de builds Windows en CI Linux.
+- [x] `.gitattributes` fija `eol=lf` para `web/index.html`, `web/dist/index.html`, `web/dist/sw.js`, `web/dist/manifest.webmanifest` y SVG de iconos (`web/public/icons/*.svg`, `web/dist/icons/*.svg`), evitando el CRLF mixto de builds Windows en CI Linux y hashes `sw.js` divergentes.
+- [x] Revisión final: corregidos 1 crítico (revisiones CRLF de SVG en `sw.js`, con test de regresión `test_web_dist_sw_revisions_match_lf_icon_assets`) y 2 importantes (TalkBack ahora escucha el resumen de alerta en `contentDescription`; se quitó el truncado `maxLines=2` del resumen Android y se agregó test a 200 % de escala de fuente).
 - [x] Documentación: `docs/03` §11–§12, `docs/02` §8 y §12, `README.md`, spec/plan en `docs/superpowers/`.
 
 **Verificación local:**
 
 - [x] Web: `npm test` **84 tests** Vitest verdes (2 nuevos de `CrisisQuickRow`: aviso activo y estados sin aviso/sin datos); `npm run build` y `npm run test:e2e` OK (**12 passed, 1 skipped**; Chromium/WebKit/Firefox, 200 %/360 px sin desborde).
-- [x] Android: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` **BUILD SUCCESSFUL** (**117 tests**, lint y APK debug OK; 2 tests nuevos de estados y resumen en inicio).
-- [x] Python: `pytest scripts/tests -q` **117 tests** verdes; `check_docs_links.py` OK.
+- [x] Android: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` **BUILD SUCCESSFUL** (**118 tests**, lint y APK debug OK; 3 tests nuevos: resumen/estados, sin datos y 200 % de fuente).
+- [x] Python: `pytest scripts/tests -q` **118 tests** verdes; `check_docs_links.py` OK.
 - [ ] Publicación y verificación en vivo (CI + `snapshot.yml` + Pages).
 
 > El APK firmado del Release `v1.3.1` todavía no incluye este cambio ni el ícono nuevo; ambos quedan en `main` y en la PWA publicada hasta el próximo release.

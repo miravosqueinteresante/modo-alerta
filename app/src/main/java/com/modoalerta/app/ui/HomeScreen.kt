@@ -37,7 +37,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.modoalerta.app.data.CrisisInfo
@@ -554,6 +553,18 @@ private fun CrisisQuickRow(
     onShowCrisis: () -> Unit,
 ) {
     val aviso = alerts?.dmhAviso
+    val summaryDescription = when {
+        alerts == null -> "Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN."
+        aviso != null -> listOf(
+            "Aviso DMH vigente",
+            formatDateFull(aviso.fecha),
+            aviso.fenomeno.orEmpty(),
+        ).filter { it.isNotBlank() }.joinToString(" · ")
+
+        else -> "Sin aviso DMH vigente · consultado ${formatDateTime(alerts.fetchedAt)}"
+    }
+    val accessibilityDescription =
+        "Abrir alerta y centro de crisis. Alertas · albergues · guía · rutas. $summaryDescription"
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -563,7 +574,7 @@ private fun CrisisQuickRow(
             .border(1.dp, ModoAlertaColors.Yellow, HudButtonShape)
             .clickable(onClick = onShowCrisis)
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { contentDescription = "Abrir alerta y centro de crisis" },
+            .semantics { contentDescription = accessibilityDescription },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -589,8 +600,6 @@ private fun CrisisQuickRow(
                     text = "Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.",
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 4.dp),
                 )
 
@@ -615,8 +624,6 @@ private fun CrisisQuickRow(
                             text = aviso.fenomeno.orEmpty(),
                             style = MaterialTheme.typography.labelSmall,
                             color = ModoAlertaColors.Ink,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -625,8 +632,6 @@ private fun CrisisQuickRow(
                     text = "Sin aviso DMH vigente · consultado ${formatDateTime(alerts.fetchedAt)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = ModoAlertaColors.InkMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
