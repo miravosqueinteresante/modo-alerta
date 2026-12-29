@@ -40,7 +40,7 @@
 - Web/PWA: **84 tests** Vitest + **12 E2E** Playwright verdes (1 skipped: offline solo Chromium); `npm audit` 0 vulnerabilidades; build de producción determinista en LF.
 - Android: **118 tests** unitarios/Robolectric verdes; `lintDebug`, `lintRelease` y `assembleRelease` OK.
 - APK release firmado verificado con `apksigner` (esquema v2, certificado `CN=Modo Alerta`, huella `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36`); `aapt2` confirma `versionCode 8`, `versionName 1.3.2`, `minSdk 26`, `targetSdk 37` y recursos `ic_launcher`/`ic_launcher_round`.
-- Verificación de instalación/actualización en dispositivo físico pendiente al momento de la publicación (el dispositivo conectado estaba sin autorizar).
+- Instalación/actualización verificada en dispositivo físico Android 16: `adb install -r app-release.apk` sobre `v1.3.1` → **Success**, mismo `firstInstallTime`, app `LIVE`, ícono nuevo en el launcher y `ALERTA Y CENTRO DE CRISIS` con el aviso DMH vigente.
 
 ## Limitaciones conocidas
 

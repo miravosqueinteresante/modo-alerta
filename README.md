@@ -42,7 +42,7 @@ No es una alerta oficial ni reemplaza a DMH, SEN, SIAGUAPY ni al 911. La v1 no e
 |---|---|---|
 | ![Inicio](docs/screenshots/home.png) | ![Concepción](docs/screenshots/concepcion.png) | ![Centro de crisis](docs/screenshots/crisis.png) |
 
-Capturas reales de la app `v1.3.1` en un dispositivo Android 16 (720 × 1650). La `v1.3.2` agrega el ícono propio y el resumen de alertas en inicio (ver captura web actualizada y [`docs/release_notes_v1.3.2.md`](docs/release_notes_v1.3.2.md)).
+Capturas reales de la app `v1.3.2` en un dispositivo Android 16 (720 × 1650), tras actualizar sobre `v1.3.1` conservando la firma y los datos.
 
 | Web/PWA: inicio (Asunción) | Web/PWA: Centro de Crisis |
 |---|---|
@@ -165,7 +165,7 @@ modo-alerta/
 - App Android: **118 tests** unitarios/Robolectric verdes (tema/contraste NERV-9, evolución 24 h + referencias, parser y sanitización de `crisis`/umbrales, forecast, umbrales con “faltan/sobra”, franja 911/132/141, hub con pestañas, búsqueda sin acentos, guía plegable, albergues offline/vencimiento, alertas, lluvia en cuencas, teléfonos/WhatsApp, HOY allowlist, 200 % lógico, red); `lintDebug`, `lintRelease` y `assembleRelease` OK. Ícono adaptativo propio (`ic_launcher`/`ic_launcher_round` + `monochrome`) y acceso `ALERTA Y CENTRO DE CRISIS` con resumen de alerta incluidos en el APK `v1.3.2`.
 - Snapshot publicado en GitHub Pages con `river_name`, clima ampliado y sección `crisis`; rollback real probado. La raíz de Pages sirve la PWA y `/snapshot.json` sigue respondiendo igual para Android.
 - Release Android `v1.3.2` firmado (`versionCode 8`, `versionName 1.3.2`), mismo keystore local; SHA-256 en el GitHub Release y en [`docs/release_notes_v1.3.2.md`](docs/release_notes_v1.3.2.md). La web v1.0.0 se publica con `snapshot.yml` sin crear un GitHub Release nuevo.
-- Verificación manual en dispositivo Android 16 (v1.3.1) y en Chromium/WebKit/Firefox (web): offline con caché, búsqueda con teclado, 200 % sin desborde, botón APK resuelto al último `app-release.apk`; instalación/actualización física de `v1.3.2` pendiente de confirmación manual; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
+- Verificación manual en dispositivo Android 16 (actualización `v1.3.1` → `v1.3.2` con `adb install -r`, mismo `firstInstallTime`, app `LIVE`, ícono nuevo en el launcher y resumen de alertas visible; capturas `home.png`, `concepcion.png` y `crisis.png` actualizadas) y en Chromium/WebKit/Firefox (web): offline con caché, búsqueda con teclado, 200 % sin desborde, botón APK resuelto al último `app-release.apk`; detalle en [`docs/07_validacion_v1.md`](docs/07_validacion_v1.md).
 
 ---
 
