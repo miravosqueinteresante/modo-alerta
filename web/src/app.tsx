@@ -229,6 +229,7 @@ export function App({ repository, now = Date.now }: AppProps) {
               location={selectedLocation}
               nowMs={nowRef.current()}
               onBack={() => closeOverlays(true)}
+              initialTab="alerts"
             />
           ) : (
             <>

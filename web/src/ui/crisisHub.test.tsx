@@ -25,7 +25,7 @@ function renderHub(overrides: { crisis?: CrisisInfo | null; locationId?: string 
 }
 
 describe('CrisisHub — Tarea 8', () => {
-  it('quick row opens hub and hub starts on shelters with tabs and forecast', async () => {
+  it('quick row opens hub directly on alerts with tabs and forecast', async () => {
     const raw = JSON.stringify(readSnapshotFixtureRaw())
     const repo = testRepository({
       storage: memoryStorage({ 'modo-alerta.snapshot.v1': raw }),
@@ -41,21 +41,27 @@ describe('CrisisHub — Tarea 8', () => {
       await screen.findByRole('heading', { name: 'CENTRO DE CRISIS' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Llamar al 911, Policía Nacional' })).toBeVisible()
-    expect(screen.getByRole('tab', { name: 'Sección ALBERGUES, seleccionada' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    expect(
+      screen.getByRole('tab', { name: 'Sección ALERTAS, seleccionada, aviso vigente' }),
+    ).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Sección ALBERGUES' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Sección QUÉ HACER' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Sección RUTAS' })).toBeInTheDocument()
-    expect(
-      screen.getByRole('tab', { name: 'Sección ALERTAS, aviso vigente' }),
-    ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Sección LLUVIA' })).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Sección TELÉFONOS' })).toBeInTheDocument()
+    expect(screen.getByText('AVISO DMH VIGENTE')).toBeInTheDocument()
+    expect(screen.getByText('Lluvias con tormentas')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Ver aviso oficial de DMH/ })).toBeInTheDocument()
     expect(screen.getByText('DMH · 9,50–9,70 m')).toBeInTheDocument()
     expect(
       screen.getByText('Pico 26/12–05/01 · ±0,20 m · emitido 23/12'),
     ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Sección ALBERGUES' }))
+    expect(screen.getByRole('tab', { name: 'Sección ALBERGUES, seleccionada' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByText('refugios en la matriz oficial')).toBeInTheDocument()
     expect(screen.getByText('3')).toBeInTheDocument()
     expect(screen.getByText('Corte y verificación: 28/12/2026')).toBeInTheDocument()

@@ -63,6 +63,11 @@ test('mobile hub search and guide remain usable', async ({ page }) => {
   await page.goto('/modo-alerta/')
   await page.getByRole('button', { name: 'Abrir alerta y centro de crisis' }).click()
   await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
+  await expect(
+    page.getByRole('tab', { name: /Sección ALERTAS, seleccionada/ }),
+  ).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByText('AVISO DMH VIGENTE')).toBeVisible()
+  await page.getByRole('tab', { name: /ALBERGUES/ }).click()
   await expect(page.getByRole('tab', { name: /ALBERGUES/ })).toBeInViewport()
   await page.getByLabel('Buscar refugio o zona').fill('norte')
   await expect(page.getByText('2 resultados')).toBeVisible()
@@ -163,6 +168,10 @@ test('200 percent text keeps strip, APK button and search usable', async ({ page
 
   await page.getByRole('button', { name: 'Abrir alerta y centro de crisis' }).click()
   await expect(page.getByRole('heading', { name: 'CENTRO DE CRISIS' })).toBeInViewport()
+  await expect(
+    page.getByRole('tab', { name: /Sección ALERTAS, seleccionada/ }),
+  ).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('tab', { name: /ALBERGUES/ }).click()
   const search = page.getByLabel('Buscar refugio o zona')
   await search.scrollIntoViewIfNeeded()
   await expect(search).toBeInViewport()

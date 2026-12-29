@@ -21,9 +21,10 @@ export interface CrisisHubProps {
   location: LocationSnapshot | null
   nowMs: number
   onBack: () => void
+  initialTab?: CrisisTabId
 }
 
-type CrisisTabId = 'shelters' | 'guide' | 'routes' | 'alerts' | 'rain' | 'contacts'
+export type CrisisTabId = 'shelters' | 'guide' | 'routes' | 'alerts' | 'rain' | 'contacts'
 
 const TABS: Array<{ id: CrisisTabId; label: string }> = [
   { id: 'shelters', label: 'ALBERGUES' },
@@ -84,8 +85,14 @@ function ForecastCompactRow({
   )
 }
 
-export function CrisisHub({ crisis, location, nowMs, onBack }: CrisisHubProps) {
-  const [selected, setSelected] = useState<CrisisTabId>('shelters')
+export function CrisisHub({
+  crisis,
+  location,
+  nowMs,
+  onBack,
+  initialTab = 'shelters',
+}: CrisisHubProps) {
+  const [selected, setSelected] = useState<CrisisTabId>(initialTab)
   const largeText = useLargeText()
   const hasAviso = crisis?.officialAlerts?.dmhAviso != null
 

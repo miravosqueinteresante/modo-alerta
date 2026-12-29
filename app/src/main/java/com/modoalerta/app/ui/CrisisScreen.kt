@@ -174,8 +174,8 @@ fun CrisisHubScreen(
     val crisis = state.snapshot.crisis
     val location = state.snapshot.locations.firstOrNull { it.id == state.selectedLocationId }
         ?: state.snapshot.locations.firstOrNull()
-    var tabName by rememberSaveable { mutableStateOf(CrisisTab.SHELTERS.name) }
-    val selectedTab = CrisisTab.entries.firstOrNull { it.name == tabName } ?: CrisisTab.SHELTERS
+    var tabName by rememberSaveable { mutableStateOf(CrisisTab.ALERTS.name) }
+    val selectedTab = CrisisTab.entries.firstOrNull { it.name == tabName } ?: CrisisTab.ALERTS
     val hasActiveAlert = crisis?.officialAlerts?.dmhAviso != null
 
     Column(modifier = modifier.fillMaxSize()) {
