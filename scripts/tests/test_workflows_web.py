@@ -18,6 +18,12 @@ def test_snapshot_workflow_is_independent_of_node():
     assert "cp -R web/dist/. build/pages/" in yml
 
 
+def test_snapshot_workflow_runs_every_15_minutes_staggered():
+    yml = _workflow("snapshot.yml")
+    assert "cron: '7,22,37,52 * * * *'" in yml
+    assert "cron: '17 * * * *'" not in yml
+
+
 def test_ci_verifies_committed_dist_and_browsers():
     yml = _workflow("ci.yml")
     assert "setup-node@v7" in yml

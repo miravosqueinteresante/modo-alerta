@@ -342,3 +342,18 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [ ] Notificaciones locales (v1.4), mapa offline de refugios y parser automático del PDF DMH.
 
 > La validación con amigos es no bloqueante para la web v1.0.0 y para el tag Android `v1.3.1`.
+
+## 15. Incidente de frescura `DESACTUALIZADO` y cron cada 15 min (29/12/2026)
+
+**Síntoma:** la app mostró `DESACTUALIZADO` porque el snapshot publicado tenía `generated_at = 2026-12-29T10:39:20-03:00` y ya habían pasado más de 3 h (`STALE_AFTER_MS`) a las 14:31 PY. No fue un fallo de datos ni de conexión: todas las corridas ejecutadas terminaron `success`.
+
+**Causa:** el cron horario `'17 * * * *'` de GitHub Actions se retrasó/omitió bajo carga; en 24 h solo corrió en contadas ocasiones (28/12 22:37Z, 29/12 04:41Z y 13:38Z).
+
+**Mitigación aplicada:**
+
+- [x] Corrida manual `workflow_dispatch` (`snapshot.yml` run **#52575703129**) terminó `success` y publicó `generated_at = 2026-12-29T14:32:35-03:00`; `verify_deployed.py` y `verify_web_deployed.py` verdes.
+- [x] Cron de `snapshot.yml` cambiado a `'7,22,37,52 * * * *'` (cada 15 min, desfasado del inicio de hora UTC) con test en `scripts/tests/test_workflows_web.py`; documentado en `docs/00`, `docs/01`, `docs/02`, `docs/05` §3.2 y `ADR-004`.
+- [x] Esquema de disparador externo opcional (`workflow_dispatch` con PAT fine-grained `Actions: write` guardado fuera del repo, p. ej. Cloudflare Worker cron) documentado en `docs/05` §3.2, sin guardar tokens en el repo.
+- [x] `pytest scripts/tests -q`: **111 tests** verdes.
+
+**Pendiente de verificación:** confirmar en las próximas horas que el nuevo cron ejecuta el workflow con la frecuencia esperada; si GitHub sigue omitiendo corridas, configurar el disparador externo opcional. El umbral de `DESACTUALIZADO` (3 h) se mantiene sin cambios.
