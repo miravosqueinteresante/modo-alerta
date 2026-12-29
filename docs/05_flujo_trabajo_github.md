@@ -109,13 +109,13 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
 
 ### 3.4 Web/PWA y Releases
 
-- La web v1.0.0 no crea GitHub Release: se publica por Pages desde `main`. El botón `DESCARGAR APK` apunta a `releases/latest/download/app-release.apk`; **el último Release debe seguir siendo Android** (`v1.3.1`) para que ese enlace no devuelva 404.
+- La web v1.0.0 no crea GitHub Release: se publica por Pages desde `main`. El botón `DESCARGAR APK` apunta a `releases/latest/download/app-release.apk`; **el último Release debe seguir siendo Android** (`v1.3.2`) para que ese enlace no devuelva 404.
 - Cambios web: editar `web/`, correr `npm ci && npm run test && npm run build && npm run test:e2e`, commitear `web/` y `web/dist/`, mergear a `main` con CI verde; el push de `web/dist` dispara el deploy.
 - Releases Android: ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md).
 
 ### 3.5 APK y Releases
 
-- El APK release firmado se construye localmente (keystore fuera del repo; ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md)) y se adjunta a **GitHub Releases** con tag `v1.0.0`; no se commitea binario al repo.
+- El APK release firmado se construye localmente (keystore fuera del repo; ver [`06_release_y_distribucion.md`](06_release_y_distribucion.md)) y se adjunta a **GitHub Releases** con el tag de la versión (por ejemplo `v1.3.2`); no se commitea binario al repo.
 - En cada Release: APK, SHA-256, notas de cambios y pasos de instalación.
 - **Secretos:** ninguno en v1 (noticias sin IA, Open-Meteo sin key, Pages sin token manual). Si en el futuro se firma en CI, el keystore va en GitHub Secrets y nunca en el repo. `.env`, `keystore.properties`, `*.jks`, `*.keystore` y `local.properties` están en `.gitignore`.
 

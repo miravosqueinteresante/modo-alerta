@@ -404,3 +404,26 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Pages verificado en vivo con Playwright: inicio muestra `ALERTA Y CENTRO DE CRISIS`, subtítulo `Alertas · albergues · guía · rutas` y el aviso DMH vigente (`AVISO DMH VIGENTE · 29/12/2026`, fenómeno completo) con el botón `ABRIR`; captura actualizada `docs/screenshots/web-home.png`. `releases/latest` sigue en **v1.3.1** sin Release nuevo.
 
 > El APK firmado del Release `v1.3.1` todavía no incluye este cambio ni el ícono nuevo; ambos quedan en `main` y en la PWA publicada hasta el próximo release.
+
+## 18. Release v1.3.2 (29/12/2026)
+
+**Objetivo:** publicar el APK Android `v1.3.2` con el ícono propio, el inicio `ALERTA Y CENTRO DE CRISIS` con resumen del aviso DMH y el snapshot cada 15 min, manteniendo la regla de no crear GitHub Release para la web.
+
+**Cambios incluidos (desde `v1.3.1`):**
+
+- [x] Ícono adaptativo propio **Ola + marcador de nivel** (foreground/background/monochrome) y PNG/SVG de la PWA.
+- [x] Inicio con **`ALERTA Y CENTRO DE CRISIS`**, subtítulo `Alertas · albergues · guía · rutas` y resumen de `crisis.official_alerts` (aviso DMH vigente / sin aviso con hora de consulta / sin datos), con TalkBack completo y sin truncado a 200 %.
+- [x] Snapshot cada 15 min (`cron: '7,22,37,52 * * * *'`) y disparador externo opcional documentado.
+- [x] Web/PWA v1.0.0 (ya publicada en Pages) con el ícono y el resumen de alertas.
+- [x] `app/build.gradle.kts`: `versionCode 8`, `versionName 1.3.2`; `docs/release_notes_v1.3.2.md` con SHA-256 y tamaño.
+
+**Verificación local:**
+
+- [x] `.\gradlew.bat :app:testDebugUnitTest :app:lintRelease :app:assembleRelease`: **BUILD SUCCESSFUL**; **118 tests** Android, `lintDebug`, `lintRelease` y APK release firmado OK.
+- [x] `apksigner verify --verbose --print-certs`: esquema v2 `true`, certificado `CN=Modo Alerta` con huella SHA-256 `2bd860cc0b87483605fb1c3c8e0cb27cfc24700dbae03b4de6dff26538a63e36` (misma que versiones anteriores).
+- [x] `aapt2 dump badging`: `com.modoalerta.app`, `versionCode 8`, `versionName 1.3.2`, `minSdk 26`, `targetSdk 37`; recursos `drawable/ic_launcher_*`, `mipmap/ic_launcher` y `mipmap/ic_launcher_round` presentes.
+- [x] APK: `app/build/outputs/apk/release/app-release.apk`, **11 552 525 bytes**, SHA-256 `B9A4A47F206323D753A7FB7A6642A4FEEFE60D29C3A79A9BCCA57670C57E3BC4`.
+- [x] `pytest scripts/tests -q`: **118 tests** verdes; `check_docs_links.py` OK; `pip-audit -r scripts/requirements.txt`: sin vulnerabilidades conocidas.
+- [x] Web: **84 tests** Vitest + **12 E2E** Playwright verdes (1 skipped esperado), `npm audit`: 0 vulnerabilidades; build y `web/dist` LF.
+- [ ] Instalación/actualización en dispositivo físico: el dispositivo conectado estaba `unauthorized` al momento de construir; verificar instalación sobre `v1.3.1` y apertura del ícono nuevo cuando esté autorizado.
+- [ ] Publicación: tag anotado `v1.3.2`, GitHub Release con `app-release.apk`, verificación de `releases/latest` y `releases/latest/download/app-release.apk`.
