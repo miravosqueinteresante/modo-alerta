@@ -468,4 +468,5 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] `pytest scripts/tests -q`: **118 tests** verdes; `check_docs_links.py` OK.
 - [x] Web: **84 tests** Vitest + **12 E2E** Playwright verdes (1 skipped esperado); build y `web/dist` LF.
 - [x] Instalación/actualización en dispositivo físico (Android 16, `HYZ57P8LCYAAWCOB`): `adb install -r app-release.apk` sobre `v1.3.2` → **Success**; `versionCode 9`/`versionName 1.3.3`, `firstInstallTime` conservado; al tocar `ALERTA Y CENTRO DE CRISIS` se abre `CENTRO DE CRISIS` con **`ALERTAS` seleccionada** y `AVISO DMH VIGENTE` visible; sin errores en `AndroidRuntime`.
-- [ ] Publicación: tag anotado `v1.3.3`, GitHub Release con `app-release.apk`, verificación de `releases/latest` y `releases/latest/download/app-release.apk`.
+- [x] Publicación: CI **#52594660932** verde (android/python/web); tag anotado `v1.3.3` en `5151121`; GitHub Release **https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.3** con `app-release.apk` de 11 552 525 bytes.
+- [x] Release verificado: `releases/latest` es `v1.3.3`; `releases/latest/download/app-release.apk` responde 200 con SHA-256 `7A04BFE7F109C4C8CF5007070EEECF0A8FB3583767DF8E444A4FA2244E87F012`; el Release `v1.3.2` sigue disponible; el dispositivo quedó actualizado con `v1.3.3`.
