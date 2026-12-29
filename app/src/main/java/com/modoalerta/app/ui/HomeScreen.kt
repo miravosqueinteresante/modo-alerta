@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.modoalerta.app.data.CrisisInfo
 import com.modoalerta.app.data.LocationSnapshot
 import com.modoalerta.app.data.NewsItem
+import com.modoalerta.app.data.OfficialAlertsInfo
 import com.modoalerta.app.data.RiverThresholds
 import com.modoalerta.app.data.SnapshotOrigin
 import com.modoalerta.app.data.WeatherInfo
@@ -178,7 +179,10 @@ private fun MainContent(
                 selectedId = state.selectedLocationId,
                 onSelect = onSelectLocation,
             )
-            CrisisQuickRow(onShowCrisis = { onShowCrisis(true) })
+            CrisisQuickRow(
+                alerts = state.snapshot.crisis?.officialAlerts,
+                onShowCrisis = { onShowCrisis(true) },
+            )
             val location = state.snapshot.locations.firstOrNull { it.id == state.selectedLocationId }
                 ?: state.snapshot.locations.firstOrNull()
             if (location == null) {
@@ -544,7 +548,23 @@ private fun ThresholdTile(
 }
 
 @Composable
-private fun CrisisQuickRow(onShowCrisis: () -> Unit) {
+private fun CrisisQuickRow(
+    alerts: OfficialAlertsInfo?,
+    onShowCrisis: () -> Unit,
+) {
+    val aviso = alerts?.dmhAviso
+    val summaryDescription = when {
+        alerts == null -> "Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN."
+        aviso != null -> listOf(
+            "Aviso DMH vigente",
+            formatDateFull(aviso.fecha),
+            aviso.fenomeno.orEmpty(),
+        ).filter { it.isNotBlank() }.joinToString(" · ")
+
+        else -> "Sin aviso DMH vigente · consultado ${formatDateTime(alerts.fetchedAt)}"
+    }
+    val accessibilityDescription =
+        "Abrir alerta y centro de crisis. Alertas · albergues · guía · rutas. $summaryDescription"
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -554,7 +574,7 @@ private fun CrisisQuickRow(onShowCrisis: () -> Unit) {
             .border(1.dp, ModoAlertaColors.Yellow, HudButtonShape)
             .clickable(onClick = onShowCrisis)
             .padding(horizontal = 12.dp, vertical = 8.dp)
-            .semantics { contentDescription = "Abrir centro de crisis" },
+            .semantics { contentDescription = accessibilityDescription },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -564,17 +584,57 @@ private fun CrisisQuickRow(onShowCrisis: () -> Unit) {
                 .height(28.dp)
                 .background(ModoAlertaColors.Yellow),
         )
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "CENTRO DE CRISIS",
+                text = "ALERTA Y CENTRO DE CRISIS",
                 style = MaterialTheme.typography.titleSmall,
                 color = ModoAlertaColors.Ink,
             )
             Text(
-                text = "Albergues · guía · rutas",
+                text = "Alertas · albergues · guía · rutas",
                 style = MaterialTheme.typography.labelSmall,
                 color = ModoAlertaColors.InkMuted,
             )
+            when {
+                alerts == null -> Text(
+                    text = "Sin alertas oficiales cargadas · consultá DMH y SEN/SATSEN.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+
+                aviso != null -> Row(
+                    modifier = Modifier.padding(top = 4.dp),
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .size(7.dp)
+                            .background(ModoAlertaColors.Yellow),
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = "AVISO DMH VIGENTE · ${formatDateFull(aviso.fecha)}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ModoAlertaColors.Ink,
+                        )
+                        Text(
+                            text = aviso.fenomeno.orEmpty(),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = ModoAlertaColors.Ink,
+                        )
+                    }
+                }
+
+                else -> Text(
+                    text = "Sin aviso DMH vigente · consultado ${formatDateTime(alerts.fetchedAt)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = ModoAlertaColors.InkMuted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
         }
         Text(
             text = "ABRIR",

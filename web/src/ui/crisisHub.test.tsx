@@ -32,7 +32,10 @@ describe('CrisisHub — Tarea 8', () => {
       remote: { fetchSnapshot: async () => raw },
     })
     render(<App repository={repo} now={() => FIXTURE_NOW_MS} />)
-    const quickRow = await screen.findByRole('button', { name: 'Abrir centro de crisis' })
+    expect(await screen.findByText('ALERTA Y CENTRO DE CRISIS')).toBeInTheDocument()
+    expect(screen.getByText('AVISO DMH VIGENTE · 27/12/2026')).toBeInTheDocument()
+    expect(screen.getByText('Lluvias con tormentas')).toBeInTheDocument()
+    const quickRow = await screen.findByRole('button', { name: 'Abrir alerta y centro de crisis' })
     fireEvent.click(quickRow)
     expect(
       await screen.findByRole('heading', { name: 'CENTRO DE CRISIS' }),

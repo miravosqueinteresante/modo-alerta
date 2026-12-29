@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import struct
 import xml.etree.ElementTree as ET
@@ -102,6 +103,18 @@ def test_web_dist_index_is_lf_and_has_icon_links():
         "icons/icon-512.png",
         "icons/maskable-512.png",
     }
+
+
+def test_web_dist_sw_revisions_match_lf_icon_assets():
+    sw = (ROOT / "web" / "dist" / "sw.js").read_text(encoding="utf-8")
+    for name in ("favicon.svg", "icon.svg"):
+        assert b"\r" not in (ROOT / "web" / "public" / "icons" / name).read_bytes(), name
+    for name in ("favicon.svg", "icon.svg", "icon-192.png", "icon-512.png", "maskable-512.png"):
+        data = (ROOT / "web" / "dist" / "icons" / name).read_bytes()
+        if name.endswith(".svg"):
+            assert b"\r" not in data, name
+        revision = hashlib.md5(data).hexdigest()
+        assert f'url:"icons/{name}",revision:"{revision}"' in sw, name
 
 
 def test_android_manifest_declares_launcher_icons():
