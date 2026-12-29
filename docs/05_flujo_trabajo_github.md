@@ -55,7 +55,7 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
 
 ### 3.2 Snapshot + web — `.github/workflows/snapshot.yml`
 
-- Disparadores: `schedule` (`cron: '17 * * * *'`, cada hora al minuto 17 UTC), `workflow_dispatch` y `push` a `main` con cambios en `web/dist/**` (publica la web al mergear sin esperar la hora).
+- Disparadores: `schedule` (`cron: '7,22,37,52 * * * *'`, **cada 15 minutos**, desfasado del inicio de hora UTC para mitigar el throttling de GitHub Actions), `workflow_dispatch` y `push` a `main` con cambios en `web/dist/**` (publica la web al mergear sin esperar el cron).
 - Permisos: `contents: read`, `pages: write`, `id-token: write`.
 - Concurrencia: `group: pages`, `cancel-in-progress: false`.
 - Job **build (sin Node/npm):** checkout; Python 3.12; instalar requirements; `python -m pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json` (compuerta fail-closed); `cp -R web/dist/. build/pages/`; subir Pages artifact (`actions/upload-pages-artifact`, path `build/pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (solo `snapshot.json`, retención 30 días). Así una falla de npm/tests web no bloquea los datos de Android.
@@ -63,6 +63,42 @@ No se escribe código de producción mientras el spec o el plan tengan contradic
 - Job **verify:** descarga el artefacto de la corrida y hace `GET` a `snapshot.json?v=${{ github.run_id }}` (reintentos hasta 2 min) y lo valida con `snapshot_gate.py`; además ejecuta `python scripts/verify_web_deployed.py --root-url https://miravosqueinteresante.github.io/modo-alerta/ --version <run_id>` para comprobar HTML (`#app`, CSP, script module, manifest), `manifest.webmanifest` (nombre, start_url, 3 iconos) y `sw.js`. Si algo no coincide, falla el job.
 - Si la compuerta Python falla, **no se publica** y el sitio anterior queda intacto.
 - Pages se configura una vez con origen “GitHub Actions” (Settings → Pages → Source: GitHub Actions). La raíz sirve la PWA; `/snapshot.json` sigue igual para Android.
+- **Cron de GitHub poco confiable (observado 29/12/2026):** con `cron: '17 * * * *'` GitHub solo ejecutó ~5 corridas programadas en 24 h (retrasos/omisiones bajo carga), por lo que el snapshot superó las 3 h y la app mostró `DESACTUALIZADO`. Por eso el cron pasó a cada 15 min (`7,22,37,52`): aumenta las chances de una corrida saludable sin costo en repo público. Si el snapshot publicado supera las 3 h, la app avisa `DESACTUALIZADO` aunque siga mostrando los últimos datos oficiales; una corrida manual `gh workflow run snapshot.yml` lo actualiza de inmediato.
+- **Disparador externo opcional (garantía real de frecuencia):** para no depender del scheduler de GitHub, un cron externo puede invocar `workflow_dispatch` con un token guardado **fuera del repo**:
+  1. Crear un **fine-grained PAT** (GitHub → Settings → Developer settings → Fine-grained tokens): acceso solo al repositorio `miravosqueinteresante/modo-alerta`, permiso **Actions: Read and write** (mínimo), con vencimiento y rotación.
+  2. Guardarlo como secreto del scheduler externo (por ejemplo `GITHUB_TOKEN` en Cloudflare Workers Secrets o cabecera de `cron-job.org`). **Nunca** commitearlo, exponerlo en Pages, en la PWA ni en el APK.
+  3. Llamar cada 15–30 min al endpoint de dispatch (responde `204 No Content`):
+     ```bash
+     curl -X POST \
+       -H "Accept: application/vnd.github+json" \
+       -H "Authorization: Bearer $GITHUB_TOKEN" \
+       -H "X-GitHub-Api-Version: 2022-11-28" \
+       https://api.github.com/repos/miravosqueinteresante/modo-alerta/actions/workflows/snapshot.yml/dispatches \
+       -d '{"ref":"main"}'
+     ```
+  4. Ejemplo mínimo con Cloudflare Worker Cron Trigger:
+     ```js
+     export default {
+       async scheduled(_event, env) {
+         const res = await fetch(
+           'https://api.github.com/repos/miravosqueinteresante/modo-alerta/actions/workflows/snapshot.yml/dispatches',
+           {
+             method: 'POST',
+             headers: {
+               Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+               Accept: 'application/vnd.github+json',
+               'X-GitHub-Api-Version': '2022-11-28',
+               'Content-Type': 'application/json',
+             },
+             body: JSON.stringify({ ref: 'main' }),
+           },
+         )
+         if (!res.ok) console.error('dispatch failed', res.status)
+       },
+     }
+     ```
+     con `triggers.crons = ["7,22,37,52 * * * *"]` en `wrangler.toml` o la frecuencia deseada.
+  5. Monitorear `gh run list --repo miravosqueinteresante/modo-alerta --workflow snapshot.yml --limit 5`; si el token filtra, revocarlo y rotarlo. El cron de GitHub puede quedar como respaldo; las compuertas fail-closed, verificación y rollback no cambian.
 
 ### 3.3 Rollback — `.github/workflows/rollback.yml`
 

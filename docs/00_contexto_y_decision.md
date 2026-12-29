@@ -71,7 +71,7 @@ No hay una app local, simple y con identidad propia que junte en una pantalla **
 - **Navegación:** un solo Activity; `HomeScreen` ↔ vista de titulares mediante estado booleano `showNews` + `BackHandler`; diálogo “Fuentes” superpuesto. Sin Navigation Compose.
 - **Caché local** del último snapshot válido y **snapshot de respaldo** incluido en la app.
 - **Actualización al abrir** y **pull-to-refresh obligatorio** (además de botón de refresco accesible).
-- **Snapshot publicado** en GitHub Pages cada hora mediante workflow con compuerta fail-closed.
+- **Snapshot publicado** en GitHub Pages cada 15 min (cron escalonado; GitHub puede retrasar/omitir, ver `docs/05` §3.2) mediante workflow con compuerta fail-closed.
 
 ## 5. Qué queda fuera de la v1
 

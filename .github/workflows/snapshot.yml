@@ -2,7 +2,8 @@ name: snapshot
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    # Cada 15 min, desfasado del inicio de hora UTC para mitigar throttling de GitHub Actions.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
   push:
     branches: [main]

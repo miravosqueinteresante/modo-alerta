@@ -8,6 +8,8 @@ La auditoría detectó que no había host, URL ni proceso de actualización defi
 ## Decisión
 Repositorio público `miravosqueinteresante/modo-alerta`; GitHub Pages con origen “GitHub Actions”; URL `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`. Workflow `snapshot.yml` cada hora (`cron: '17 * * * *'`) y manual (`workflow_dispatch`): tests → build → compuerta fail-closed → deploy con `actions/deploy-pages` → verificación de `generated_at` publicado. Artefacto por corrida retenido 30 días para rollback (`rollback.yml`). La app agrega `?v=<clockMillis>` para evitar caché vieja.
 
+**Actualización 29/12/2026:** el cron pasó de `'17 * * * *'` (cada hora) a `'7,22,37,52 * * * *'` (cada 15 min desfasado) porque GitHub Actions omitió/retrasó la mayoría de las corridas horarias y el snapshot superó las 3 h (`DESACTUALIZADO`). Se documenta además un disparador externo opcional por `workflow_dispatch` con token fuera del repo en [`05_flujo_trabajo_github.md`](../05_flujo_trabajo_github.md) §3.2; el resto de la decisión sigue vigente.
+
 ## Alternativas
 - **Commitear `docs/snapshot.json` a `main`:** choca con rama protegida y ensucia el historial; descartado.
 - **Host estático externo:** otra cuenta/servicio que mantener; descartado.

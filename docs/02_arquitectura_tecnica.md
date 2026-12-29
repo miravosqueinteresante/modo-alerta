@@ -304,7 +304,7 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 - **Repo:** público `miravosqueinteresante/modo-alerta`. **Pages** configurado con origen “GitHub Actions”.
 - **URL del snapshot:** `https://miravosqueinteresante.github.io/modo-alerta/snapshot.json`
 - **Workflow `.github/workflows/snapshot.yml`:**
-  - Disparadores: `schedule: - cron: '17 * * * *'` (cada hora, minuto 17 UTC) y `workflow_dispatch`.
+  - Disparadores: `schedule: - cron: '7,22,37,52 * * * *'` (cada 15 min, desfasado del inicio de hora UTC) y `workflow_dispatch`; GitHub puede retrasar u omitir ejecuciones programadas, por lo que se admite un disparador externo opcional con token fuera del repo (ver [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md) §3.2).
   - Permisos: `contents: read`, `pages: write`, `id-token: write`.
   - Concurrencia: `group: pages`, `cancel-in-progress: false`.
   - Job `build`: checkout; Python 3.12; `pip install -r scripts/requirements.txt`; `pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir artefacto de Pages (`actions/upload-pages-artifact`, path `build/pages`, nombre `github-pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).

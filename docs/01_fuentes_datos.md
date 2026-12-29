@@ -126,7 +126,7 @@
   - Corpus de prueba: al menos 30 titulares reales etiquetados (positivos y negativos) en `scripts/tests/fixtures/corpus_titulares.json`, incluyendo “Senador…”, “presente”, “ruta”, “puerto”, boxeo y fútbol.
 - **Sin IA:** no se genera resumen redactado; se muestran titulares y extractos. No hay API key ni riesgo de alucinación. No se incluye campo `summary`.
 - **Atribución:** cada item muestra fuente, fecha y link al artículo original; no se copia la nota completa ni se almacenan imágenes. Si el proyecto deja de ser privado, revisar términos/robots de cada medio.
-- **Actualización:** el pipeline de noticias corre junto con el snapshot (cada hora en Actions; mínimo diario si se ejecuta a mano). Si fallan los 4 feeds, la compuerta falla y **no se publica** un snapshot que borre los titulares anteriores; si falla 1–3 feeds, se usan los demás.
+- **Actualización:** el pipeline de noticias corre junto con el snapshot (cron cada 15 min en Actions, sujeto a throttling de GitHub; mínimo diario si se ejecuta a mano). Si fallan los 4 feeds, la compuerta falla y **no se publica** un snapshot que borre los titulares anteriores; si falla 1–3 feeds, se usan los demás.
 
 ---
 
@@ -180,7 +180,7 @@ Nunca se calcula tendencia restando niveles de SIAGUAPY ni de dos snapshots.
 
 1. **Fuente y hora visibles por bloque**: nivel/estado, tendencia, clima y noticias muestran su propia fuente y fecha.
 2. **Sin dato:** si una fuente falla o un campo es inválido, mostrar “Sin dato” y la fecha del último dato conocido si existe; nunca inventar, interpolar ni inferir estado.
-3. **Actualización:** el pipeline genera `snapshot.json` cada hora en GitHub Actions (o manualmente); la app lo baja al abrir o al refrescar.
+3. **Actualización:** el pipeline genera `snapshot.json` cada 15 min en GitHub Actions (cron escalonado; puede retrasarse/omitirse, ver [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md) §3.2) o manualmente; la app lo baja al abrir o al refrescar.
 4. **Caché:** el último snapshot válido se guarda en el teléfono; si no hay red se muestra con aviso de origen/antigüedad. Un remoto inválido, futuro o más viejo que la caché no la reemplaza.
 5. **Atribución:** Open-Meteo (CC BY 4.0), SIAGUAPY/MADES, DMH/DINAC, SEN, Armada/ANNP y los medios de cada noticia (con link).
 6. **Licencias/términos:** Open-Meteo solo uso no comercial; DMH sin licencia explícita; medios solo titulares/extractos con link. Revisar antes de publicar en Play Store o monetizar.
