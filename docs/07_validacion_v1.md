@@ -445,6 +445,7 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Web: `npm test` **84 tests** Vitest verdes; `npm run build` OK; `npm run test:e2e` **12 passed, 1 skipped** (Chromium/WebKit/Firefox; se verifica que el botón abre en Alertas y que luego ALBERGUES sigue usable a 360 px y 200 %).
 - [x] Android: `./gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug` **BUILD SUCCESSFUL** (**118 tests**, lint y APK debug OK).
 - [x] Python: `pytest scripts/tests -q` **118 tests** verdes; `check_docs_links.py` OK.
-- [ ] Publicación y verificación en vivo (CI + `snapshot.yml` + Pages).
+- [x] Publicación: merge local `--no-ff` a `main` (`ad9c61c`); push disparó CI **#52592964065** (android/python/web) y `snapshot.yml` **#52592964039** (deploy + verify), ambos **success**.
+- [x] Pages verificado en vivo con Playwright: al tocar `Abrir alerta y centro de crisis`, la pestaña `ALERTAS` queda seleccionada (`aria-selected="true"`) y muestra `AVISO DMH VIGENTE`; luego `ALBERGUES` sigue accesible con su buscador. `releases/latest` sigue en **v1.3.2** (sin Release nuevo).
 
 > El APK `v1.3.2` ya publicado todavía abre `ALBERGUES`; este cambio queda en `main` y en la PWA publicada. Para llevarlo al APK se requiere el próximo release.
