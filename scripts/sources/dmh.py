@@ -7,6 +7,7 @@ from datetime import datetime
 import requests
 
 from sources.html_tables import parse_tables
+from sources.http import get_with_retries
 
 DMH_URL = "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
@@ -17,8 +18,9 @@ class SourceParseError(Exception):
 
 
 def fetch_dmh(session: requests.Session, timeout: float = 15.0) -> str:
-    response = session.get(DMH_URL, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    response.raise_for_status()
+    response = get_with_retries(
+        session, DMH_URL, headers={"User-Agent": USER_AGENT}, timeout=timeout
+    )
     return response.text
 
 

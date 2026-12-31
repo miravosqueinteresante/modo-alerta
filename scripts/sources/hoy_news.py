@@ -13,6 +13,7 @@ from datetime import date, datetime, timezone
 from urllib.parse import urlparse, urlunparse
 from zoneinfo import ZoneInfo
 
+from sources.http import get_with_retries
 from sources.news_rss import (
     MAX_SNIPPET_LENGTH,
     MAX_TITLE_LENGTH,
@@ -125,10 +126,9 @@ def parse_article_metadata(html: str) -> tuple[str | None, str | None]:
 def fetch_hoy_items(session, config: dict, timeout: float = 15.0) -> list[dict]:
     now = datetime.now(TZ)
     try:
-        response = session.get(
-            HOMEPAGE_URL, headers={"User-Agent": USER_AGENT}, timeout=(10, timeout)
+        response = get_with_retries(
+            session, HOMEPAGE_URL, headers={"User-Agent": USER_AGENT}, timeout=(10, timeout)
         )
-        response.raise_for_status()
         if len(response.content) > MAX_HOMEPAGE_BYTES:
             return []
         response.encoding = "utf-8"
@@ -141,10 +141,12 @@ def fetch_hoy_items(session, config: dict, timeout: float = 15.0) -> list[dict]:
     items: list[dict] = []
     for candidate in candidates:
         try:
-            article = session.get(
-                candidate["url"], headers={"User-Agent": USER_AGENT}, timeout=(10, timeout)
+            article = get_with_retries(
+                session,
+                candidate["url"],
+                headers={"User-Agent": USER_AGENT},
+                timeout=(10, timeout),
             )
-            article.raise_for_status()
             if len(article.content) > MAX_ARTICLE_BYTES:
                 continue
             article.encoding = "utf-8"

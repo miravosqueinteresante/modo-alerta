@@ -4,6 +4,8 @@ import re
 
 import requests
 
+from sources.http import get_with_retries
+
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
 
 THRESHOLD_URLS: dict[str, str] = {
@@ -61,10 +63,9 @@ def fetch_thresholds(session: requests.Session, timeout: float = 15.0) -> dict[s
     result: dict[str, dict] = {}
     for station, url in THRESHOLD_URLS.items():
         try:
-            response = session.get(
-                url, headers={"User-Agent": USER_AGENT}, timeout=timeout
+            response = get_with_retries(
+                session, url, headers={"User-Agent": USER_AGENT}, timeout=timeout
             )
-            response.raise_for_status()
             result[station] = parse_thresholds(response.text, url)
         except Exception:  # noqa: BLE001 - one station failing must not break the snapshot
             continue
