@@ -319,10 +319,18 @@ def test_crisis_shelters_reject_pii_fields_and_invented_occupancy(locations):
     assert any("ocupacion_actual" in error for error in errors)
 
     crisis = _valid_crisis()
-    crisis["shelters"]["valid_until"] = "2026-12-27T00:00:00-03:00"
+    crisis["shelters"]["valid_until"] = "not-a-date"
     snapshot["crisis"] = crisis
     errors = validate_snapshot(snapshot, GEN)
     assert any("valid_until" in error for error in errors)
+
+
+def test_expired_curated_shelters_do_not_block_core_snapshot(locations):
+    snapshot = make_valid_snapshot(locations)
+    crisis = _valid_crisis()
+    crisis["shelters"]["valid_until"] = "2026-12-27T00:00:00-03:00"
+    snapshot["crisis"] = crisis
+    assert validate_snapshot(snapshot, GEN) == []
 
 
 def test_crisis_forecast_guidance_basin_and_aviso_validation(locations):

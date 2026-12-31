@@ -24,6 +24,24 @@ def test_snapshot_workflow_runs_every_15_minutes_staggered():
     assert "cron: '17 * * * *'" not in yml
 
 
+def test_snapshot_workflow_refreshes_shelters_and_alerts_on_failure():
+    yml = _workflow("snapshot.yml")
+    assert "python scripts/curate_shelters.py --out scripts/data/shelters.json" in yml
+    assert "continue-on-error: true" in yml
+    assert "issues: write" in yml
+    assert "gh issue create" in yml
+    assert "gh issue edit" in yml
+    assert "if: failure()" in yml
+
+
+def test_healthcheck_workflow_monitors_published_snapshot():
+    yml = _workflow("healthcheck.yml")
+    assert "check_published_health.py" in yml
+    assert "schedule:" in yml
+    assert "issues: write" in yml
+    assert "gh issue create" in yml
+
+
 def test_ci_verifies_committed_dist_and_browsers():
     yml = _workflow("ci.yml")
     assert "setup-node@v7" in yml

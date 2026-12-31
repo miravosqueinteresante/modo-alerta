@@ -1,0 +1,54 @@
+name: healthcheck
+
+on:
+  schedule:
+    # Cada 30 min, desfasado del cron de snapshot para detectar datos viejos o pronóstico vencido.
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements.txt
+      - name: Check published snapshot health
+        id: health
+        continue-on-error: true
+        run: >-
+          python scripts/check_published_health.py
+          --url "https://miravosqueinteresante.github.io/modo-alerta/snapshot.json"
+          --max-age-minutes 60
+          --forecast-warn-days 3
+      - name: Open or update health issue
+        if: steps.health.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          BODY="El healthcheck falló: $RUN_URL. El snapshot publicado puede estar desactualizado o el pronóstico DMH vencido; revisar el issue y el workflow snapshot."
+          ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Healthcheck Modo Alerta in:title' --json number --jq '.[0].number')
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Healthcheck Modo Alerta: revisar datos publicados" --body "$BODY"
+          fi
+      - name: Close health issue on recovery
+        if: steps.health.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Healthcheck Modo Alerta in:title' --json number --jq '.[0].number')
+          if [ -n "$ISSUE" ]; then
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --comment "Healthcheck recuperado: $RUN_URL"
+          fi

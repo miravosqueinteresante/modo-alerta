@@ -1,8 +1,10 @@
-"""Curaduría manual del directorio de refugios de Asunción.
+"""Curaduría del directorio de refugios de Asunción (CLI y workflow).
 
 Lee la matriz pública del Portal Municipal de Emergencia de Asunción y genera
 `scripts/data/shelters.json` SIN datos personales (no copia contactos, teléfonos
-ni nombres de responsables). No se ejecuta en tiempo de ejecución de la app.
+ni nombres de responsables). El workflow `snapshot.yml` la ejecuta en cada
+corrida como paso best-effort; si la fuente falla o viene incompleta, no
+sobrescribe el archivo válido anterior.
 
 Uso:
     python scripts/curate_shelters.py [--source-csv ruta.csv] [--out scripts/data/shelters.json]
@@ -13,19 +15,24 @@ import argparse
 import csv
 import io
 import json
+import os
 import re
 import sys
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import requests
 
+from sources.http import get_with_retries
+
 TZ = ZoneInfo("America/Asuncion")
 SOURCE_URL = "https://emergencia.asuncion.gov.py/"
 CSV_URL = "https://emergencia.asuncion.gov.py/api/refugios"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
 OUT_DEFAULT = Path(__file__).resolve().parent / "data" / "shelters.json"
+MIN_SHELTER_ITEMS = 100
 
 
 def _int_or_none(raw: str | None) -> int | None:
@@ -169,6 +176,11 @@ def curate_from_csv(text: str, now: datetime | None = None) -> dict:
             }
         )
 
+    if len(items) < MIN_SHELTER_ITEMS:
+        raise ValueError(
+            f"Directorio de refugios incompleto: {len(items)} items "
+            f"(mínimo {MIN_SHELTER_ITEMS})"
+        )
     verified_at = now.date().isoformat()
     valid_until = (now + timedelta(days=2)).replace(hour=23, minute=59, second=59, microsecond=0)
     return {
@@ -252,6 +264,26 @@ def curate_from_csv(text: str, now: datetime | None = None) -> dict:
     }
 
 
+def write_atomic(path: Path, text: str) -> None:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent)
+    )
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except FileNotFoundError:
+            pass
+        raise
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Genera shelters.json curado sin PII")
     parser.add_argument("--source-csv", type=Path, default=None)
@@ -260,18 +292,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.source_csv is not None:
         text = args.source_csv.read_text(encoding="utf-8")
     else:
-        response = requests.get(
-            CSV_URL, headers={"User-Agent": USER_AGENT}, timeout=(10, 30)
+        response = get_with_retries(
+            requests.Session(),
+            CSV_URL,
+            headers={"User-Agent": USER_AGENT},
+            timeout=(10, 30),
         )
-        response.raise_for_status()
         response.encoding = "utf-8"
         text = response.text
     payload = curate_from_csv(text)
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(
+    write_atomic(
+        args.out,
         json.dumps(payload, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8",
-        newline="\n",
     )
     count = len(payload["asuncion"]["items"])
     with_coords = sum(1 for item in payload["asuncion"]["items"] if item["lat"] is not None)

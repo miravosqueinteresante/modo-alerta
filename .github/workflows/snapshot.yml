@@ -31,6 +31,9 @@ jobs:
         run: pip install -r scripts/requirements.txt
       - name: Run pipeline tests
         run: python -m pytest scripts/tests -q
+      - name: Refresh curated shelters from official portal (best effort)
+        continue-on-error: true
+        run: python scripts/curate_shelters.py --out scripts/data/shelters.json
       - name: Build and validate snapshot (fail-closed)
         run: python scripts/build_snapshot.py --out build/pages/snapshot.json
       - name: Copy committed web build into Pages artifact
@@ -83,3 +86,40 @@ jobs:
           python scripts/verify_web_deployed.py
           --root-url "https://miravosqueinteresante.github.io/modo-alerta/"
           --version "${{ github.run_id }}"
+
+  alert:
+    needs: [build, deploy, verify]
+    if: failure()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or update pipeline failure issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          BODY="La corrida del snapshot falló: $RUN_URL. El sitio mantiene el último snapshot válido; revisar los logs y la compuerta."
+          ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Pipeline snapshot Modo Alerta in:title' --json number --jq '.[0].number')
+          if [ -n "$ISSUE" ]; then
+            gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Pipeline snapshot Modo Alerta: corrida fallida" --body "$BODY"
+          fi
+
+  resolve:
+    needs: [build, deploy, verify]
+    if: success()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Close pipeline failure issue after recovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          ISSUE=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search 'Pipeline snapshot Modo Alerta in:title' --json number --jq '.[0].number')
+          if [ -n "$ISSUE" ]; then
+            gh issue close "$ISSUE" --repo "$GITHUB_REPOSITORY" --comment "Recuperado: $RUN_URL"
+          fi

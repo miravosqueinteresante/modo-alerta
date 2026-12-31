@@ -4,6 +4,8 @@ from datetime import date, datetime
 
 import requests
 
+from sources.http import get_with_retries
+
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
 SOURCE_URL = "https://open-meteo.com/"
@@ -83,13 +85,13 @@ def fetch_point_daily(
         "forecast_days": 1,
         "timezone": "America/Asuncion",
     }
-    response = session.get(
+    response = get_with_retries(
+        session,
         OPEN_METEO_URL,
         params=params,
         headers={"User-Agent": USER_AGENT},
         timeout=timeout,
     )
-    response.raise_for_status()
     return parse_daily(response.json(), generated_at.date())
 
 

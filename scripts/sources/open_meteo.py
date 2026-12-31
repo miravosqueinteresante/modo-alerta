@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from sources.http import get_with_retries
+
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
 TZ = ZoneInfo("America/Asuncion")
@@ -44,13 +46,13 @@ def fetch_weather(
         "timezone": "America/Asuncion",
         "forecast_hours": 25,
     }
-    response = session.get(
+    response = get_with_retries(
+        session,
         OPEN_METEO_URL,
         params=params,
         headers={"User-Agent": USER_AGENT},
         timeout=timeout,
     )
-    response.raise_for_status()
     return parse_open_meteo(response.json())
 
 

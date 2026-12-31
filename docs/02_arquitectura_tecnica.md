@@ -280,7 +280,7 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 - `--out` es obligatorio. Sin `--fallback-out`, el pipeline **nunca** toca `app/src/main/assets/fallback_snapshot.json`.
 - Salida 0 solo si la compuerta pasa; si falla, escribe diagnóstico a stderr, sale con código 1 y **no modifica** `--out` ni `--fallback-out`.
-- Sin credenciales ni IA. `User-Agent` identificable. HTTP con timeouts; tamaños máximos: HTML/XML 3 MB, JSON 512 KB; respuestas externas tratadas como no confiables.
+- Sin credenciales ni IA. `User-Agent` identificable. HTTP con timeouts y **reintentos** (`scripts/sources/http.py`: 3 intentos, backoff exponencial 0.5 s/1 s para conexión, timeout, 429 y 5xx); tamaños máximos: HTML/XML 3 MB, JSON 512 KB; respuestas externas tratadas como no confiables.
 
 **Compuerta fail-closed (`snapshot_gate.py`) — debe pasar todo antes de escribir:**
 
@@ -295,7 +295,7 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
 
 **Escritura atómica:** serializar a `*.tmp` en el mismo directorio, `flush` + `os.fsync`, `os.replace(tmp, final)`. Si la compuerta falla no se crea/renombra nada; el último snapshot publicado y el fallback embebido quedan intactos.
 
-**Fallo parcial de fuentes:** si falla un feed RSS (1–3 de 4), se usan los demás. Si falla cualquier requisito de río/clima de la compuerta, se aborta la publicación completa (no se publica snapshot degradado); la app sigue mostrando el último snapshot válido o la caché.
+**Fallo parcial de fuentes:** si falla un feed RSS (1–3 de 4), se usan los demás. Si falla cualquier requisito de río/clima de la compuerta, se aborta la publicación completa (no se publica snapshot degradado); la app sigue mostrando el último snapshot válido o la caché. Las secciones curadas (`shelters`) pueden viajar **vencidas** en un snapshot sano: la app las oculta fail-closed y muestran su aviso; no bloquean río/clima/noticias (ADR-014).
 
 **Selección de noticias:** ver reglas completas en [`01_fuentes_datos.md`](01_fuentes_datos.md) §2.8.
 
@@ -309,9 +309,11 @@ python scripts/build_snapshot.py --out build/snapshot.json --fallback-out app/sr
   - Disparadores: `schedule: - cron: '7,22,37,52 * * * *'` (cada 15 min, desfasado del inicio de hora UTC) y `workflow_dispatch`; GitHub puede retrasar u omitir ejecuciones programadas, por lo que se admite un disparador externo opcional con token fuera del repo (ver [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md) §3.2).
   - Permisos: `contents: read`, `pages: write`, `id-token: write`.
   - Concurrencia: `group: pages`, `cancel-in-progress: false`.
-  - Job `build`: checkout; Python 3.12; `pip install -r scripts/requirements.txt`; `pytest scripts/tests -q`; `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir artefacto de Pages (`actions/upload-pages-artifact`, path `build/pages`, nombre `github-pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).
+  - Job `build`: checkout; Python 3.12; `pip install -r scripts/requirements.txt`; `pytest scripts/tests -q`; `python scripts/curate_shelters.py --out scripts/data/shelters.json` (**best-effort**, `continue-on-error: true`; valida mínimo 100 ítems y escribe atómico); `python scripts/build_snapshot.py --out build/pages/snapshot.json`; subir artefacto de Pages (`actions/upload-pages-artifact`, path `build/pages`, nombre `github-pages`) y artefacto de rollback `snapshot-${{ github.run_id }}` (retención 30 días).
   - Job `deploy`: `environment: github-pages`; `actions/deploy-pages`.
   - Job `verify`: descarga el artefacto `snapshot-${{ github.run_id }}`, hace `GET` a la URL pública con `?v=${{ github.run_id }}` (reintentos hasta 2 min) y valida con `snapshot_gate.py` que el `generated_at` publicado coincide con el artefacto. Si falla, el workflow queda rojo.
+  - Jobs `alert` / `resolve` (`issues: write`): si la corrida falla, abren o actualizan un issue `Pipeline snapshot Modo Alerta: corrida fallida`; si se recupera, lo cierran con el run exitoso.
+- **Healthcheck `.github/workflows/healthcheck.yml`:** cron cada 30 min (`11,41 * * * *`) y `workflow_dispatch`; ejecuta `scripts/check_published_health.py` sobre el snapshot publicado (edad ≤60 min; pronóstico DMH no vencido) y abre/cierra un issue propio si falla/recupera.
 - **Rollback `.github/workflows/rollback.yml`:** `workflow_dispatch` con input `run_id` de una corrida exitosa anterior; descarga su artefacto `snapshot-<run_id>`, revalida, lo publica en Pages y verifica. Documentado en [`05_flujo_trabajo_github.md`](05_flujo_trabajo_github.md).
 - **Cache-busting:** la app agrega `?v=<clockMillis>`; `verify` usa `?v=<run_id>`. GitHub Pages cachea por ~10 min; el query parameter evita leer una copia vieja al refrescar.
 - **Local/manual:** `python scripts/build_snapshot.py --out build/snapshot.json` para pruebas; para actualizar el fallback embebido, correr con `--fallback-out app/src/main/assets/fallback_snapshot.json` y abrir PR (solo con compuerta verde).

@@ -6,6 +6,8 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+from sources.http import get_with_retries
+
 AVISOS_URL = "https://www.meteorologia.gov.py/avisos"
 USER_AGENT = "ModoAlerta/0.1 (+https://github.com/miravosqueinteresante/modo-alerta)"
 TZ = ZoneInfo("America/Asuncion")
@@ -82,7 +84,8 @@ def parse_dmh_aviso(html: str) -> dict | None:
 
 
 def fetch_dmh_aviso(session: requests.Session, timeout: float = 20.0) -> dict | None:
-    response = session.get(AVISOS_URL, headers={"User-Agent": USER_AGENT}, timeout=timeout)
-    response.raise_for_status()
+    response = get_with_retries(
+        session, AVISOS_URL, headers={"User-Agent": USER_AGENT}, timeout=timeout
+    )
     response.encoding = response.apparent_encoding or "utf-8"
     return parse_dmh_aviso(response.text)

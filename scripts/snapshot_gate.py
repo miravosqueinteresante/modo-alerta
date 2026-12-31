@@ -350,8 +350,9 @@ def _validate_shelters(shelters, reference: datetime, errors: list[str]) -> None
     valid_until = _parse_datetime(shelters.get("valid_until"))
     if valid_until is None:
         errors.append("crisis.shelters.valid_until inválido")
-    elif valid_until <= reference:
-        errors.append("crisis.shelters.valid_until debe ser futuro")
+    # Un directorio curado vencido es una sección opcional degradada: la app
+    # aplica fail-closed y oculta el listado, pero no debe bloquear el snapshot
+    # principal de río/clima/noticias.
     national = shelters.get("national_context")
     if national is not None:
         if not isinstance(national, dict):

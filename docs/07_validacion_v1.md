@@ -470,3 +470,22 @@ No registrar nombres, teléfonos ni capturas con datos personales.
 - [x] Instalación/actualización en dispositivo físico (Android 16, `HYZ57P8LCYAAWCOB`): `adb install -r app-release.apk` sobre `v1.3.2` → **Success**; `versionCode 9`/`versionName 1.3.3`, `firstInstallTime` conservado; al tocar `ALERTA Y CENTRO DE CRISIS` se abre `CENTRO DE CRISIS` con **`ALERTAS` seleccionada** y `AVISO DMH VIGENTE` visible; sin errores en `AndroidRuntime`.
 - [x] Publicación: CI **#52594660932** verde (android/python/web); tag anotado `v1.3.3` en `5151121`; GitHub Release **https://github.com/miravosqueinteresante/modo-alerta/releases/tag/v1.3.3** con `app-release.apk` de 11 552 525 bytes.
 - [x] Release verificado: `releases/latest` es `v1.3.3`; `releases/latest/download/app-release.apk` responde 200 con SHA-256 `7A04BFE7F109C4C8CF5007070EEECF0A8FB3583767DF8E444A4FA2244E87F012`; el Release `v1.3.2` sigue disponible; el dispositivo quedó actualizado con `v1.3.3`.
+
+## 21. Pipeline resiliente: refugios automáticos, compuerta desacoplada y monitoreo (31/12/2026)
+
+**Contexto:** el snapshot quedó bloqueado ~18 h porque `crisis.shelters.valid_until` venció y la compuerta rechazaba el snapshot completo; además `curate_shelters.py` no se ejecutaba en CI, una falla transitoria de Open-Meteo abortó una corrida sin reintentos y no había aviso operativo (ADR-014).
+
+**Cambios aplicados:**
+
+- [x] **Compuerta desacoplada (`snapshot_gate.py`):** `crisis.shelters` vencido es sección opcional degradada y no bloquea el snapshot principal; la app lo oculta fail-closed. Se sigue validando estructura/privacidad. Test: `test_expired_curated_shelters_do_not_block_core_snapshot`.
+- [x] **Refugios automáticos (`snapshot.yml` + `curate_shelters.py`):** el workflow ejecuta la curación best-effort antes de `build_snapshot.py`; el script exige mínimo 100 ítems, escribe atómico y no sobrescribe si la fuente falla/viene incompleta. `scripts/data/shelters.json` actualizado (174 refugios, corte 31/12/2026, vigente hasta 02/01/2027 23:59:59).
+- [x] **Reintentos HTTP (`scripts/sources/http.py`):** 3 intentos con backoff exponencial (0.5 s/1 s) para conexión/timeout/429/5xx, aplicado a SIAGUAPY, DMH, SEN, Open-Meteo, umbrales, avisos, RSS/HOY y curación de refugios.
+- [x] **Monitoreo:** `snapshot.yml` abre/actualiza un issue si falla y lo cierra al recuperarse; `healthcheck.yml` cada 30 min verifica snapshot publicado ≤60 min y pronóstico DMH no vencido, con issue propio.
+- [x] Documentación: ADR-014, `docs/decisions/README`, `docs/01`, `docs/02`, `docs/05`, `README`.
+
+**Verificación local:**
+
+- [x] `pytest scripts/tests -q`: **129 tests** verdes (nuevos: compuerta con refugios vencidos, reintentos HTTP, curación con mínimo/atomicidad, healthcheck, invariantes de workflows); `check_docs_links.py` OK.
+- [x] `python scripts/build_snapshot.py --out build/test_snapshot.json`: snapshot local generado con 6 ubicaciones, 8 noticias, refugios nuevos (`valid_until 2027-01-02T23:59:59-03:00`), pese a timeout real de SEN (fallback DMH/SEN según contrato).
+- [x] `python scripts/check_published_health.py` contra el snapshot aún viejo devolvió exit 1 con `snapshot desactualizado` y aviso de refugios vencidos (el monitoreo detecta el incidente).
+- [ ] Publicación: merge local `--no-ff`, push, CI verde; relanzar `snapshot.yml` para publicar snapshot fresco y verificar `healthcheck` OK en vivo.

@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from sources.hoy_news import fetch_hoy_items
+from sources.http import get_with_retries
 from sources.news_rss import (
     AllFeedsFailedError,
     MAX_FEED_BYTES,
@@ -81,12 +82,12 @@ def fetch_news(
     texts: dict[str, str] = {}
     for source in cfg["feeds"]:
         try:
-            response = session.get(
+            response = get_with_retries(
+                session,
                 source["url"],
                 headers={"User-Agent": USER_AGENT},
                 timeout=(10, 20),
             )
-            response.raise_for_status()
             content = response.content
             if len(content) > MAX_FEED_BYTES:
                 raise ValueError(f"feed supera {MAX_FEED_BYTES} bytes")
